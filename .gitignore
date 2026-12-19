@@ -1,0 +1,4 @@
+# Document enseignant confidentiel : jamais dans le dépôt (règle 35). Conservé uniquement sur OneDrive.
+confidentiel/
+__pycache__/
+*.pyc

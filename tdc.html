@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDC · Jeu 28 · Cybermenaces et risques</title>
+<style>
+:root{--bg:#060B16;--bg2:#0A1326;--pn:#0E1A33;--pn2:#13233F;--ln:#1F3556;--tx:#E8F1FF;--mu:#8FA6C8;--cy:#29D3FF;--gr:#56B4E9;--am:#F0E442;--rd:#FF8A3D}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;max-width:1100px;margin:0 auto;padding:70px 10px 20px;background:var(--bg);background-attachment:fixed}
+h1,h2,h3{margin:0 0 .4em;font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;letter-spacing:.02em}
+.btn{border:1px solid var(--cy);border-radius:10px;padding:.7em 1.15em;font-weight:700;background:linear-gradient(180deg,#123a63,#0c2a4a);color:var(--tx);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.go{background:linear-gradient(180deg,#3FA2DB,#1F6EA6);border-color:var(--gr);color:#031422}
+.btn.alt{background:var(--pn2);border-color:var(--ln);color:var(--tx)}
+.btn.red{background:linear-gradient(180deg,#C45A00,#8F3F00);border-color:var(--rd)}
+.btn.sm{padding:.35em .75em;font-size:.85em;border-radius:8px}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#060B16f5;border-bottom:1px solid var(--ln)}
+.topbar .sep{flex:1}
+.card{background:linear-gradient(180deg,var(--pn),var(--bg2));border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{color:var(--cy);font-size:1.05em;text-transform:uppercase}
+.muted{color:var(--mu);font-size:.9em}.ok{color:var(--gr);font-weight:700}.ko{color:var(--rd);font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:.15em .8em;font-weight:800;font-size:.8em;background:var(--am);color:#1b1100}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{font-size:.75em;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.voy{display:inline-block;border-radius:10px;padding:.5em 1em;font-weight:800;border:1px solid var(--ln);background:var(--pn2)}
+.voy.ok{border-color:var(--gr);color:var(--gr)}.voy.secours{border-color:var(--am);color:var(--am);border-style:dashed}.voy.coupee{border-color:var(--rd);color:var(--rd)}
+.ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.titre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:1.25em;color:var(--cy);letter-spacing:.08em}
+.champ{padding:.5em;background:#050A14;color:var(--tx);border:1px solid var(--ln);border-radius:8px}
+.det{border-left:3px solid var(--cy);padding:6px 12px;margin:10px 0;background:#050A1499;border-radius:8px}
+.foot{font-size:.72em;color:#5d759b;text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<!-- © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. -->
+<div class="topbar" role="toolbar" aria-label="Commandes de la tour">
+  <span class="pill">Jeu 28 · TDC</span>
+  <span class="voy" id="voyant">■ COUPÉE</span>
+  <button id="resync" class="btn go sm" type="button">Resynchroniser</button>
+  <label class="muted">Plan B, question n° <input id="planb" type="number" min="1" max="52" class="champ" style="width:70px"></label>
+  <button id="planb-ok" class="btn alt sm" type="button">Ouvrir cette Question</button>
+  <span class="sep"></span>
+  <button id="btn-export" class="btn alt sm" type="button">Exporter la séance (ZIP)</button>
+  <button id="nouvelle" class="btn red sm" type="button">Nouvelle partie</button>
+</div>
+<div class="wrap">
+<div class="titre"><h1>Tour de contrôle</h1><span class="muted">Code de séance : <span class="code" id="code">…</span></span></div>
+<div class="card">
+  <h2>Synchronisation</h2>
+  <p id="relais" class="muted">relais non connecté</p>
+  <p id="synchro" class="muted">aucune page reçue · aucun signal reçu</p>
+</div>
+<div class="card" id="live">
+  <h2>Question de cours projetée</h2>
+  <p class="muted">Ouvrez une Question avec « Plan B, question n° » (pas de macro PowerPoint sur ce jeu : commande manuelle).</p>
+  <p id="live-etat" class="muted">Aucune question projetée.</p>
+  <div id="live-contenu" hidden>
+    <h3 id="live-num"></h3>
+    <p id="live-enonce"></p>
+    <div id="live-choix"></div>
+    <p id="live-bonne" class="ok" role="status"></p>
+    <div class="ligne"><button id="live-expl" class="btn alt sm" type="button" disabled>Explications détaillées</button><button id="live-fermer" class="btn alt sm" type="button">Fermer la question</button></div>
+    <div id="live-expl-texte" class="det" hidden></div>
+    <h3>Réponses des joueurs</h3>
+    <p id="live-repartition" class="muted"></p>
+    <p id="live-attente" class="muted"></p>
+  </div>
+</div>
+<div class="card" id="carte-signal">
+  <h2>Signalements</h2>
+  <label>Signalement de l'enseignant <select id="sige-type" class="champ"></select></label>
+  <label>Précisez <textarea id="sige-txt" maxlength="500" class="champ"></textarea></label>
+  <button id="sige-envoyer" class="btn alt sm" type="button">Ajouter un signalement (enseignant)</button>
+  <p id="sig-compte" class="muted"></p>
+  <div class="ligne">
+    <button id="sig-backlog" class="btn alt sm" type="button">⬇ Revue de backlog (CSV)</button>
+    <button id="apercu" class="btn alt sm" type="button">Aperçu joueur (non compté)</button>
+  </div>
+  <table id="sig-liste">
+    <thead><tr><th>Pseudo</th><th>Type</th><th>Texte</th><th>Statut</th><th>Action</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<div class="card" id="carte-classement">
+  <h2>Classement des questions de cours</h2>
+  <p class="muted">Un point par bonne réponse exacte (règle 26, y compris pour les questions à plusieurs réponses). Seuls les pseudos et les avatars sont projetés.</p>
+  <p id="classement-etat" class="muted" role="status"></p>
+  <table id="classement-liste">
+    <thead><tr><th>Rang</th><th>Pseudo</th><th>Avatar</th><th>Points</th><th>Progression</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <button id="ouvrir-projection" class="btn alt sm" type="button">Ouvrir la projection (PROJECTION)</button>
+</div>
+<div class="card" id="carte-test">
+  <h2>Test final</h2>
+  <p class="muted">À venir : la banque de 600 questions (règle 33) n'est pas encore livrée pour ce jeu. Cette carte sera activée dès qu'elle le sera (moteur déjà prêt : AC.TEST, AC.BILAN).</p>
+</div>
+<div class="card">
+  <h2>Clé des corrigés</h2>
+  <p class="muted">Saisissez le code de la tour pour déchiffrer les corrigés des Questions de cours. Le code n'est jamais envoyé aux joueurs.</p>
+  <div class="ligne">
+    <input id="code-tour" type="password" class="champ" placeholder="Code de la tour">
+    <button id="dechiffrer" class="btn go sm" type="button">Déchiffrer</button>
+  </div>
+  <p id="cle-etat" class="muted"></p>
+</div>
+<div class="card" id="carte-detail" hidden>
+  <h2>Correction détaillée</h2>
+  <div class="ligne"><label>Étudiant <select id="choix-etudiant" class="champ"></select></label></div>
+  <div id="detail"></div>
+</div>
+<div class="card">
+  <h2>Classement</h2>
+  <table id="classement">
+    <thead><tr><th>Rang</th><th>Pseudo</th><th>Avatar</th><th>Points</th><th>Progression</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="vide" class="muted">Aucun joueur inscrit.</p>
+  <button id="btn-detail" class="btn alt sm" type="button">Correction détaillée par étudiant</button>
+</div>
+<p id="nouvelle-etat" class="muted"></p>
+<div class="foot">© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.</div>
+</div>
+<script>var AC = window.AC || {};</script>
+<script src="engine/transport/relais.js"></script>
+<script src="engine/moteur/voyant.js"></script>
+<script src="engine/moteur/libelles.js"></script>
+<script src="engine/moteur/classement.js"></script>
+<script src="engine/moteur/export.js"></script>
+<script src="engine/moteur/points-cours.js"></script>
+<script src="engine/moteur/chiffrement.js"></script>
+<script src="engine/moteur/signalements.js"></script>
+<script src="engine/moteur/apercu.js"></script>
+<script src="engine/moteur/bilan-test.js"></script>
+<script>
+(function () {
+  if (!window.AC || !AC.Relay || !AC.VOYANT || !AC.LIBELLES || !AC.CLASSEMENT || !AC.POINTS_COURS) {
+    document.body.insertAdjacentHTML('afterbegin', '<p role="alert">⚠ Moteur introuvable : vérifier le sous-module engine/.</p>');
+    return;
+  }
+  const LET = ['A', 'B', 'C', 'D', 'E'];
+  let sid = AC.hash().s;
+  if (!AC.LIBELLES.codeSeanceValide(sid)) sid = AC.rid(8);
+  const el = id => document.getElementById(id);
+  el('code').textContent = sid;
+
+  let liaison = '', dernierSignal = 0, page = 0;
+  let coursQ = null;
+  const coursRep = new Map();   // réponses de cours : pid -> { numéro de question: indice | [indices] }
+  let coursCle = null, coursDonnees = null;   // corrigés déchiffrés (enseignant) et énoncés publics
+  const joueurs = new Map();    // pid -> {pid, n, av, nom, prenom}
+  let sigs = [];
+
+  function repVersLettres(q, r) {
+    if (r == null) return '';
+    if (Array.isArray(r)) return r.map(i => LET[+i]).join(', ');
+    return LET[+r];
+  }
+  async function afficherQuestionProjetee() {
+    if (!coursDonnees) { try { coursDonnees = await (await fetch('cours-questions.json')).json(); } catch (e) { coursDonnees = []; } }
+    const ouvert = coursQ != null;
+    el('live-etat').hidden = ouvert;
+    el('live-etat').textContent = 'Aucune question projetée.';
+    el('live-contenu').hidden = !ouvert;
+    if (!ouvert) return;
+    const q = coursDonnees.find(x => x.q === coursQ);
+    el('live-num').textContent = 'Question ' + coursQ + (q && q.multi ? ' (plusieurs bonnes réponses)' : '') + (q ? '' : ' (énoncé absent)');
+    el('live-enonce').textContent = q ? q.enonce : '';
+    const cleQ = coursCle && coursCle[String(coursQ)];
+    const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
+    const c = el('live-choix'); c.innerHTML = '';
+    const compte = {};
+    for (const m of coursRep.values()) {
+      const r = m[String(coursQ)]; if (r == null) continue;
+      const idx = Array.isArray(r) ? r : [r];
+      for (const i of idx) compte[+i] = (compte[+i] || 0) + 1;
+    }
+    (q ? q.options : []).forEach((t, j) => {
+      const L = LET[j];
+      const d = document.createElement('p'); d.className = 'det';
+      d.textContent = (bonnes.includes(L) ? '✓ ' : '') + L + '. ' + t + '  ·  ' + (compte[j] || 0) + ' réponse(s)';
+      c.appendChild(d);
+    });
+    el('live-bonne').textContent = bonnes.length ? 'Bonne(s) réponse(s) : ' + bonnes.join(', ') + ' (corrigé de la clé)' : 'Corrigé : clé non chargée (saisissez le code de la tour).';
+    el('live-expl-texte').hidden = true;
+    const nRep = coursRep.size ? [...coursRep.values()].filter(m => m[String(coursQ)] != null).length : 0;
+    el('live-repartition').textContent = nRep + ' joueur(s) ayant répondu à cette question.';
+    const attente = [...joueurs.values()].filter(j => (coursRep.get(j.pid) || {})[String(coursQ)] == null).map(j => j.n);
+    el('live-attente').textContent = attente.length ? 'Pas encore répondu : ' + attente.join(', ') + '.' : (joueurs.size ? 'Tous les joueurs inscrits ont répondu.' : 'Aucun joueur inscrit.');
+  }
+  el('live-expl').addEventListener('click', () => {
+    const box = el('live-expl-texte');
+    const b = coursCle && coursQ != null ? coursCle[String(coursQ)] : null;
+    box.textContent = b ? b.e : 'Explication indisponible.';
+    box.hidden = !box.hidden;
+  });
+
+  function renderSig() {
+    const tbody = el('sig-liste').querySelector('tbody');
+    tbody.innerHTML = '';
+    const libelles = { 'à approuver': '● à approuver', 'approuvé': '✓ approuvé', 'rejeté': '✗ rejeté' };
+    for (const r of sigs) {
+      const tr = document.createElement('tr');
+      [r.n, r.type, r.txt, libelles[r.st] || r.st].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      const td = document.createElement('td');
+      const ok = document.createElement('button'); ok.className = 'btn go sm'; ok.textContent = '✓ Approuver';
+      const ko = document.createElement('button'); ko.className = 'btn red sm'; ko.textContent = '✗ Rejeter';
+      ok.addEventListener('click', () => { sigs = AC.SIG.changerStatut(sigs, r.id, 'approuvé'); renderSig(); });
+      ko.addEventListener('click', () => { sigs = AC.SIG.changerStatut(sigs, r.id, 'rejeté'); renderSig(); });
+      td.appendChild(ok); td.appendChild(ko); tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    el('sig-compte').textContent = AC.SIG.aApprouver(sigs) + ' signalement(s) à approuver sur ' + sigs.length + '.';
+  }
+  el('sig-backlog').addEventListener('click', () => {
+    const lignes = AC.SIG.lignesCsv(sigs, n => n);
+    telecharger(new Blob(['\ufeff' + lignes + '\r\n\r\n© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.'], { type: 'text/csv;charset=utf-8' }), '28_signalements_' + new Date().toISOString().slice(0, 10) + '.csv');
+  });
+  el('apercu').addEventListener('click', () => {
+    const base = location.href.split('#')[0].replace(/tdc\.html.*$/, 'joueur.html');
+    window.open(base + AC.APERCU.urlApercu('#s=' + sid), '_blank');
+  });
+
+  function telecharger(blob, nom) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nom; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function rafraichir() {
+    const etat = AC.VOYANT.etatVoyant(liaison);
+    el('voyant').textContent = AC.VOYANT.libelleVoyant(etat);
+    el('voyant').className = 'voy ' + (etat === 'ok' ? 'ok' : etat === 'secours' ? 'secours' : 'coupee');
+    el('relais').textContent = AC.LIBELLES.indicateurRelais(liaison);
+    afficherQuestionProjetee();
+    el('synchro').textContent = AC.VOYANT.texteSynchro(page, 52, dernierSignal, Date.now())
+      + (coursQ ? ' · question de cours ' + coursQ + ' projetée' : ' · aucune question projetée');
+  }
+  function surSignal(o) {
+    if (!o || (o.k !== 'S' && o.k !== 'T')) return;
+    dernierSignal = Date.now();
+    if (o.k === 'S') {
+      page = +o.n || 0;
+      const g = o.g == null ? '' : String(o.g);
+      coursQ = /^\d+$/.test(g) ? +g : null;
+    }
+    rafraichir();
+  }
+  el('live-fermer').addEventListener('click', async () => {
+    coursQ = null;
+    if (relay) await relay.post(relay.tS, { k: 'S', n: page, g: '' });
+    afficherQuestionProjetee(); rafraichir();
+  });
+  // Plan B manuel (règle 10) : ouvrir directement une Question par son numéro, sans macro PowerPoint
+  el('planb-ok').addEventListener('click', async () => {
+    const n = +el('planb').value;
+    if (!(n > 0)) return;
+    page = n; coursQ = n; dernierSignal = Date.now();
+    if (relay) await relay.post(relay.tS, { k: 'S', n: n, g: String(n) });
+    rafraichir();
+  });
+
+  function afficherClassement() {
+    const tb = el('classement').querySelector('tbody');
+    tb.innerHTML = '';
+    const liste = AC.CLASSEMENT.classement([...joueurs.values()].map(j => Object.assign({}, j, { pts: 0 })));
+    el('vide').style.display = liste.length ? 'none' : '';
+  }
+  // Classement des questions de cours (règle 26, y compris plusieurs réponses) : calculé avec la clé de la TDC
+  function majClassement() {
+    const liste = AC.POINTS_COURS.classementCours([...joueurs.values()], coursRep, coursCle);
+    const tbody = el('classement-liste').querySelector('tbody');
+    tbody.innerHTML = '';
+    for (const r of liste) {
+      const tr = document.createElement('tr');
+      [r.rang, r.n, r.av, r.pts + ' pt' + (r.pts > 1 ? 's' : ''), r.barre + ' ' + r.pct + ' %'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tbody.appendChild(tr);
+    }
+    el('classement-etat').textContent = coursCle ? (liste.length ? liste.length + ' joueur(s) classé(s).' : 'Aucun joueur inscrit.') : 'Clé de la tour non chargée : les points ne sont pas calculés.';
+    const tb2 = el('classement').querySelector('tbody'); tb2.innerHTML = '';
+    for (const r of liste) {
+      const tr = document.createElement('tr');
+      [r.rang, r.n, r.av, r.pts, r.barre + ' ' + r.pct + ' %'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tb2.appendChild(tr);
+    }
+    el('vide').style.display = liste.length ? 'none' : '';
+    // Projection : seulement pseudo, avatar, points et rang (jamais le nom ni le prénom)
+    if (relay) relay.post(relay.tS, { k: 'P', rows: liste.map(r => ({ n: r.n, av: r.av, pts: r.pts, rang: r.rang, pct: r.pct })) });
+    majChoixEtudiant();
+  }
+  function majChoixEtudiant() {
+    const s = el('choix-etudiant'); const avant = s.value;
+    s.innerHTML = '';
+    for (const j of joueurs.values()) {
+      const o = document.createElement('option'); o.value = j.pid; o.textContent = j.n; s.appendChild(o);
+    }
+    if ([...s.options].some(o => o.value === avant)) s.value = avant;
+    if (el('carte-detail').hidden === false) afficherDetail();
+  }
+  function afficherDetail() {
+    const d = el('detail'); d.innerHTML = '';
+    const pid = el('choix-etudiant').value;
+    const j = joueurs.get(pid);
+    if (!j) { d.textContent = 'Aucun joueur sélectionné.'; return; }
+    if (!coursCle || !coursDonnees) { d.textContent = 'Chargez la clé (Déchiffrer) pour afficher la correction détaillée.'; return; }
+    const m = coursRep.get(pid) || {};
+    const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
+    if (!numeros.length) { d.textContent = j.n + ' n’a répondu à aucune Question de cours pour le moment.'; return; }
+    const total = Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, pid) * 10) / 10;
+    const titre = document.createElement('p'); titre.innerHTML = '<b>' + j.n + ' · note au fil de l’eau : ' + total + ' / 20</b>'; d.appendChild(titre);
+    for (const n of numeros) {
+      const q = coursDonnees.find(x => x.q === n);
+      const cleQ = coursCle[String(n)];
+      const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
+      const donnee = repVersLettres(q, m[String(n)]);
+      const bloc = document.createElement('div'); bloc.className = 'det';
+      const h = document.createElement('h3'); h.textContent = 'Question ' + n; bloc.appendChild(h);
+      const p = document.createElement('p'); p.textContent = q ? q.enonce : ''; bloc.appendChild(p);
+      const rep = document.createElement('p'); rep.textContent = 'Réponse donnée : ' + (donnee || '— aucune') + ' · bonne(s) réponse(s) : ' + bonnes.join(', '); bloc.appendChild(rep);
+      if (cleQ && cleQ.e) { const e = document.createElement('p'); e.className = 'muted'; e.textContent = cleQ.e; bloc.appendChild(e); }
+      d.appendChild(bloc);
+    }
+  }
+  el('btn-detail').addEventListener('click', () => {
+    el('carte-detail').hidden = !el('carte-detail').hidden;
+    if (!el('carte-detail').hidden) { majChoixEtudiant(); afficherDetail(); el('carte-detail').scrollIntoView?.(); }
+  });
+  el('choix-etudiant').addEventListener('change', afficherDetail);
+
+  function surJoueur(o) {
+    if (!o || !o.pid) return;
+    const pid = String(o.pid);
+    if (o.k === 'G' && o.sig) {
+      sigs = AC.SIG.ajouterSignalement(sigs, AC.SIG.signalementJoueur(o.sig));
+      renderSig();
+      return;
+    }
+    if (o.k === 'C' && o.q != null) {
+      const m = coursRep.get(pid) || {};
+      m[String(o.q)] = o.rep;
+      coursRep.set(pid, m);
+      majClassement();
+      rafraichir();
+      return;
+    }
+    if (o.k === 'J') {   // inscription (règle 32)
+      const n = AC.LIBELLES && AC.LIBELLES.uniqName ? AC.LIBELLES.uniqName : null;
+      const existant = joueurs.get(pid);
+      joueurs.set(pid, Object.assign({ pid, n: String(o.n || '?').slice(0, 16), av: String(o.av || '').slice(0, 4) }, existant || {}, { n: String(o.n || (existant && existant.n) || '?').slice(0, 16), av: String(o.av || (existant && existant.av) || '').slice(0, 4), nom: o.nom, prenom: o.prenom }));
+      majClassement();
+      rafraichir();
+    }
+  }
+
+  // Déchiffrement de la clé des corrigés (PBKDF2 + AES-GCM)
+  el('dechiffrer').addEventListener('click', async () => {
+    const code = el('code-tour').value;
+    el('cle-etat').textContent = 'Déchiffrement…';
+    try {
+      coursCle = await AC.CHIFFREMENT.dechiffrer(code, await (await fetch('cours_enc.json')).json());
+      el('cle-etat').textContent = '✓ Clé chargée (corrigés de cours disponibles).';
+      el('live-expl').disabled = false;
+      el('code-tour').value = '';
+      afficherQuestionProjetee();
+      majClassement();
+      afficherDetail();
+    } catch (e) {
+      coursCle = null;
+      el('live-expl').disabled = true;
+      el('cle-etat').textContent = '✗ Code incorrect ou fichier introuvable.';
+    }
+  });
+
+  // Signalement créé par l'enseignant
+  el('sige-type').innerHTML = ['Question à reprendre', 'Problème technique', 'Question à retirer', 'Autre'].map(t => '<option>' + t + '</option>').join('');
+  el('sige-envoyer').addEventListener('click', () => {
+    const txt = el('sige-txt').value.trim();
+    if (!txt) return;
+    const rec = Object.assign(AC.SIG.signalementJoueur({ id: AC.rid(12), pid: 'enseignant', n: 'Enseignant', qid: coursQ != null ? String(coursQ) : '', page, type: el('sige-type').value, txt, ts: Date.now() }), { from: 'enseignant' });
+    sigs = AC.SIG.ajouterSignalement(sigs, rec);
+    el('sige-txt').value = '';
+    renderSig();
+  });
+  el('ouvrir-projection').addEventListener('click', () => {
+    const base = location.href.split('#')[0].replace(/tdc\.html.*$/, 'projection.html');
+    window.open(base + '#s=' + sid, '_blank');
+  });
+
+  // Export de séance (règle 34, version « cours » tant que la banque de 600 questions n'est pas livrée) :
+  // synthèse + classement + détail par étudiant, construits avec les utilitaires génériques du moteur (zip/xlsx).
+  el('btn-export').addEventListener('click', () => {
+    if (!coursCle) { el('nouvelle-etat').textContent = 'Chargez la clé (Déchiffrer) avant l’export : aucun fichier créé.'; return; }
+    const COPIE = JeuxLiveExport.COPIE;
+    const liste = AC.POINTS_COURS.classementCours([...joueurs.values()], coursRep, coursCle);
+    const synth = [['Indicateur', 'Valeur'],
+      ['Jeu', '28 · Cybermenaces et risques'],
+      ['Joueurs inscrits', joueurs.size],
+      ['Date d’export', new Date().toISOString().slice(0, 10)],
+      [COPIE]];
+    const classement = [['Rang', 'Pseudo', 'Avatar', 'Points', 'Note au fil de l’eau /20']];
+    liste.forEach(r => classement.push([r.rang, r.n, r.av, r.pts, Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, r.pid) * 10) / 10]));
+    classement.push([]); classement.push([COPIE]);
+    const fichiers = [
+      { name: '28_01_synthese.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Synthèse', rows: synth, widths: [30, 50], filter: false }]) },
+      { name: '28_02_classement.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement', rows: classement, widths: [8, 18, 10, 10, 20], dec: [4], filter: true, last: 1 + liste.length }]) }
+    ];
+    [...joueurs.values()].forEach((j, k) => {
+      const m = coursRep.get(j.pid) || {};
+      const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
+      const rows = [['N°', 'Question', 'Réponse donnée', 'Bonne(s) réponse(s)', 'Résultat']];
+      numeros.forEach(n => {
+        const q = coursDonnees ? coursDonnees.find(x => x.q === n) : null;
+        const cleQ = coursCle[String(n)];
+        const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
+        const donnee = repVersLettres(q, m[String(n)]);
+        const pts = AC.POINTS_COURS.pointsCours(new Map([[j.pid, { [n]: m[String(n)] }]]), coursCle, j.pid);
+        rows.push([n, q ? q.enonce : '', donnee, bonnes.join(', '), pts > 0 ? '✓ ' + pts + ' pt' + (pts > 1 ? 's' : '') : '✗ 0 pt']);
+      });
+      rows.push([]);
+      rows.push(['Note au fil de l’eau /20', '', '', '', Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, j.pid) * 10) / 10]);
+      rows.push([COPIE]);
+      const nom = ((j.nom || '') + '_' + (j.prenom || j.n)).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('eleve' + (k + 1));
+      fichiers.push({ name: '28_03_detail_' + String(k + 1).padStart(2, '0') + '_' + nom + '.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Détail', rows, widths: [6, 60, 24, 24, 16], filter: true, last: 1 + numeros.length }]) });
+    });
+    const zip = JeuxLiveExport.zipStore(fichiers);
+    telecharger(new Blob([zip], { type: 'application/zip' }), '28-' + new Date().toISOString().slice(0, 10) + '.zip');
+    el('nouvelle-etat').textContent = 'Résultats exportés (ZIP).';
+  });
+
+  // Relais
+  const relay = new AC.Relay(null, sid);
+  relay.sub(relay.tS, 'all', surSignal, st => { liaison = st === 'ok' ? (relay.wsUp() ? 'WebSocket' : 'ntfy') : 'reconnexion'; rafraichir(); });
+  relay.sub(relay.tP, 'all', surJoueur, () => {});
+  el('resync').addEventListener('click', () => {
+    const action = relay.resync();
+    el('synchro').textContent = 'Resynchronisation : ' + action + ' · ' + AC.VOYANT.texteSynchro(page, 52, dernierSignal, Date.now());
+  });
+
+  // Nouvelle partie : remise à zéro de tous les écrans
+  el('nouvelle').addEventListener('click', async () => {
+    const ok = window.confirm('Nouvelle partie : les joueurs connectés seront renvoyés à l\'accueil et leurs réponses locales effacées.\n\nAvez-vous exporté la séance ? Cliquez sur OK pour remettre à zéro, Annuler pour revenir.');
+    if (!ok) return;
+    const sent = await relay.post(relay.tS, { k: 'R', ts: Date.now() });
+    joueurs.clear(); coursRep.clear(); coursQ = null; sigs = [];
+    afficherClassement(); renderSig(); majClassement();
+    el('nouvelle-etat').textContent = sent ? 'Nouvelle partie lancée : les écrans joueurs sont remis à zéro.' : 'Remise à zéro faite ici ; envoi aux joueurs impossible pour le moment (relais).';
+  });
+
+  setInterval(rafraichir, 1000);
+  rafraichir();
+  afficherClassement();
+})();
+</script>
+</body>
+</html>
