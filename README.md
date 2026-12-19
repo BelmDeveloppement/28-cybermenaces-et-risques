@@ -48,14 +48,32 @@ Jeu en direct couplé aux PowerPoint du jeu 28 (MEWO, FM01, RNCP39611 BC03), un 
   pas commencé, nombre de questions répondues) via `AC.BILAN.appliquer` sur les messages `J`/`E`/`V` ; le champ
   « Code de la tour » (carte « Clé des corrigés ») déchiffre **séparément** `cours_enc.json` et
   `test-final_enc.json` avec le même code saisi (deux résultats indépendants tant que les codes ne sont pas
-  unifiés) ; bouton « Exporter le test final (ZIP) » qui recalcule le tirage commun et, pour chaque joueur,
-  son tirage propre et sa correction (`AC.BILAN.corrigerEtudiant`), puis construit le paquet règle 34
-  (`JeuxLiveExport.paquetTestFinal` : synthèse, classement, détail par étudiant avec note /20) — fonctionne
-  même si certains joueurs sont encore « en cours » (ils sortent avec leur score provisoire).
+  unifiés).
 - **Projection** : rien n'y a été ajouté (le test final ne s'affiche jamais à l'écran projeté).
-- Vérifié par un test d'intégration Node (hors suite unitaire du moteur) rejouant exactement ce câblage sur
-  la vraie banque publiée, avec plusieurs joueurs (dont un « en cours ») : export ZIP valide (synthèse +
-  classement + détail par étudiant).
+
+### Export de séance (règle 34) — un seul ZIP, les deux notes /20
+Un seul bouton « Exporter la séance (ZIP) » sur la TDC. Dès que la clé du test final est chargée (carte
+« Clé des corrigés ») et que la banque correspondante est disponible, l'export combine en un seul ZIP :
+- la note « au fil de l'eau » (questions de cours posées pendant la séance, règle 26 : un point par réponse
+  exacte) ;
+- la note « test final » (règle 33, 50 questions tirées de la banque de 600, barème +1/0/−1/3) ;
+
+synthèse + classement (avec les deux notes /20 par étudiant) + un détail par étudiant reprenant les 50
+questions du test puis les questions de cours, via `JeuxLiveExport.paquetTestFinal(..., cours: {n, lignes})`.
+Le classement d'équipes (règle 13), sans équivalent dans cette fonction du moteur, reste ajouté en fichier
+supplémentaire du ZIP (`28_04_classement_equipes.xlsx`, via le paramètre `extras`).
+Tant que la clé du test final n'est pas chargée (test pas encore joué dans la séance, ou code pas encore
+saisi), le même bouton produit l'export « cours seul » (comme avant l'ajout du test final) : synthèse +
+classement + détail, note au fil de l'eau uniquement — aucune séance antérieure au test final n'est bloquée.
+- Vérifié par un test d'intégration Node (hors suite unitaire du moteur) exécutant réellement le script de
+  `tdc.html` (DOM minimal simulé) avec la vraie banque de 600 questions et un petit corpus de cours fictif
+  (dont une Question à plusieurs réponses, pour vérifier le calcul exact des points partiels, règle 26) :
+  export combiné valide (un seul ZIP, les deux notes correctes), repli « cours seul » valide quand la clé du
+  test final n'est pas chargée, et fichier équipes additionnel valide en mode équipes. Deux bugs réels trouvés
+  et corrigés par ce test : `coursDe()` du moteur comptait 1 point par ligne répondue au lieu de sommer les
+  réponses exactes (corrigé dans `moteur-jeuxlive`, propagé ici par sous-module), et la fonction `lignes` du
+  `cours` passée à `paquetTestFinal` recevait l'objet joueur complet au lieu du seul identifiant attendu par
+  le moteur (corrigé dans `tdc.html`).
 
 ## Mode équipes (règle 13)
 La TDC choisit, avant l'inscription, « Individuel » ou un nombre d'équipes (2 à 5, les 5 jetons fixes de l'auteur :
@@ -69,9 +87,6 @@ Logique dans le moteur commun (`moteur/equipes.js`), testée (65 → 71 tests su
 - Banque de 600 questions du test final (règle 33) : construite, chiffrée et câblée dans `joueur.html`/`tdc.html`
   (voir ci-dessus). En attente du « GO » de l'auteur sur le contenu des questions avant publication de
   `banque-test-final.json` sur GitHub Pages.
-- Export de séance : la version « questions de cours » (synthèse + classement + détail, note au fil de l'eau /20,
-  classement d'équipes) et l'export du test final (bouton séparé, § ci-dessus) sont deux boutons distincts sur
-  la TDC ; à fusionner en un seul export (les deux notes /20, règle 34) si souhaité.
 - Dépôt GitHub `BelmDeveloppement/28-cybermenaces-et-risques` : à créer par l'auteur (voir le document enseignant).
 
 © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.

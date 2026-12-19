@@ -113,9 +113,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <div class="card" id="carte-test">
   <h2>Test final (règle 33)</h2>
   <p class="muted">50 questions tirées de la banque de 600, communes à la session, dans un ordre et une permutation propres à chaque étudiant. Chargez le code de la tour (« Clé des corrigés » ci-dessous) pour pouvoir corriger et exporter.</p>
+  <p class="muted">L'export du test final est inclus dans le bouton « Exporter la séance (ZIP) » en haut de page
+  (une seule note combinée au fil de l'eau + test final par séance, règle 34), dès que la clé du test final
+  est chargée ci-dessous.</p>
   <div class="ligne">
     <button id="test-demarrer" class="btn go sm" type="button">Démarrer le test final (signal aux joueurs)</button>
-    <button id="btn-export-test" class="btn alt sm" type="button">Exporter le test final (ZIP)</button>
   </div>
   <p id="test-etat-tdc" class="muted" role="status"></p>
   <table id="test-liste">
@@ -429,31 +431,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const ok = await relay.post(relay.tS, { k: 'T', ts: Date.now() });
     el('test-etat-tdc').textContent = ok ? 'Signal envoyé : les écrans joueurs ouvrent le test final.' : 'Envoi impossible pour le moment, réessayez.';
   });
-  el('btn-export-test').addEventListener('click', async () => {
-    if (!testCle) { el('test-etat-tdc').textContent = 'Chargez la clé du test final (« Clé des corrigés ») avant l’export : aucun fichier créé.'; return; }
-    try { await chargerBanqueTest(); } catch (e) { el('test-etat-tdc').textContent = 'Banque du test final introuvable : aucun fichier créé.'; return; }
-    const tirageCommun = AC.TEST.tirer(testBanque, sid, AC.TEST.TOTAL);
-    const joueursList = [...joueurs.values()].map(j => {
-      const valide = testEtat.valides.get(j.pid), enCours = testEtat.enCours.get(j.pid);
-      return { pid: j.pid, n: j.n, nom: j.nom, prenom: j.prenom, statut: valide ? 'terminé' : 'en cours', rep: valide || enCours || {} };
-    });
-    const pack = JeuxLiveExport.paquetTestFinal({
-      numero: '28', titre: 'Cybermenaces et risques', date: new Date().toISOString().slice(0, 10), seuil: AC.TEST.SEUIL,
-      qs: tirageCommun, banque: testBanque, cle: testCle, joueurs: joueursList,
-      tirageDe: p => AC.TEST.choixEtudiant(tirageCommun, sid + '|' + p),
-      corriger: j => {
-        const choix = AC.TEST.choixEtudiant(tirageCommun, sid + '|' + j.pid);
-        const r = AC.BILAN.corrigerEtudiant({ rep: j.rep, statut: j.statut, tirage: choix, cle: testCle, banque: testBanque });
-        if (r.erreurs && r.erreurs.length) return { erreurs: r.erreurs };
-        if (!r.r) return { erreurs: ['correction indisponible (aucune réponse exploitable)'] };
-        return { score: { note: r.r.note, b: r.r.bonnes, m: r.r.mauvaises, s: r.r.blanches } };
-      }
-    });
-    if (pack.erreur) { el('test-etat-tdc').textContent = pack.erreur; return; }
-    telecharger(new Blob([pack.zip], { type: 'application/zip' }), pack.nomZip);
-    el('test-etat-tdc').textContent = 'Test final exporté (ZIP).';
-  });
-
   // Déchiffrement de la clé des corrigés (PBKDF2 + AES-GCM). Le code saisi est essayé séparément sur
   // les corrigés de cours (cours_enc.json) et sur le test final (test-final_enc.json) : ce sont pour
   // l'instant deux codes distincts (règle 42 — harmonisation à faire par l'auteur).
@@ -493,16 +470,30 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     window.open(base + '#s=' + sid, '_blank');
   });
 
-  // Export de séance (règle 34, version « cours » tant que la banque de 600 questions n'est pas livrée) :
-  // synthèse + classement + détail par étudiant, construits avec les utilitaires génériques du moteur (zip/xlsx).
-  el('btn-export').addEventListener('click', () => {
-    if (!coursCle) { el('nouvelle-etat').textContent = 'Chargez la clé (Déchiffrer) avant l’export : aucun fichier créé.'; return; }
+  // Export de séance (règle 34 : UN seul ZIP par séance, avec les deux notes /20 — au fil de l'eau et
+  // test final). Dès que la clé du test final est chargée (carte « Clé des corrigés »), l'export combine
+  // les deux notes via JeuxLiveExport.paquetTestFinal (synthèse + classement + détail par étudiant,
+  // colonnes "Cours"). Tant qu'elle ne l'est pas (test final pas encore joué, ou clé non chargée), l'export
+  // garde l'ancien contenu « cours seul » (mêmes fichiers qu'avant). Le classement d'équipes (règle 13),
+  // sans équivalent dans paquetTestFinal, est toujours ajouté en fichier supplémentaire du ZIP.
+  function equipesExtra() {
+    if (!nbEquipes) return [];
+    const COPIE = JeuxLiveExport.COPIE;
+    const actives = AC.EQUIPES.equipesActives(nbEquipes);
+    const joueursAvecPts = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
+    const re = AC.EQUIPES.classementEquipes(joueursAvecPts, AC.CLASSEMENT, actives);
+    const eqRows = [['Rang', 'Équipe', 'Points']];
+    re.forEach(r => eqRows.push([r.rang, r.nom, r.pts]));
+    eqRows.push([]); eqRows.push([COPIE]);
+    return [{ name: '28_04_classement_equipes.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement équipes', rows: eqRows, widths: [8, 22, 10], filter: true, last: 1 + re.length }]) }];
+  }
+  function exporterCoursSeul(dateExport) {
     const COPIE = JeuxLiveExport.COPIE;
     const liste = AC.POINTS_COURS.classementCours([...joueurs.values()], coursRep, coursCle);
     const synth = [['Indicateur', 'Valeur'],
       ['Jeu', '28 · Cybermenaces et risques'],
       ['Joueurs inscrits', joueurs.size],
-      ['Date d’export', new Date().toISOString().slice(0, 10)],
+      ['Date d’export', dateExport],
       [COPIE]];
     const entete = nbEquipes ? ['Rang', 'Pseudo', 'Équipe', 'Avatar', 'Points', 'Note au fil de l’eau /20'] : ['Rang', 'Pseudo', 'Avatar', 'Points', 'Note au fil de l’eau /20'];
     const classement = [entete];
@@ -517,16 +508,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const fichiers = [
       { name: '28_01_synthese.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Synthèse', rows: synth, widths: [30, 50], filter: false }]) },
       { name: '28_02_classement.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement', rows: classement, widths: nbEquipes ? [8, 18, 16, 10, 10, 20] : [8, 18, 10, 10, 20], dec: nbEquipes ? [5] : [4], filter: true, last: 1 + liste.length }]) }
-    ];
-    if (nbEquipes) {
-      const actives = AC.EQUIPES.equipesActives(nbEquipes);
-      const joueursAvecPts = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
-      const re = AC.EQUIPES.classementEquipes(joueursAvecPts, AC.CLASSEMENT, actives);
-      const eqRows = [['Rang', 'Équipe', 'Points']];
-      re.forEach(r => eqRows.push([r.rang, r.nom, r.pts]));
-      eqRows.push([]); eqRows.push([COPIE]);
-      fichiers.push({ name: '28_04_classement_equipes.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement équipes', rows: eqRows, widths: [8, 22, 10], filter: true, last: 1 + re.length }]) });
-    }
+    ].concat(equipesExtra());
     [...joueurs.values()].forEach((j, k) => {
       const m = coursRep.get(j.pid) || {};
       const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
@@ -545,9 +527,52 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       const nom = ((j.nom || '') + '_' + (j.prenom || j.n)).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('eleve' + (k + 1));
       fichiers.push({ name: '28_03_detail_' + String(k + 1).padStart(2, '0') + '_' + nom + '.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Détail', rows, widths: [6, 60, 24, 24, 16], filter: true, last: 1 + numeros.length }]) });
     });
-    const zip = JeuxLiveExport.zipStore(fichiers);
-    telecharger(new Blob([zip], { type: 'application/zip' }), '28-' + new Date().toISOString().slice(0, 10) + '.zip');
-    el('nouvelle-etat').textContent = 'Résultats exportés (ZIP).';
+    telecharger(new Blob([JeuxLiveExport.zipStore(fichiers)], { type: 'application/zip' }), '28-' + dateExport + '.zip');
+    el('nouvelle-etat').textContent = 'Résultats exportés (ZIP, note de cours seule : test final pas encore disponible).';
+  }
+  el('btn-export').addEventListener('click', async () => {
+    if (!coursCle) { el('nouvelle-etat').textContent = 'Chargez la clé (Déchiffrer) avant l’export : aucun fichier créé.'; return; }
+    const dateExport = new Date().toISOString().slice(0, 10);
+    let testPret = false;
+    if (testCle) { try { await chargerBanqueTest(); testPret = true; } catch (e) { testPret = false; } }
+    if (!testPret) { exporterCoursSeul(dateExport); return; }
+    const cours = {
+      n: AC.POINTS_COURS.maxPointsCours(coursRep, coursCle),
+      // paquetTestFinal() appelle déjà lignes(p.pid) en interne (moteur/export.js) : ici "pid" est
+      // directement l'identifiant du joueur (chaîne), pas l'objet joueur complet.
+      lignes: pid => {
+        const m = coursRep.get(pid) || {};
+        return Object.keys(m).map(Number).sort((a, b) => a - b).map(num => {
+          const q = coursDonnees ? coursDonnees.find(x => x.q === num) : null;
+          const cleQ = coursCle[String(num)];
+          const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
+          const donnee = repVersLettres(q, m[String(num)]);
+          const ok = AC.POINTS_COURS.pointsCours(new Map([[pid, { [num]: m[String(num)] }]]), coursCle, pid);
+          const max = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs.length : (cleQ.b ? 1 : 0)) : 1;
+          return { num, serie: '', reponse: donnee || '— aucune réponse', bonne: bonnes.join(', '), ok, max, pts: ok };
+        });
+      }
+    };
+    const tirageCommun = AC.TEST.tirer(testBanque, sid, AC.TEST.TOTAL);
+    const joueursList = [...joueurs.values()].map(j => {
+      const valide = testEtat.valides.get(j.pid), enCours = testEtat.enCours.get(j.pid);
+      return { pid: j.pid, n: j.n, nom: j.nom, prenom: j.prenom, statut: valide ? 'terminé' : 'en cours', rep: valide || enCours || {} };
+    });
+    const pack = JeuxLiveExport.paquetTestFinal({
+      numero: '28', titre: 'Cybermenaces et risques', date: dateExport, seuil: AC.TEST.SEUIL,
+      qs: tirageCommun, banque: testBanque, cle: testCle, joueurs: joueursList, cours, extras: equipesExtra(),
+      tirageDe: p => AC.TEST.choixEtudiant(tirageCommun, sid + '|' + p),
+      corriger: j => {
+        const choix = AC.TEST.choixEtudiant(tirageCommun, sid + '|' + j.pid);
+        const r = AC.BILAN.corrigerEtudiant({ rep: j.rep, statut: j.statut, tirage: choix, cle: testCle, banque: testBanque });
+        if (r.erreurs && r.erreurs.length) return { erreurs: r.erreurs };
+        if (!r.r) return { erreurs: ['correction indisponible (aucune réponse exploitable)'] };
+        return { score: { note: r.r.note, b: r.r.bonnes, m: r.r.mauvaises, s: r.r.blanches } };
+      }
+    });
+    if (pack.erreur) { el('nouvelle-etat').textContent = pack.erreur; return; }
+    telecharger(new Blob([pack.zip], { type: 'application/zip' }), pack.nomZip);
+    el('nouvelle-etat').textContent = 'Séance exportée (ZIP) : note au fil de l’eau et note de test final.';
   });
 
   // Relais
