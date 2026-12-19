@@ -25,6 +25,7 @@ h1,h2,h3{margin:0 0 .4em;font-family:ui-monospace,"Cascadia Code",Consolas,Menlo
 .pill{display:inline-block;border-radius:99px;padding:.15em .8em;font-weight:800;font-size:.8em;background:var(--am);color:#1b1100}
 table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{font-size:.75em;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
 .ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ligne .sep{flex:1}
 .titre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .code{font-family:ui-monospace,Consolas,monospace;font-size:1.25em;color:var(--cy);letter-spacing:.08em}
 .champ{padding:.5em;background:#050A14;color:var(--tx);border:1px solid var(--ln);border-radius:8px}
@@ -33,6 +34,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 .opt .lt{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:2.4em;height:2.4em;border-radius:7px;background:var(--oc);color:#04101f;font:800 1.1em ui-monospace,Consolas,monospace}
 .opt.sel{border-color:var(--oc);box-shadow:0 0 0 3px color-mix(in srgb,var(--oc) 35%,transparent);background:linear-gradient(180deg,#183052,#10223d)}
 .opt:disabled{cursor:default}
+.grille-q{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.qn{width:2.1em;height:2.1em;border-radius:7px;border:1px solid var(--ln);background:var(--pn2);color:var(--mu);font:700 .85em ui-monospace,Consolas,monospace;cursor:pointer}
+.qn.vue{border-color:var(--gr);color:var(--gr)}
+.qn.active{background:var(--cy);color:#04101f;border-color:var(--cy)}
 .foot{font-size:.72em;color:#5d759b;text-align:center;padding:12px}
 </style>
 </head>
@@ -78,9 +83,21 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   <div class="ligne" id="cours-valider-ligne" hidden><button id="cours-valider" class="btn go sm" type="button">Valider cette réponse</button></div>
   <p id="cours-retour" class="ok" role="status"></p>
 </div>
-<div class="card" id="test-carte">
+<div class="card" id="test-carte" hidden>
   <h2>Test final</h2>
-  <p class="muted">À venir : la banque de 600 questions (règle 33) n'est pas encore livrée pour ce jeu. Cette partie de l'écran joueur sera activée dès qu'elle le sera.</p>
+  <p class="muted">50 questions tirées de la banque du cours. Chacun à son rythme, sans minuteur. Retour possible sur vos réponses jusqu'au bouton « Valider le test », qui est définitif.</p>
+  <p id="test-etat" class="muted" role="status"></p>
+  <div class="grille-q" id="test-grille"></div>
+  <p id="test-q-theme" class="muted"></p>
+  <p id="test-enonce"></p>
+  <div id="test-choix"></div>
+  <div class="ligne">
+    <button id="test-prec" class="btn alt sm" type="button">◀ Précédente</button>
+    <button id="test-suiv" class="btn alt sm" type="button">Suivante ▶</button>
+    <span class="sep"></span>
+    <button id="test-valider" class="btn red" type="button">Valider le test</button>
+  </div>
+  <p id="test-retour" class="ok" role="status"></p>
 </div>
 <div class="foot">© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.</div>
 </div>
@@ -91,6 +108,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/signalements.js"></script>
 <script src="engine/moteur/apercu.js"></script>
 <script src="engine/moteur/rappel.js"></script>
+<script src="engine/moteur/test-final.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
 <script>
@@ -170,7 +188,119 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   if (APERCU) {
     document.title = AC.APERCU.TITRE_ONGLET;
     el('apercu-bandeau').hidden = false;
-    ['entrer', 'sig-envoyer'].forEach(id => { const b = el(id); if (b) b.disabled = true; });
+    ['entrer', 'sig-envoyer', 'test-valider', 'test-prec', 'test-suiv'].forEach(id => { const b = el(id); if (b) b.disabled = true; });
+  }
+
+  // Test final (règle 33) : tirage déterministe (session + étudiant), auto-noté côté TDC, chacun à son rythme.
+  // Rappel désactivé pendant le test (pas de bouton Rappel sur cette carte).
+  function testCleLocale() { return 'jeu28-test-' + (sid || 'x') + '-' + pid; }
+  let testBanquePub = null, testBanque = null, testTirage = null, testChoix = null;
+  let testRep = {}, testValide = false, testNum = null, testConfirme = false;
+  function testChargerLocal() {
+    try {
+      const s = JSON.parse(localStorage.getItem(testCleLocale()) || 'null');
+      if (s && s.rep) { testRep = s.rep; testValide = !!s.valide; }
+    } catch (e) {}
+  }
+  function testSauverLocal() {
+    try { localStorage.setItem(testCleLocale(), JSON.stringify({ rep: testRep, valide: testValide })); } catch (e) {}
+  }
+  async function demarrerTest() {
+    if (APERCU || !sid) return;
+    el('test-carte').hidden = false;
+    if (!testBanquePub) {
+      try { testBanquePub = await (await fetch('banque-test-final.json')).json(); testBanque = AC.TEST.depaqueter(testBanquePub); }
+      catch (e) { el('test-etat').textContent = 'Banque du test final introuvable.'; return; }
+    }
+    if (!testTirage) {
+      testTirage = AC.TEST.tirer(testBanque, sid, AC.TEST.TOTAL);
+      testChoix = AC.TEST.choixEtudiant(testTirage, sid + '|' + pid);
+      testChargerLocal();
+    }
+    if (testValide) { testTerminerAffichage(); return; }
+    if (testNum == null) { testNum = testChoix.findIndex(c => testRep[String(c.num)] == null); if (testNum < 0) testNum = 0; }
+    rendreQuestionTest();
+    rendreGrilleTest();
+    testEnvoyerEtat();
+  }
+  function rendreGrilleTest() {
+    const g = el('test-grille'); g.innerHTML = '';
+    testChoix.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'qn' + (testRep[String(c.num)] != null ? ' vue' : '') + (i === testNum ? ' active' : '');
+      b.textContent = String(i + 1);
+      b.disabled = testValide || APERCU;
+      b.setAttribute('aria-label', 'Question ' + (i + 1) + (testRep[String(c.num)] != null ? ', répondue' : ', sans réponse'));
+      b.addEventListener('click', () => { testNum = i; rendreQuestionTest(); rendreGrilleTest(); });
+      g.appendChild(b);
+    });
+    if (!testValide) {
+      const repondues = testChoix.filter(c => testRep[String(c.num)] != null).length;
+      el('test-etat').textContent = repondues + ' / ' + testChoix.length + ' question(s) répondue(s).';
+    }
+  }
+  function rendreQuestionTest() {
+    if (testValide || !testChoix || !testChoix.length) return;
+    const c = testChoix[testNum];
+    el('test-q-theme').textContent = 'Question ' + (testNum + 1) + ' / ' + testChoix.length + ' · ' + c.theme;
+    el('test-enonce').textContent = c.enonce;
+    const rep = testRep[String(c.num)];
+    const box = el('test-choix'); box.innerHTML = '';
+    c.propositions.forEach((t, j) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt' + (rep === j ? ' sel' : '');
+      b.style.setProperty('--oc', LCOL[j]);
+      b.disabled = testValide;
+      b.setAttribute('aria-pressed', rep === j ? 'true' : 'false');
+      b.setAttribute('aria-label', 'Réponse ' + LET[j] + ' : ' + t);
+      const lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = LET[j];
+      const tx = document.createElement('span'); tx.textContent = t;
+      b.appendChild(lt); b.appendChild(tx);
+      b.addEventListener('click', () => testRepondre(c.num, j));
+      box.appendChild(b);
+    });
+    const nsp = document.createElement('button');
+    nsp.type = 'button'; nsp.className = 'opt' + (rep === 4 ? ' sel' : ''); nsp.disabled = testValide;
+    nsp.style.setProperty('--oc', '#5d759b');
+    nsp.setAttribute('aria-pressed', rep === 4 ? 'true' : 'false');
+    const ltE = document.createElement('span'); ltE.className = 'lt'; ltE.textContent = 'E';
+    const txE = document.createElement('span'); txE.textContent = 'Je ne sais pas';
+    nsp.appendChild(ltE); nsp.appendChild(txE);
+    nsp.addEventListener('click', () => testRepondre(c.num, 4));
+    box.appendChild(nsp);
+  }
+  function testRepondre(num, idx) {
+    if (testValide || APERCU) return;
+    testRep[String(num)] = idx;
+    testSauverLocal();
+    rendreQuestionTest(); rendreGrilleTest();
+    testEnvoyerEtat();
+  }
+  async function testEnvoyerEtat() {
+    if (!relay || testValide || APERCU) return;
+    await relay.post(relay.tP, { k: 'E', pid, rep: Object.assign({}, testRep) });
+  }
+  el('test-prec').addEventListener('click', () => { if (testChoix && testNum > 0) { testNum--; rendreQuestionTest(); rendreGrilleTest(); } });
+  el('test-suiv').addEventListener('click', () => { if (testChoix && testNum < testChoix.length - 1) { testNum++; rendreQuestionTest(); rendreGrilleTest(); } });
+  el('test-valider').addEventListener('click', async () => {
+    if (testValide || !testChoix || APERCU) return;
+    if (!testConfirme) {
+      testConfirme = true;
+      el('test-valider').textContent = 'Cliquez à nouveau pour valider définitivement';
+      el('test-retour').textContent = 'Validation définitive : vérifiez vos réponses avant de confirmer.';
+      return;
+    }
+    testValide = true;
+    testSauverLocal();
+    if (relay) await relay.post(relay.tP, { k: 'V', pid, rep: Object.assign({}, testRep) });
+    testTerminerAffichage();
+  });
+  function testTerminerAffichage() {
+    el('test-choix').innerHTML = ''; el('test-enonce').textContent = ''; el('test-q-theme').textContent = '';
+    el('test-prec').disabled = true; el('test-suiv').disabled = true; el('test-valider').disabled = true;
+    const repondues = testChoix ? testChoix.filter(c => testRep[String(c.num)] != null).length : 0;
+    el('test-etat').textContent = '✓ Test validé (' + repondues + ' / ' + (testChoix ? testChoix.length : 0) + ' question(s) répondue(s)). Le résultat vous sera communiqué par l’enseignant.';
+    rendreGrilleTest();
   }
 
   // Signalement (règle 11) : non anonyme, statut « à approuver par l'enseignant » à la création
@@ -203,7 +333,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!o) return;
     if (o.k === 'E') { afficherEquipes(+o.n || 0); return; }
     if (o.k === 'R') { reinitialiser(); return; }
-    if (o.k === 'T') { el('diapo-info').textContent = 'Liaison avec la tour de contrôle : signal de test reçu.'; return; }
+    if (o.k === 'T') { el('diapo-info').textContent = 'Test final : ouvert par la tour de contrôle.'; demarrerTest(); return; }
     if (o.k !== 'S') return;
     const g = o.g == null ? '' : String(o.g);
     diapoN = +o.n || 0;
@@ -267,6 +397,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 
   // Remise à zéro (« Nouvelle partie ») : retour à l'accueil, réponses locales effacées
   function reinitialiser() {
+    try { localStorage.removeItem(testCleLocale()); } catch (e) {}
     try { localStorage.removeItem('jeu28-pid'); } catch (e) {}
     pid = AC.rid(10);
     try { localStorage.setItem('jeu28-pid', pid); } catch (e) {}
@@ -275,6 +406,12 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('pseudo').value = ''; el('nom').value = ''; el('prenom').value = ''; el('etat').textContent = 'Nouvelle partie : saisissez à nouveau votre pseudo.'; el('erreur').textContent = '';
     equipeChoisie = null;
     for (const c of el('equipes').querySelectorAll('button')) { c.setAttribute('aria-pressed', 'false'); c.classList.remove('on'); }
+    // Test final : remise à zéro complète (tirage, réponses, validation)
+    testTirage = null; testChoix = null; testRep = {}; testValide = false; testNum = null; testConfirme = false;
+    el('test-carte').hidden = true;
+    el('test-valider').disabled = false; el('test-valider').textContent = 'Valider le test';
+    el('test-prec').disabled = false; el('test-suiv').disabled = false;
+    el('test-etat').textContent = ''; el('test-retour').textContent = ''; el('test-grille').innerHTML = '';
   }
 })();
 </script>

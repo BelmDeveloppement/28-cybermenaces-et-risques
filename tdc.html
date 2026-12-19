@@ -111,8 +111,17 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   </table>
 </div>
 <div class="card" id="carte-test">
-  <h2>Test final</h2>
-  <p class="muted">À venir : la banque de 600 questions (règle 33) n'est pas encore livrée pour ce jeu. Cette carte sera activée dès qu'elle le sera (moteur déjà prêt : AC.TEST, AC.BILAN).</p>
+  <h2>Test final (règle 33)</h2>
+  <p class="muted">50 questions tirées de la banque de 600, communes à la session, dans un ordre et une permutation propres à chaque étudiant. Chargez le code de la tour (« Clé des corrigés » ci-dessous) pour pouvoir corriger et exporter.</p>
+  <div class="ligne">
+    <button id="test-demarrer" class="btn go sm" type="button">Démarrer le test final (signal aux joueurs)</button>
+    <button id="btn-export-test" class="btn alt sm" type="button">Exporter le test final (ZIP)</button>
+  </div>
+  <p id="test-etat-tdc" class="muted" role="status"></p>
+  <table id="test-liste">
+    <thead><tr><th>Pseudo</th><th>Statut</th><th>Répondu</th></tr></thead>
+    <tbody></tbody>
+  </table>
 </div>
 <div class="card">
   <h2>Clé des corrigés</h2>
@@ -147,6 +156,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/classement.js"></script>
 <script src="engine/moteur/export.js"></script>
 <script src="engine/moteur/points-cours.js"></script>
+<script src="engine/moteur/test-final.js"></script>
 <script src="engine/moteur/chiffrement.js"></script>
 <script src="engine/moteur/signalements.js"></script>
 <script src="engine/moteur/apercu.js"></script>
@@ -387,25 +397,85 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       majClassement();
       rafraichir();
     }
+    // Test final (règle 33) : inscription ('J'), réponses en cours ('E') et validation définitive ('V').
+    if (o.k === 'J' || o.k === 'E' || o.k === 'V') {
+      if (AC.BILAN.appliquer(testEtat, o, pid)) majTest();
+    }
   }
 
-  // Déchiffrement de la clé des corrigés (PBKDF2 + AES-GCM)
+  // ---- Test final (règle 33) ----
+  const testEtat = { joueurs: new Map(), valides: new Map(), enCours: new Map(), enAttente: new Map() };
+  let testCle = null, testBanquePub = null, testBanque = null;
+  async function chargerBanqueTest() {
+    if (!testBanque) { testBanquePub = await (await fetch('banque-test-final.json')).json(); testBanque = AC.TEST.depaqueter(testBanquePub); }
+    return testBanque;
+  }
+  function majTest() {
+    const tb = el('test-liste').querySelector('tbody'); tb.innerHTML = '';
+    let termines = 0;
+    for (const j of joueurs.values()) {
+      const valide = testEtat.valides.get(j.pid), enCours = testEtat.enCours.get(j.pid);
+      const statut = valide ? '✓ terminé' : (enCours ? '● en cours' : '— pas commencé');
+      if (valide) termines++;
+      const nRep = Object.keys(valide || enCours || {}).length;
+      const tr = document.createElement('tr');
+      [j.n, statut, nRep ? nRep + ' / 50' : ''].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    }
+    el('test-etat-tdc').textContent = joueurs.size ? termines + ' / ' + joueurs.size + ' test(s) terminé(s).' : 'Aucun joueur inscrit.';
+  }
+  el('test-demarrer').addEventListener('click', async () => {
+    if (!relay) return;
+    const ok = await relay.post(relay.tS, { k: 'T', ts: Date.now() });
+    el('test-etat-tdc').textContent = ok ? 'Signal envoyé : les écrans joueurs ouvrent le test final.' : 'Envoi impossible pour le moment, réessayez.';
+  });
+  el('btn-export-test').addEventListener('click', async () => {
+    if (!testCle) { el('test-etat-tdc').textContent = 'Chargez la clé du test final (« Clé des corrigés ») avant l’export : aucun fichier créé.'; return; }
+    try { await chargerBanqueTest(); } catch (e) { el('test-etat-tdc').textContent = 'Banque du test final introuvable : aucun fichier créé.'; return; }
+    const tirageCommun = AC.TEST.tirer(testBanque, sid, AC.TEST.TOTAL);
+    const joueursList = [...joueurs.values()].map(j => {
+      const valide = testEtat.valides.get(j.pid), enCours = testEtat.enCours.get(j.pid);
+      return { pid: j.pid, n: j.n, nom: j.nom, prenom: j.prenom, statut: valide ? 'terminé' : 'en cours', rep: valide || enCours || {} };
+    });
+    const pack = JeuxLiveExport.paquetTestFinal({
+      numero: '28', titre: 'Cybermenaces et risques', date: new Date().toISOString().slice(0, 10), seuil: AC.TEST.SEUIL,
+      qs: tirageCommun, banque: testBanque, cle: testCle, joueurs: joueursList,
+      tirageDe: p => AC.TEST.choixEtudiant(tirageCommun, sid + '|' + p),
+      corriger: j => {
+        const choix = AC.TEST.choixEtudiant(tirageCommun, sid + '|' + j.pid);
+        const r = AC.BILAN.corrigerEtudiant({ rep: j.rep, statut: j.statut, tirage: choix, cle: testCle, banque: testBanque });
+        if (r.erreurs && r.erreurs.length) return { erreurs: r.erreurs };
+        if (!r.r) return { erreurs: ['correction indisponible (aucune réponse exploitable)'] };
+        return { score: { note: r.r.note, b: r.r.bonnes, m: r.r.mauvaises, s: r.r.blanches } };
+      }
+    });
+    if (pack.erreur) { el('test-etat-tdc').textContent = pack.erreur; return; }
+    telecharger(new Blob([pack.zip], { type: 'application/zip' }), pack.nomZip);
+    el('test-etat-tdc').textContent = 'Test final exporté (ZIP).';
+  });
+
+  // Déchiffrement de la clé des corrigés (PBKDF2 + AES-GCM). Le code saisi est essayé séparément sur
+  // les corrigés de cours (cours_enc.json) et sur le test final (test-final_enc.json) : ce sont pour
+  // l'instant deux codes distincts (règle 42 — harmonisation à faire par l'auteur).
   el('dechiffrer').addEventListener('click', async () => {
     const code = el('code-tour').value;
     el('cle-etat').textContent = 'Déchiffrement…';
+    let msgCours, msgTest;
     try {
       coursCle = await AC.CHIFFREMENT.dechiffrer(code, await (await fetch('cours_enc.json')).json());
-      el('cle-etat').textContent = '✓ Clé chargée (corrigés de cours disponibles).';
       el('live-expl').disabled = false;
-      el('code-tour').value = '';
-      afficherQuestionProjetee();
-      majClassement();
-      afficherDetail();
-    } catch (e) {
-      coursCle = null;
-      el('live-expl').disabled = true;
-      el('cle-etat').textContent = '✗ Code incorrect ou fichier introuvable.';
-    }
+      msgCours = '✓ corrigés de cours';
+    } catch (e) { coursCle = null; el('live-expl').disabled = true; msgCours = '✗ corrigés de cours (code incorrect ou fichier introuvable)'; }
+    try {
+      testCle = await AC.CHIFFREMENT.dechiffrer(code, await (await fetch('test-final_enc.json')).json());
+      msgTest = '✓ test final';
+    } catch (e) { testCle = null; msgTest = '✗ test final (code incorrect ou fichier introuvable)'; }
+    el('cle-etat').textContent = msgCours + ' · ' + msgTest;
+    el('code-tour').value = '';
+    afficherQuestionProjetee();
+    majClassement();
+    afficherDetail();
+    majTest();
   });
 
   // Signalement créé par l'enseignant
@@ -505,13 +575,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const sent = await relay.post(relay.tS, { k: 'R', ts: Date.now() });
     if (nbEquipes) await relay.post(relay.tS, { k: 'E', n: nbEquipes });
     joueurs.clear(); coursRep.clear(); coursQ = null; sigs = [];
-    afficherClassement(); renderSig(); majClassement();
+    testEtat.joueurs.clear(); testEtat.valides.clear(); testEtat.enCours.clear(); testEtat.enAttente.clear();
+    afficherClassement(); renderSig(); majClassement(); majTest();
     el('nouvelle-etat').textContent = sent ? 'Nouvelle partie lancée : les écrans joueurs sont remis à zéro.' : 'Remise à zéro faite ici ; envoi aux joueurs impossible pour le moment (relais).';
   });
 
   setInterval(rafraichir, 1000);
   rafraichir();
   afficherClassement();
+  majTest();
 })();
 </script>
 </body>
