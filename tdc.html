@@ -93,6 +93,23 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   </table>
   <button id="ouvrir-projection" class="btn alt sm" type="button">Ouvrir la projection (PROJECTION)</button>
 </div>
+<div class="card" id="carte-equipes">
+  <h2>Mode équipes (règle 13)</h2>
+  <p class="muted">Les 5 jetons de l'auteur (bleu, vert, orange, rouge, rose). Choisissez « Individuel » ou un nombre d'équipes (2 à 5) avant l'inscription ; un changement en cours de séance ne reclasse pas les joueurs déjà inscrits.</p>
+  <div class="ligne">
+    <label>Mode <select id="nb-equipes" class="champ">
+      <option value="0" selected>Individuel (pas d'équipes)</option>
+      <option value="2">2 équipes</option>
+      <option value="3">3 équipes</option>
+      <option value="4">4 équipes</option>
+      <option value="5">5 équipes</option>
+    </select></label>
+  </div>
+  <table id="classement-equipes" hidden>
+    <thead><tr><th>Rang</th><th>Équipe</th><th>Points</th><th>Progression</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
 <div class="card" id="carte-test">
   <h2>Test final</h2>
   <p class="muted">À venir : la banque de 600 questions (règle 33) n'est pas encore livrée pour ce jeu. Cette carte sera activée dès qu'elle le sera (moteur déjà prêt : AC.TEST, AC.BILAN).</p>
@@ -134,6 +151,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/signalements.js"></script>
 <script src="engine/moteur/apercu.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
+<script src="engine/moteur/equipes.js"></script>
 <script>
 (function () {
   if (!window.AC || !AC.Relay || !AC.VOYANT || !AC.LIBELLES || !AC.CLASSEMENT || !AC.POINTS_COURS) {
@@ -288,7 +306,24 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('vide').style.display = liste.length ? 'none' : '';
     // Projection : seulement pseudo, avatar, points et rang (jamais le nom ni le prénom)
     if (relay) relay.post(relay.tS, { k: 'P', rows: liste.map(r => ({ n: r.n, av: r.av, pts: r.pts, rang: r.rang, pct: r.pct })) });
+    majClassementEquipes();
     majChoixEtudiant();
+  }
+  // Classement d'équipes (règle 13) : score = somme des points de cours des joueurs de l'équipe.
+  function majClassementEquipes() {
+    el('classement-equipes').hidden = !nbEquipes;
+    if (!nbEquipes) return;
+    const actives = AC.EQUIPES.equipesActives(nbEquipes);
+    const joueursAvecPts = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
+    const liste = AC.EQUIPES.classementEquipes(joueursAvecPts, AC.CLASSEMENT, actives);
+    const tbody = el('classement-equipes').querySelector('tbody');
+    tbody.innerHTML = '';
+    for (const r of liste) {
+      const tr = document.createElement('tr');
+      [r.rang, r.sym + ' ' + r.nom, r.pts, r.barre + ' ' + r.pct + ' %'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tbody.appendChild(tr);
+    }
+    if (relay) relay.post(relay.tS, { k: 'PE', rows: liste.map(r => ({ sym: r.sym, nom: r.nom, coul: r.coul, pts: r.pts, rang: r.rang, pct: r.pct })) });
   }
   function majChoixEtudiant() {
     const s = el('choix-etudiant'); const avant = s.value;
@@ -348,7 +383,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (o.k === 'J') {   // inscription (règle 32)
       const n = AC.LIBELLES && AC.LIBELLES.uniqName ? AC.LIBELLES.uniqName : null;
       const existant = joueurs.get(pid);
-      joueurs.set(pid, Object.assign({ pid, n: String(o.n || '?').slice(0, 16), av: String(o.av || '').slice(0, 4) }, existant || {}, { n: String(o.n || (existant && existant.n) || '?').slice(0, 16), av: String(o.av || (existant && existant.av) || '').slice(0, 4), nom: o.nom, prenom: o.prenom }));
+      joueurs.set(pid, Object.assign({ pid, n: String(o.n || '?').slice(0, 16), av: String(o.av || '').slice(0, 4) }, existant || {}, { n: String(o.n || (existant && existant.n) || '?').slice(0, 16), av: String(o.av || (existant && existant.av) || '').slice(0, 4), nom: o.nom, prenom: o.prenom, equipe: o.equipe || (existant && existant.equipe) || '' }));
       majClassement();
       rafraichir();
     }
@@ -399,13 +434,29 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       ['Joueurs inscrits', joueurs.size],
       ['Date d’export', new Date().toISOString().slice(0, 10)],
       [COPIE]];
-    const classement = [['Rang', 'Pseudo', 'Avatar', 'Points', 'Note au fil de l’eau /20']];
-    liste.forEach(r => classement.push([r.rang, r.n, r.av, r.pts, Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, r.pid) * 10) / 10]));
+    const entete = nbEquipes ? ['Rang', 'Pseudo', 'Équipe', 'Avatar', 'Points', 'Note au fil de l’eau /20'] : ['Rang', 'Pseudo', 'Avatar', 'Points', 'Note au fil de l’eau /20'];
+    const classement = [entete];
+    liste.forEach(r => {
+      const note = Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, r.pid) * 10) / 10;
+      if (nbEquipes) {
+        const eq = AC.EQUIPES.parId((joueurs.get(r.pid) || {}).equipe);
+        classement.push([r.rang, r.n, eq ? eq.nom : '', r.av, r.pts, note]);
+      } else classement.push([r.rang, r.n, r.av, r.pts, note]);
+    });
     classement.push([]); classement.push([COPIE]);
     const fichiers = [
       { name: '28_01_synthese.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Synthèse', rows: synth, widths: [30, 50], filter: false }]) },
-      { name: '28_02_classement.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement', rows: classement, widths: [8, 18, 10, 10, 20], dec: [4], filter: true, last: 1 + liste.length }]) }
+      { name: '28_02_classement.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement', rows: classement, widths: nbEquipes ? [8, 18, 16, 10, 10, 20] : [8, 18, 10, 10, 20], dec: nbEquipes ? [5] : [4], filter: true, last: 1 + liste.length }]) }
     ];
+    if (nbEquipes) {
+      const actives = AC.EQUIPES.equipesActives(nbEquipes);
+      const joueursAvecPts = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
+      const re = AC.EQUIPES.classementEquipes(joueursAvecPts, AC.CLASSEMENT, actives);
+      const eqRows = [['Rang', 'Équipe', 'Points']];
+      re.forEach(r => eqRows.push([r.rang, r.nom, r.pts]));
+      eqRows.push([]); eqRows.push([COPIE]);
+      fichiers.push({ name: '28_04_classement_equipes.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement équipes', rows: eqRows, widths: [8, 22, 10], filter: true, last: 1 + re.length }]) });
+    }
     [...joueurs.values()].forEach((j, k) => {
       const m = coursRep.get(j.pid) || {};
       const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
@@ -438,11 +489,21 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('synchro').textContent = 'Resynchronisation : ' + action + ' · ' + AC.VOYANT.texteSynchro(page, 52, dernierSignal, Date.now());
   });
 
+  // Mode équipes (règle 13) : la TDC décide, les joueurs reçoivent le mode à l'inscription (signal k:'E').
+  let nbEquipes = 0;
+  el('nb-equipes').addEventListener('change', async () => {
+    nbEquipes = +el('nb-equipes').value || 0;
+    el('classement-equipes').hidden = !nbEquipes;
+    await relay.post(relay.tS, { k: 'E', n: nbEquipes });
+    majClassement();
+  });
+
   // Nouvelle partie : remise à zéro de tous les écrans
   el('nouvelle').addEventListener('click', async () => {
     const ok = window.confirm('Nouvelle partie : les joueurs connectés seront renvoyés à l\'accueil et leurs réponses locales effacées.\n\nAvez-vous exporté la séance ? Cliquez sur OK pour remettre à zéro, Annuler pour revenir.');
     if (!ok) return;
     const sent = await relay.post(relay.tS, { k: 'R', ts: Date.now() });
+    if (nbEquipes) await relay.post(relay.tS, { k: 'E', n: nbEquipes });
     joueurs.clear(); coursRep.clear(); coursQ = null; sigs = [];
     afficherClassement(); renderSig(); majClassement();
     el('nouvelle-etat').textContent = sent ? 'Nouvelle partie lancée : les écrans joueurs sont remis à zéro.' : 'Remise à zéro faite ici ; envoi aux joueurs impossible pour le moment (relais).';

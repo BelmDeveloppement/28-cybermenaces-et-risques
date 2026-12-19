@@ -52,6 +52,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     <span class="champ">Avatar <span id="avatars" style="display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle"></span></span>
     <button id="entrer" class="btn go" type="button">Entrer</button>
   </div>
+  <p id="equipe-ligne" class="ligne" hidden>
+    <span class="muted">Équipe (règle 13) :</span>
+    <span id="equipes" style="display:inline-flex;flex-wrap:wrap;gap:6px"></span>
+  </p>
   <p id="erreur" class="ko" role="alert"></p>
   <p id="etat" class="ok"></p>
 </div>
@@ -88,6 +92,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/apercu.js"></script>
 <script src="engine/moteur/rappel.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
+<script src="engine/moteur/equipes.js"></script>
 <script>
 (function () {
   const el = id => document.getElementById(id);
@@ -123,10 +128,34 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   const relay = sid ? new AC.Relay(null, sid) : null;
   if (relay) relay.sub(relay.tP, 'all', () => {}, () => {});   // ouvre la liaison
 
+  // Équipes (règle 13) : masquées tant que la TDC n'a pas activé le mode équipes pour la séance (signal k:'E').
+  let equipeChoisie = null;
+  function afficherEquipes(n) {
+    el('equipe-ligne').hidden = !n;
+    if (!n) { equipeChoisie = null; return; }
+    const actives = AC.EQUIPES.equipesActives(n);
+    const bloc = el('equipes'); bloc.innerHTML = '';
+    for (const e of actives) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn sm';
+      b.style.setProperty('--oc', e.coul);
+      b.style.borderColor = e.coul;
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = e.sym + ' ' + e.nom;
+      b.addEventListener('click', () => {
+        equipeChoisie = e.id;
+        for (const c of bloc.querySelectorAll('button')) c.setAttribute('aria-pressed', c === b ? 'true' : 'false'), c.classList.toggle('on', c === b);
+      });
+      bloc.appendChild(b);
+    }
+    if (!actives.some(e => e.id === equipeChoisie)) equipeChoisie = null;
+  }
+
   // Inscription
   el('entrer').addEventListener('click', async () => {
-    const prep = AC.BILAN.preparerInscription(pid, { pseudo: el('pseudo').value, nom: el('nom').value, prenom: el('prenom').value, av: avChoisi || '' });
+    const prep = AC.BILAN.preparerInscription(pid, { pseudo: el('pseudo').value, nom: el('nom').value, prenom: el('prenom').value, av: avChoisi || '', equipe: equipeChoisie || '' });
     if (prep.erreur) { el('erreur').textContent = prep.erreur; return; }
+    if (!el('equipe-ligne').hidden && !equipeChoisie) { el('erreur').textContent = 'Choisissez votre équipe.'; return; }
     if (!relay) { el('erreur').textContent = 'Code de séance absent de l’adresse.'; return; }
     el('erreur').textContent = '';
     const ok = await relay.post(relay.tP, prep.message);
@@ -172,6 +201,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 
   function surDiapo(o) {
     if (!o) return;
+    if (o.k === 'E') { afficherEquipes(+o.n || 0); return; }
     if (o.k === 'R') { reinitialiser(); return; }
     if (o.k === 'T') { el('diapo-info').textContent = 'Liaison avec la tour de contrôle : signal de test reçu.'; return; }
     if (o.k !== 'S') return;
@@ -243,6 +273,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     masquerCoursQuestion();
     el('inscription').hidden = false;
     el('pseudo').value = ''; el('nom').value = ''; el('prenom').value = ''; el('etat').textContent = 'Nouvelle partie : saisissez à nouveau votre pseudo.'; el('erreur').textContent = '';
+    equipeChoisie = null;
+    for (const c of el('equipes').querySelectorAll('button')) { c.setAttribute('aria-pressed', 'false'); c.classList.remove('on'); }
   }
 })();
 </script>
