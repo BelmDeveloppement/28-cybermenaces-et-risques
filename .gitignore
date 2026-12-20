@@ -2,3 +2,6 @@
 confidentiel/
 __pycache__/
 *.pyc
+
+# Scripts, clés de réponse et corrigés : jamais publiés (règle 38).
+sources/
