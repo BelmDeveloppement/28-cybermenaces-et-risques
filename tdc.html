@@ -719,21 +719,24 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   // les corrigés de cours (cours_enc.json) et sur le test final (test-final_enc.json) : ce sont pour
   // l'instant deux codes distincts (règle 42 — harmonisation à faire par l'auteur).
   el('dechiffrer').addEventListener('click', async () => {
-    const code = el('code-tour').value;
+    // Le champ (ou le lien #c=) peut contenir plusieurs codes séparés par une virgule : chacun est essayé sur chaque clé.
+    const codes = String(el('code-tour').value).split(',').map(x => x.trim()).filter(Boolean);
     el('cle-etat').textContent = 'Déchiffrement…';
-    let msgCours, msgTest;
+    const premier = async f => { for (const c of codes) { try { return await f(c); } catch (e) { /* code suivant */ } } throw new Error('aucun code'); };
+    let msgCours, msgTest, msgFich = '';
     try {
-      coursCle = await AC.CHIFFREMENT.dechiffrer(code, await (await fetch('cours_enc.json')).json());
+      const bloc = await (await fetch('cours_enc.json')).json();
+      coursCle = await premier(c => AC.CHIFFREMENT.dechiffrer(c, bloc));
       el('live-expl').disabled = false;
       msgCours = '✓ corrigés de cours';
     } catch (e) { coursCle = null; el('live-expl').disabled = true; msgCours = '✗ corrigés de cours (code incorrect ou fichier introuvable)'; }
     try {
-      testCle = await AC.CHIFFREMENT.dechiffrer(code, await (await fetch('test-final_enc.json')).json());
+      const bloc = await (await fetch('test-final_enc.json')).json();
+      testCle = await premier(c => AC.CHIFFREMENT.dechiffrer(c, bloc));
       msgTest = '✓ test final';
     } catch (e) { testCle = null; msgTest = '✗ test final (code incorrect ou fichier introuvable)'; }
-    let msgFich = '';
     if (AC.CLES && AC.ENVELOPPE) {
-      try { PRIVE = await AC.ENVELOPPE.clesPrivees(code, AC.CLES.ENC, AC.CHIFFREMENT.dechiffrer); msgFich = ' · ✓ fichiers des joueurs'; viderAttenteScelle(); }
+      try { PRIVE = await premier(c => AC.ENVELOPPE.clesPrivees(c, AC.CLES.ENC, AC.CHIFFREMENT.dechiffrer)); msgFich = ' · ✓ fichiers des joueurs'; viderAttenteScelle(); }
       catch (e) { msgFich = PRIVE ? ' · ✓ fichiers des joueurs' : ' · ✗ fichiers des joueurs (ce code ne les ouvre pas)'; }
     }
     el('cle-etat').textContent = msgCours + ' · ' + msgTest + msgFich;
