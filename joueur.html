@@ -83,6 +83,25 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   <div class="ligne" id="cours-valider-ligne" hidden><button id="cours-valider" class="btn go sm" type="button">Valider cette réponse</button></div>
   <p id="cours-retour" class="ok" role="status"></p>
 </div>
+<div class="card" id="livrable-carte" hidden>
+  <h2 id="livrable-titre">Livrable</h2>
+  <p class="muted" id="livrable-sous"></p>
+  <p id="livrable-etat" class="muted" role="status"></p>
+  <div class="ligne">
+    <a id="livrable-telecharger" class="btn go sm" download target="_blank" rel="noopener">Télécharger le modèle</a>
+    <span class="sep"></span>
+  </div>
+  <div id="livrable-envoi">
+    <p class="muted">Complétez l'en-tête du modèle téléchargé (nom, prénom, groupe, session, date), rédigez votre production, puis envoyez le fichier ci-dessous.</p>
+    <div class="ligne">
+      <label>Fichier (.docx) <input id="livrable-fichier" type="file" accept=".docx" class="champ"></label>
+      <button id="livrable-envoyer" class="btn red sm" type="button">Envoyer mon livrable</button>
+    </div>
+    <p id="livrable-confirme" class="muted">Sans confirmation, l'envoi n'est pas définitif : cliquez une seconde fois sur « Envoyer mon livrable ».</p>
+    <p id="livrable-retour" class="ok" role="status"></p>
+    <p class="muted">Plan B : si l'envoi échoue, transmettez le fichier par courriel à l'adresse communiquée par l'enseignant.</p>
+  </div>
+</div>
 <div class="card" id="test-carte" hidden>
   <h2>Test final</h2>
   <p class="muted">50 questions tirées de la banque du cours. Chacun à son rythme, sans minuteur. Retour possible sur vos réponses jusqu'au bouton « Valider le test », qui est définitif.</p>
@@ -111,6 +130,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/test-final.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
+<script src="engine/moteur/livrables.js"></script>
 <script>
 (function () {
   const el = id => document.getElementById(id);
@@ -180,6 +200,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('etat').textContent = ok ? 'Inscrit : ' + prep.message.n + ' (' + prep.message.av + ').' : 'Envoi impossible pour le moment, réessayez.';
   });
 
+  // Règle 20 : identifiant affiché J1-n / J2-n ; numéro interne 1 à 52 conservé (clés chiffrées, relais).
+  function idQ(n) { n = +n; return n <= 24 ? 'J1-' + n : 'J2-' + (n - 24); }
+  function numQ(g) {
+    const s = String(g == null ? '' : g).trim().toUpperCase().replace(/^Q/, '').replace(/:C$/, '');
+    let m = /^J([12])-(\d+)$/.exec(s);
+    if (m) { const k = +m[2]; if (m[1] === '1') return k >= 1 && k <= 24 ? k : null; return k >= 1 && k <= 28 ? k + 24 : null; }
+    if (/^\d+$/.test(s)) { const k = +s; return k >= 1 && k <= 52 ? k : null; }
+    return null;
+  }
   let coursQ = null, coursDonnees = null, diapoN = 0, selection = [];
   if (relay) relay.sub(relay.tS, 'all', surDiapo, () => {});   // diapos / signal de la TDC / remise à zéro
 
@@ -309,7 +338,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (APERCU) return;
     const nom = el('pseudo').value.trim();
     if (!nom || !relay) { el('sig-etat').textContent = 'Inscrivez-vous avant de signaler un problème.'; return; }
-    const rec = AC.SIG.signalementJoueur({ id: AC.rid(12), pid, n: nom, qid: coursQ != null ? String(coursQ) : '', page: diapoN, type: el('sig-type').value, txt: el('sig-txt').value.trim(), ts: Date.now() });
+    const rec = AC.SIG.signalementJoueur({ id: AC.rid(12), pid, n: nom, qid: coursQ != null ? idQ(coursQ) : '', page: diapoN, type: el('sig-type').value, txt: el('sig-txt').value.trim(), ts: Date.now() });
     const file = sigAttente();
     file.push(rec);
     sigSauver(file);
@@ -338,8 +367,99 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const g = o.g == null ? '' : String(o.g);
     diapoN = +o.n || 0;
     el('diapo-info').textContent = 'Diapo projetée : ' + diapoN;
-    if (/^\d+$/.test(g)) montrerCoursQuestion(+g); else masquerCoursQuestion();
+    // Page « Livrable » : identifiée par g = 'L:<id>' (évite la collision entre pages de même numéro des deux jours)
+    if (g.indexOf('L:') === 0) { masquerCoursQuestion(); montrerLivrable(g.slice(2)); return; }
+    masquerLivrable();
+    const nq = numQ(g); if (nq != null) montrerCoursQuestion(nq); else masquerCoursQuestion();
   }
+
+  // ---- Livrables individuels (convention « livrables-modèles », moteur/livrables.js) ----
+  let livrablesTous = null, livrableId = null, livrableEnvoiConfirme = false;
+  const LIV_TAILLE_MAX = 3 * 1024 * 1024; // au-delà de 3 Mo : plan B (courriel), transport non garanti
+  function livrableCleLocale(id) { return 'jeu28-livrable-' + id; }
+  function livrableEtatLocal(id) {
+    try { return JSON.parse(localStorage.getItem(livrableCleLocale(id)) || 'null') || {}; }
+    catch (e) { return {}; }
+  }
+  function livrableSauverLocal(id, etat) {
+    try { localStorage.setItem(livrableCleLocale(id), JSON.stringify(etat)); } catch (e) {}
+  }
+  async function chargerLivrables() {
+    if (!livrablesTous) {
+      try { livrablesTous = AC.LIVRABLES.declarer(await (await fetch('livrables.json')).json()); }
+      catch (e) { livrablesTous = new Map(); }
+    }
+    return livrablesTous;
+  }
+  async function montrerLivrable(id) {
+    await chargerLivrables();
+    const d = livrablesTous.get(id);
+    if (!d) { masquerLivrable(); return; }
+    livrableId = id; livrableEnvoiConfirme = false;
+    el('livrable-carte').hidden = false;
+    el('livrable-titre').textContent = 'Livrable · ' + d.exercice;
+    el('livrable-sous').textContent = d.titre + ' — ' + d.chapitre + ' · ' + d.item;
+    el('livrable-telecharger').href = d.modeleUrl;
+    el('livrable-telecharger').setAttribute('download', d.nomFichier || d.modeleUrl);
+    el('livrable-fichier').value = '';
+    el('livrable-envoyer').textContent = 'Envoyer mon livrable';
+    const local = livrableEtatLocal(id);
+    if (local.envoye) {
+      el('livrable-etat').textContent = '✓ Déjà envoyé le ' + (local.date || '') + ' (' + (local.nomFichier || '') + '). L’envoi est définitif.';
+      el('livrable-envoi').hidden = true;
+    } else {
+      el('livrable-etat').textContent = local.telecharge ? 'Modèle téléchargé. N’oubliez pas de l’envoyer une fois complété.' : 'Téléchargez le modèle, complétez-le, puis envoyez-le.';
+      el('livrable-envoi').hidden = false;
+    }
+    el('livrable-retour').textContent = '';
+  }
+  function masquerLivrable() {
+    livrableId = null;
+    el('livrable-carte').hidden = true;
+  }
+  el('livrable-telecharger').addEventListener('click', async () => {
+    if (!livrableId || APERCU) return;
+    const local = livrableEtatLocal(livrableId);
+    local.telecharge = true;
+    livrableSauverLocal(livrableId, local);
+    if (relay) await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, etat: 'telecharge' });
+    if (!local.envoye) el('livrable-etat').textContent = 'Modèle téléchargé. N’oubliez pas de l’envoyer une fois complété.';
+  });
+  el('livrable-envoyer').addEventListener('click', async () => {
+    if (!livrableId || APERCU) return;
+    const nom = el('nom').value.trim(), prenom = el('prenom').value.trim();
+    if (!nom || !prenom) { el('livrable-retour').textContent = 'Nom et prénom requis (saisis à l’inscription) : sans eux, l’envoi est refusé.'; return; }
+    const f = el('livrable-fichier').files[0];
+    if (!f) { el('livrable-retour').textContent = 'Choisissez le fichier à envoyer.'; return; }
+    if (f.size > LIV_TAILLE_MAX) { el('livrable-retour').textContent = 'Fichier trop volumineux (plus de 3 Mo) : utilisez le plan B (courriel).'; return; }
+    if (!livrableEnvoiConfirme) {
+      livrableEnvoiConfirme = true;
+      el('livrable-envoyer').textContent = 'Cliquez à nouveau pour envoyer définitivement';
+      el('livrable-retour').textContent = 'Envoi définitif : vérifiez le fichier (' + f.name + ') avant de confirmer.';
+      return;
+    }
+    el('livrable-retour').textContent = 'Envoi en cours…';
+    const contenu = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(f);
+    }).catch(() => null);
+    if (!contenu) { el('livrable-retour').textContent = 'Lecture du fichier impossible, réessayez.'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
+    const date = new Date().toISOString();
+    const envoi = { nom, prenom, nomFichier: f.name, contenu, date };
+    const ok = relay ? await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, envoi }) : false;
+    if (ok) {
+      livrableSauverLocal(livrableId, { telecharge: true, envoye: true, nomFichier: f.name, date });
+      el('livrable-retour').textContent = '✓ Livrable envoyé (' + f.name + '). L’envoi est définitif.';
+      el('livrable-etat').textContent = '✓ Envoyé le ' + date + '.';
+      el('livrable-envoi').hidden = true;
+    } else {
+      el('livrable-retour').textContent = 'Envoi impossible pour le moment (relais) : réessayez, ou utilisez le plan B (courriel).';
+      livrableEnvoiConfirme = false;
+      el('livrable-envoyer').textContent = 'Envoyer mon livrable';
+    }
+  });
   function masquerCoursQuestion() { coursQ = null; selection = []; el('cours').hidden = true; el('cours-rappel-texte').hidden = true; }
   // Rappel (règle 21) : contenu « rap » de la Question, choisi page par page ; sinon message explicite
   el('cours-rappel').addEventListener('click', async () => {
@@ -356,7 +476,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!q) { masquerCoursQuestion(); return; }
     coursQ = n; selection = [];
     el('cours').hidden = false;
-    el('cours-titre').textContent = 'Question de cours ' + n + (q.multi ? ' (plusieurs bonnes réponses, projetée)' : ' (projetée)');
+    el('cours-titre').textContent = 'Question de cours ' + idQ(n) + (q.multi ? ' (plusieurs bonnes réponses, projetée)' : ' (projetée)');
     el('cours-etat').textContent = q.multi ? 'Cochez toutes les bonnes réponses puis validez, pendant que la question est projetée.' : 'Répondez pendant que la question est projetée.';
     el('cours-enonce').textContent = q.enonce;
     el('cours-retour').textContent = '';
@@ -383,7 +503,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
           return;
         }
         const ok = await relay.post(relay.tP, { k: 'C', pid, q: n, rep: j });
-        el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + LET[j] + ' (question ' + n + ').' : 'Envoi impossible, réessayez.';
+        el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + LET[j] + ' (question ' + idQ(n) + ').' : 'Envoi impossible, réessayez.';
       });
       c.appendChild(b);
     });
@@ -392,7 +512,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (APERCU || coursQ == null) return;
     if (!selection.length) { el('cours-retour').textContent = 'Cochez au moins une réponse avant de valider.'; return; }
     const ok = await relay.post(relay.tP, { k: 'C', pid, q: coursQ, rep: selection.slice().sort((a, b) => a - b) });
-    el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + selection.slice().sort().map(j => LET[j]).join(', ') + ' (question ' + coursQ + ').' : 'Envoi impossible, réessayez.';
+    el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + selection.slice().sort().map(j => LET[j]).join(', ') + ' (question ' + idQ(coursQ) + ').' : 'Envoi impossible, réessayez.';
   });
 
   // Remise à zéro (« Nouvelle partie ») : retour à l'accueil, réponses locales effacées
