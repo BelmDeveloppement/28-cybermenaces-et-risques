@@ -113,6 +113,20 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     <tbody></tbody>
   </table>
 </div>
+<div class="card" id="carte-reception">
+  <h2>Réception des fichiers des joueurs</h2>
+  <p class="muted">Tous les joueurs inscrits, un livrable par ligne : ✓ reçu ou ✗ non reçu. Les fichiers reçus sont renommés <b>NOM_Prenom_jeu28_exercice_AAAA-MM-JJ</b>. Données personnelles : à ne pas publier ni partager.</p>
+  <p id="rec-bilan" class="muted" role="status"></p>
+  <div class="ligne">
+    <button id="rec-xlsx" class="btn alt sm" type="button">Exporter la liste de réception (.xlsx)</button>
+    <button id="rec-zip" class="btn alt sm" type="button">Télécharger tous les fichiers reçus (ZIP)</button>
+    <span id="rec-etat" class="muted"></span>
+  </div>
+  <table id="rec-table">
+    <thead><tr><th>Pseudo</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Réception</th><th>Nom du fichier</th><th>Date</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
 <div class="card" id="carte-livrables">
   <h2>Livrables (convention « livrables-modèles »)</h2>
   <p class="muted">Suivi par exercice. Les fichiers reçus sont conservés dans la base locale du navigateur (IndexedDB), jamais dans les exports de la règle 34 sans être notés.</p>
@@ -260,7 +274,44 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     }
     return livrablesDecl;
   }
+  // ---- Réception des fichiers (nom normalisé, liste des joueurs et statut ; commun aux jeux 28 à 31) ----
+  function majReception() {
+    if (!livrablesDecl) return;
+    const lignes = AC.LIVRABLES.suiviReception([...joueurs.values()].map(j => ({ pid: j.pid, pseudo: j.n })), livrablesSuivi, livrablesDecl);
+    const tb = el('rec-table').querySelector('tbody'); tb.innerHTML = '';
+    for (const x of lignes) {
+      const tr = document.createElement('tr');
+      [x.pseudo, x.nom, x.prenom, x.exercice + ' · ' + x.titre, x.reception, x.nomFichier, x.date ? x.date.slice(0, 16).replace('T', ' ') : ''].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    }
+    const b = AC.LIVRABLES.bilanReception(lignes);
+    el('rec-bilan').textContent = b.length ? b.map(x => x.exercice + ' : ' + x.recus + ' / ' + x.attendus + ' reçus').join(' · ') : 'Aucun joueur inscrit pour le moment.';
+  }
+  el('rec-xlsx').addEventListener('click', () => {
+    const lignes = AC.LIVRABLES.suiviReception([...joueurs.values()].map(j => ({ pid: j.pid, pseudo: j.n })), livrablesSuivi, livrablesDecl || new Map());
+    const rows = [['Pseudo', 'Nom', 'Prénom', 'Exercice', 'Réception', 'Nom du fichier', 'Date']].concat(lignes.map(x => [x.pseudo, x.nom, x.prenom, x.exercice + ' · ' + x.titre, x.reception, x.nomFichier, x.date]));
+    rows.push([]); rows.push([JeuxLiveExport.COPIE]);
+    const d = new Date().toISOString().slice(0, 10);
+    telecharger(new Blob([JeuxLiveExport.xlsxBuild([{ name: 'Réception', rows, widths: [16, 18, 18, 36, 14, 46, 18], filter: true, last: 1 + lignes.length }])], { type: 'application/octet-stream' }), '28-reception-fichiers-' + d + '.xlsx');
+  });
+  el('rec-zip').addEventListener('click', async () => {
+    const fichiers = [];
+    for (const j of joueurs.values()) {
+      for (const dcl of (livrablesDecl || new Map()).values()) {
+        if (AC.LIVRABLES.statut(livrablesSuivi, j.pid, dcl.id) !== AC.LIVRABLES.STATUT.RECU) continue;
+        const rec = await idbLire(j.pid, dcl.id);
+        if (!rec || !rec.contenu) continue;
+        const bin = atob(String(rec.contenu).split(',')[1] || '');
+        const data = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+        fichiers.push({ name: rec.nomFichier || (j.n + '_' + dcl.id), data });
+      }
+    }
+    if (!fichiers.length) { el('rec-etat').textContent = 'Aucun fichier reçu pour le moment.'; return; }
+    el('rec-etat').textContent = fichiers.length + ' fichier(s) dans le ZIP.';
+    telecharger(new Blob([JeuxLiveExport.zipStore(fichiers)], { type: 'application/zip' }), '28-fichiers-recus-' + new Date().toISOString().slice(0, 10) + '.zip');
+  });
   function majLivrables() {
+    majReception();
     if (!livrablesDecl) return;
     const tbody = el('liv-suivi').querySelector('tbody'); tbody.innerHTML = '';
     for (const j of joueurs.values()) {
@@ -560,6 +611,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
         return;
       }
       if (o.envoi) {
+        o.envoi.nomFichier = AC.LIVRABLES.nomFichierEnvoi({ nom: o.envoi.nom, prenom: o.envoi.prenom, jeu: '28', livrable: o.liv, date: o.envoi.date, nomOriginal: o.envoi.nomOriginal || o.envoi.nomFichier }) || o.envoi.nomFichier;
         const r = AC.LIVRABLES.envoyer(livrablesSuivi, pid, o.liv, o.envoi);
         if (r.ok) {
           const e = (livrablesSuivi.get(pid) || {})[o.liv];

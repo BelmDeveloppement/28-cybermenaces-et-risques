@@ -435,7 +435,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!livrableEnvoiConfirme) {
       livrableEnvoiConfirme = true;
       el('livrable-envoyer').textContent = 'Cliquez à nouveau pour envoyer définitivement';
-      el('livrable-retour').textContent = 'Envoi définitif : vérifiez le fichier (' + f.name + ') avant de confirmer.';
+      el('livrable-retour').textContent = 'Envoi définitif : vérifiez le fichier (' + f.name + '). Il sera enregistré sous le nom « ' + AC.LIVRABLES.nomFichierEnvoi({ nom, prenom, jeu: '28', livrable: livrableId, date: new Date().toISOString(), nomOriginal: f.name }) + ' ».';
       return;
     }
     el('livrable-retour').textContent = 'Envoi en cours…';
@@ -447,11 +447,12 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     }).catch(() => null);
     if (!contenu) { el('livrable-retour').textContent = 'Lecture du fichier impossible, réessayez.'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
     const date = new Date().toISOString();
-    const envoi = { nom, prenom, nomFichier: f.name, contenu, date };
+    const nomNorm = AC.LIVRABLES.nomFichierEnvoi({ nom, prenom, jeu: '28', livrable: livrableId, date, nomOriginal: f.name });
+    const envoi = { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, contenu, date };
     const ok = relay ? await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, envoi }) : false;
     if (ok) {
-      livrableSauverLocal(livrableId, { telecharge: true, envoye: true, nomFichier: f.name, date });
-      el('livrable-retour').textContent = '✓ Livrable envoyé (' + f.name + '). L’envoi est définitif.';
+      livrableSauverLocal(livrableId, { telecharge: true, envoye: true, nomFichier: nomNorm, date });
+      el('livrable-retour').textContent = '✓ Livrable envoyé, enregistré sous le nom « ' + nomNorm + ' ». L’envoi est définitif.';
       el('livrable-etat').textContent = '✓ Envoyé le ' + date + '.';
       el('livrable-envoi').hidden = true;
     } else {
