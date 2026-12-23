@@ -1,0 +1,81 @@
+[
+  {
+    "id": "j28-ex1",
+    "page": 87,
+    "exercice": "Exercice 1",
+    "titre": "Identification des cybermenaces",
+    "chapitre": "Les différentes cybermenaces",
+    "item": "Les attaques par phishing",
+    "competence": "C15",
+    "modeleUrl": "28-ex1-modele.docx",
+    "nomFichier": "28-ex1-modele.docx"
+  },
+  {
+    "id": "j28-ex2",
+    "page": 121,
+    "exercice": "Exercice 2",
+    "titre": "Analyse des conséquences des cybermenaces",
+    "chapitre": "Les impacts potentiels des cybermenaces",
+    "item": "Interruption des activités",
+    "competence": "C15",
+    "modeleUrl": "28-ex2-modele.docx",
+    "nomFichier": "28-ex2-modele.docx"
+  },
+  {
+    "id": "j28-ex3",
+    "page": 150,
+    "exercice": "Exercice 3",
+    "titre": "Élaboration d'un plan de protection",
+    "chapitre": "Techniques de protection efficaces",
+    "item": "Mise en place de pare-feu",
+    "competence": "C15",
+    "modeleUrl": "28-ex3-modele.docx",
+    "nomFichier": "28-ex3-modele.docx"
+  },
+  {
+    "id": "j28-ex4",
+    "page": 152,
+    "exercice": "Exercice 4",
+    "titre": "Application des bonnes pratiques",
+    "chapitre": "Bonnes pratiques en matière de cybersécurité",
+    "item": "Sauvegarde régulière des données",
+    "competence": "C15",
+    "modeleUrl": "28-ex4-modele.docx",
+    "nomFichier": "28-ex4-modele.docx"
+  },
+  {
+    "id": "j28-ex5",
+    "page": 158,
+    "exercice": "Exercice 5",
+    "titre": "Simulation d'une cyberattaque",
+    "chapitre": "Les impacts potentiels des cybermenaces",
+    "item": "Interruption des activités",
+    "competence": "C15",
+    "modeleUrl": "28-ex5-modele.docx",
+    "nomFichier": "28-ex5-modele.docx"
+  },
+  {
+    "id": "j28-journal-j1",
+    "page": null,
+    "exercice": "Journal de bord · Jour 1",
+    "titre": "Journal de bord (jour 1)",
+    "chapitre": "Transversal FM01-FM04",
+    "item": "Décisions, répartition du travail, difficultés",
+    "competence": null,
+    "note": false,
+    "modeleUrl": "journal-de-bord-modele.docx",
+    "nomFichier": "journal-de-bord-modele.docx"
+  },
+  {
+    "id": "j28-journal-j2",
+    "page": null,
+    "exercice": "Journal de bord · Jour 2",
+    "titre": "Journal de bord (jour 2)",
+    "chapitre": "Transversal FM01-FM04",
+    "item": "Décisions, répartition du travail, difficultés",
+    "competence": null,
+    "note": false,
+    "modeleUrl": "journal-de-bord-modele.docx",
+    "nomFichier": "journal-de-bord-modele.docx"
+  }
+]
