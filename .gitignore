@@ -5,3 +5,8 @@ __pycache__/
 
 # Scripts, clés de réponse et corrigés : jamais publiés (règle 38).
 sources/
+
+# Fichiers de fabrication, banque candidate (avec clés), PowerPoint et rendus : jamais publiés (règle 38). Ils vivent sur OneDrive.
+work/
+presentation/
+modeles/
