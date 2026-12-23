@@ -131,6 +131,9 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
 <script src="engine/moteur/livrables.js"></script>
+<script src="engine/moteur/chiffrement.js"></script>
+<script src="engine/moteur/enveloppe.js"></script>
+<script src="cles-tour.js"></script>
 <script>
 (function () {
   const el = id => document.getElementById(id);
@@ -164,9 +167,18 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   }
   if (libres.length) choisirAvatar(libres[0]);
   const relay = sid ? new AC.Relay(null, sid) : null;
+  const SCELLE = !!(AC.CLES && AC.ENVELOPPE);   // fichiers scellés avec la clé publique de la tour (règle 42)
+  const PUB = SCELLE ? AC.ENVELOPPE.clesPubliques(AC.CLES.pub) : null;
   const LIV_ACK_MS = 20000; let livrableAttente = null;   // accusé de réception du livrable, émis par la tour sur le sujet « a »
   if (relay) relay.sub(relay.tP, 'all', () => {}, () => {});   // ouvre la liaison
-  if (relay) relay.sub(relay.tA, 'all', o => { if (o && o.k === 'lack' && livrableAttente && o.fid === livrableAttente.fid) livrableAttente.resolve(o); }, () => {});
+  if (relay) relay.sub(relay.tA, 'all', async o => {
+    if (!o || !livrableAttente) return;
+    if (SCELLE) {   // fichiers scellés : seul un accusé signé par la tour est accepté
+      if (o.k !== 't') return;
+      const m = await AC.ENVELOPPE.verifier(await PUB, o);
+      if (m && m.k === 'lack' && livrableAttente && m.fid === livrableAttente.fid) livrableAttente.resolve(m);
+    } else if (o.k === 'lack' && o.fid === livrableAttente.fid) livrableAttente.resolve(o);
+  }, () => {});
 
   // Équipes (règle 13) : masquées tant que la TDC n'a pas activé le mode équipes pour la séance (signal k:'E').
   let equipeChoisie = null;
@@ -450,8 +462,18 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!contenu) { el('livrable-retour').textContent = 'Lecture du fichier impossible, réessayez.'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
     const date = new Date().toISOString();
     const nomNorm = AC.LIVRABLES.nomFichierEnvoi({ nom, prenom, jeu: '28', livrable: livrableId, date, nomOriginal: f.name });
-    const fid = AC.rid(12), morceaux = AC.LIVRABLES.decouper(contenu, AC.CH);
-    const entete = { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, date, fid, n: morceaux.length };
+    const fid = AC.rid(12);
+    let entete, morceaux;
+    if (SCELLE) {
+      if (!(globalThis.crypto && globalThis.crypto.subtle)) { el('livrable-retour').textContent = '✗ Envoi sécurisé impossible sur cette page (ouvrez l’adresse en https). Gardez votre fichier et remettez-le à votre enseignant (clé USB).'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
+      const sc = await AC.ENVELOPPE.chiffrer(new TextEncoder().encode(contenu));
+      morceaux = AC.LIVRABLES.decouper(sc.ct, AC.CH);
+      // l'en-tête (identité, nom du fichier, clé du fichier) est scellé : seule la tour le lit
+      entete = { sc: await AC.ENVELOPPE.sceller(await PUB, { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, date, fid, n: morceaux.length, cle: sc.cle, iv: sc.iv }), fid, n: morceaux.length };
+    } else {
+      morceaux = AC.LIVRABLES.decouper(contenu, AC.CH);
+      entete = { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, date, fid, n: morceaux.length };
+    }
     el('livrable-retour').textContent = '● Envoi en cours (' + morceaux.length + ' morceaux)…';
     const accuse = new Promise(resolve => { livrableAttente = { fid, resolve }; setTimeout(() => resolve(null), LIV_ACK_MS); });
     // 1) en-tête (sans le contenu), 2) morceaux de 1 500 caractères sur un sujet propre au fichier, 3) accusé de la tour

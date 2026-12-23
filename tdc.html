@@ -194,6 +194,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
 <script src="engine/moteur/livrables.js"></script>
+<script src="engine/moteur/enveloppe.js"></script>
+<script src="cles-tour.js"></script>
 <script>
 (function () {
   if (!window.AC || !AC.Relay || !AC.VOYANT || !AC.LIBELLES || !AC.CLASSEMENT || !AC.POINTS_COURS || !AC.LIVRABLES) {
@@ -286,6 +288,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     }
     const b = AC.LIVRABLES.bilanReception(lignes);
     el('rec-bilan').textContent = b.length ? b.map(x => x.exercice + ' : ' + x.recus + ' / ' + x.attendus + ' reçus').join(' · ') : 'Aucun joueur inscrit pour le moment.';
+    if (enAttenteScelle.length && !PRIVE) el('rec-bilan').textContent += ' · ● ' + enAttenteScelle.length + ' fichier(s) scellé(s) en attente : ouvrez la tour avec son code pour les lire.';
   }
   el('rec-xlsx').addEventListener('click', () => {
     const lignes = AC.LIVRABLES.suiviReception([...joueurs.values()].map(j => ({ pid: j.pid, pseudo: j.n })), livrablesSuivi, livrablesDecl || new Map());
@@ -597,7 +600,28 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   el('choix-etudiant').addEventListener('change', afficherDetail);
 
   const livraisons = new Map();   // fid -> réassemblage en cours (un sujet de relais par fichier livré)
-  function accuserLivrable(fid, ok, raison) { if (fid && relay) relay.post(relay.tA, { k: 'lack', fid, ok, raison: raison || '' }); }
+  let PRIVE = null;                // clés privées de la tour (fichiers scellés), ouvertes avec le code de la tour
+  const enAttenteScelle = [];      // en-têtes scellés reçus avant l'ouverture des clés
+  async function accuserLivrable(fid, ok, raison) {
+    if (!fid || !relay) return;
+    if (PRIVE) relay.post(relay.tA, Object.assign({ k: 't' }, await AC.ENVELOPPE.signer(PRIVE, { k: 'lack', fid, ok, raison: raison || '' })));   // accusé signé
+    else relay.post(relay.tA, { k: 'lack', fid, ok, raison: raison || '' });
+  }
+  async function traiterEnteteScelle(pid, liv, sc) {
+    const env = await AC.ENVELOPPE.desceller(PRIVE, sc);
+    if (!env || !env.fid || !env.n || livraisons.has(env.fid)) return;
+    const rec = { r: AC.LIVRABLES.reassembleur(), fini: false }; livraisons.set(env.fid, rec);
+    relay.sub('ac' + sid + 'f' + env.fid, 'all', async m => {
+      if (!m || m.fid !== env.fid || rec.fini) return;
+      const ct = rec.r.recevoir(m); if (ct == null) return;
+      rec.fini = true;
+      let contenu = null;
+      try { contenu = new TextDecoder().decode(await AC.ENVELOPPE.dechiffrerOctets({ cle: env.cle, iv: env.iv, ct })); } catch (e) { contenu = null; }
+      if (!contenu) { accuserLivrable(env.fid, false, 'fichier illisible, renvoyez'); return; }
+      finaliserLivrable(pid, liv, env, contenu, env.fid);
+    }, () => {});
+  }
+  function viderAttenteScelle() { while (enAttenteScelle.length) { const a = enAttenteScelle.shift(); traiterEnteteScelle(a.pid, a.liv, a.sc); } }
   function finaliserLivrable(pid, liv, env, contenu, fid) {
     const dejaRecu = AC.LIVRABLES.statut(livrablesSuivi, pid, liv) === AC.LIVRABLES.STATUT.RECU;
     if (dejaRecu) { accuserLivrable(fid, true); return; }   // renvoi d'un envoi déjà reçu : on confirme sans rien écrire
@@ -622,6 +646,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       if (o.etat === 'telecharge') {
         AC.LIVRABLES.telechargement(livrablesSuivi, pid, o.liv);
         majLivrables();
+        return;
+      }
+      if (o.envoi && o.envoi.sc) {   // fichier scellé : lisible seulement quand les clés de la tour sont ouvertes
+        if (PRIVE) traiterEnteteScelle(pid, o.liv, o.envoi.sc); else { enAttenteScelle.push({ pid, liv: o.liv, sc: o.envoi.sc }); majReception(); }
         return;
       }
       if (o.envoi) {
@@ -703,7 +731,12 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       testCle = await AC.CHIFFREMENT.dechiffrer(code, await (await fetch('test-final_enc.json')).json());
       msgTest = '✓ test final';
     } catch (e) { testCle = null; msgTest = '✗ test final (code incorrect ou fichier introuvable)'; }
-    el('cle-etat').textContent = msgCours + ' · ' + msgTest;
+    let msgFich = '';
+    if (AC.CLES && AC.ENVELOPPE) {
+      try { PRIVE = await AC.ENVELOPPE.clesPrivees(code, AC.CLES.ENC, AC.CHIFFREMENT.dechiffrer); msgFich = ' · ✓ fichiers des joueurs'; viderAttenteScelle(); }
+      catch (e) { msgFich = PRIVE ? ' · ✓ fichiers des joueurs' : ' · ✗ fichiers des joueurs (ce code ne les ouvre pas)'; }
+    }
+    el('cle-etat').textContent = msgCours + ' · ' + msgTest + msgFich;
     el('code-tour').value = '';
     afficherQuestionProjetee();
     majClassement();
@@ -711,6 +744,17 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     majTest();
   });
 
+  // Ouverture par lien : tdc.html#s=<séance>&c=<code> déverrouille la tour sans saisie (règle 42).
+  // Le code est retiré de la barre d'adresse, et gardé le temps de l'onglet pour un rechargement.
+  (function () {
+    let c = '';
+    try { c = AC.hash().c || sessionStorage.getItem('c28') || ''; } catch (e) { c = AC.hash().c || ''; }
+    if (!c) return;
+    try { sessionStorage.setItem('c28', c); } catch (e) {}
+    if (AC.hash().c) history.replaceState(null, '', location.pathname + '#s=' + encodeURIComponent(AC.hash().s || ''));
+    el('code-tour').value = c;
+    setTimeout(() => el('dechiffrer').click(), 0);
+  })();
   // Signalement créé par l'enseignant
   el('sige-type').innerHTML = ['Question à reprendre', 'Problème technique', 'Question à retirer', 'Autre'].map(t => '<option>' + t + '</option>').join('');
   el('sige-envoyer').addEventListener('click', () => {
