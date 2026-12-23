@@ -164,7 +164,9 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   }
   if (libres.length) choisirAvatar(libres[0]);
   const relay = sid ? new AC.Relay(null, sid) : null;
+  const LIV_ACK_MS = 20000; let livrableAttente = null;   // accusé de réception du livrable, émis par la tour sur le sujet « a »
   if (relay) relay.sub(relay.tP, 'all', () => {}, () => {});   // ouvre la liaison
+  if (relay) relay.sub(relay.tA, 'all', o => { if (o && o.k === 'lack' && livrableAttente && o.fid === livrableAttente.fid) livrableAttente.resolve(o); }, () => {});
 
   // Équipes (règle 13) : masquées tant que la TDC n'a pas activé le mode équipes pour la séance (signal k:'E').
   let equipeChoisie = null;
@@ -448,15 +450,22 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!contenu) { el('livrable-retour').textContent = 'Lecture du fichier impossible, réessayez.'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
     const date = new Date().toISOString();
     const nomNorm = AC.LIVRABLES.nomFichierEnvoi({ nom, prenom, jeu: '28', livrable: livrableId, date, nomOriginal: f.name });
-    const envoi = { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, contenu, date };
-    const ok = relay ? await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, envoi }) : false;
-    if (ok) {
+    const fid = AC.rid(12), morceaux = AC.LIVRABLES.decouper(contenu, AC.CH);
+    const entete = { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, date, fid, n: morceaux.length };
+    el('livrable-retour').textContent = '● Envoi en cours (' + morceaux.length + ' morceaux)…';
+    const accuse = new Promise(resolve => { livrableAttente = { fid, resolve }; setTimeout(() => resolve(null), LIV_ACK_MS); });
+    // 1) en-tête (sans le contenu), 2) morceaux de 1 500 caractères sur un sujet propre au fichier, 3) accusé de la tour
+    let parti = relay ? await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, envoi: entete }) : false;
+    for (let i = 0; i < morceaux.length && parti; i++) parti = await relay.post('ac' + sid + 'f' + fid, { fid, i, n: morceaux.length, d: morceaux[i] });
+    const ack = parti ? await accuse : null;
+    livrableAttente = null;
+    if (ack && ack.ok) {
       livrableSauverLocal(livrableId, { telecharge: true, envoye: true, nomFichier: nomNorm, date });
-      el('livrable-retour').textContent = '✓ Livrable envoyé, enregistré sous le nom « ' + nomNorm + ' ». L’envoi est définitif.';
+      el('livrable-retour').textContent = '✓ Livrable reçu par votre enseignant, enregistré sous le nom « ' + nomNorm + ' ». L’envoi est définitif.';
       el('livrable-etat').textContent = '✓ Envoyé le ' + date + '.';
       el('livrable-envoi').hidden = true;
     } else {
-      el('livrable-retour').textContent = 'Envoi impossible pour le moment (relais) : réessayez, ou utilisez le plan B (courriel).';
+      el('livrable-retour').textContent = ack ? '✗ Refusé par la tour : ' + ack.raison + '.' : '✗ Envoi non confirmé par la tour. Réessayez une fois ; si cela échoue encore, gardez votre fichier et remettez-le à votre enseignant (clé USB).';
       livrableEnvoiConfirme = false;
       el('livrable-envoyer').textContent = 'Envoyer mon livrable';
     }

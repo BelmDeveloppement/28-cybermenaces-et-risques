@@ -596,6 +596,20 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   });
   el('choix-etudiant').addEventListener('change', afficherDetail);
 
+  const livraisons = new Map();   // fid -> réassemblage en cours (un sujet de relais par fichier livré)
+  function accuserLivrable(fid, ok, raison) { if (fid && relay) relay.post(relay.tA, { k: 'lack', fid, ok, raison: raison || '' }); }
+  function finaliserLivrable(pid, liv, env, contenu, fid) {
+    const dejaRecu = AC.LIVRABLES.statut(livrablesSuivi, pid, liv) === AC.LIVRABLES.STATUT.RECU;
+    if (dejaRecu) { accuserLivrable(fid, true); return; }   // renvoi d'un envoi déjà reçu : on confirme sans rien écrire
+    const nomFichier = AC.LIVRABLES.nomFichierEnvoi({ nom: env.nom, prenom: env.prenom, jeu: '28', livrable: liv, date: env.date, nomOriginal: env.nomOriginal || env.nomFichier }) || env.nomFichier;
+    const r = AC.LIVRABLES.envoyer(livrablesSuivi, pid, liv, { nom: env.nom, prenom: env.prenom, nomFichier, contenu, date: env.date });
+    if (!r.ok) { accuserLivrable(fid, false, r.raison); majLivrables(); return; }
+    const e = (livrablesSuivi.get(pid) || {})[liv];
+    idbEnregistrer(pid, liv, { nom: e.nom, prenom: e.prenom, nomFichier: e.nomFichier, contenu: e.contenu, date: e.date })
+      .then(() => { delete e.contenu; accuserLivrable(fid, true); })
+      .catch(() => { e.recu = false; accuserLivrable(fid, false, 'écriture impossible sur la tour, renvoyez'); majLivrables(); });
+    majLivrables();
+  }
   function surJoueur(o) {
     if (!o || !o.pid) return;
     const pid = String(o.pid);
@@ -611,14 +625,18 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
         return;
       }
       if (o.envoi) {
-        o.envoi.nomFichier = AC.LIVRABLES.nomFichierEnvoi({ nom: o.envoi.nom, prenom: o.envoi.prenom, jeu: '28', livrable: o.liv, date: o.envoi.date, nomOriginal: o.envoi.nomOriginal || o.envoi.nomFichier }) || o.envoi.nomFichier;
-        const r = AC.LIVRABLES.envoyer(livrablesSuivi, pid, o.liv, o.envoi);
-        if (r.ok) {
-          const e = (livrablesSuivi.get(pid) || {})[o.liv];
-          idbEnregistrer(pid, o.liv, { nom: e.nom, prenom: e.prenom, nomFichier: e.nomFichier, contenu: e.contenu, date: e.date })
-            .then(() => { delete e.contenu; });   // le contenu ne reste qu'en IndexedDB, pas en mémoire
+        const env = o.envoi;
+        if (env.contenu) {   // ancien format (un seul bloc), conservé pour compatibilité
+          finaliserLivrable(pid, o.liv, env, env.contenu, null);
+          return;
         }
-        majLivrables();
+        if (!env.fid || !env.n || livraisons.has(env.fid)) return;
+        const rec = { r: AC.LIVRABLES.reassembleur(), fini: false }; livraisons.set(env.fid, rec);
+        relay.sub('ac' + sid + 'f' + env.fid, 'all', m => {
+          if (!m || m.fid !== env.fid || rec.fini) return;
+          const contenu = rec.r.recevoir(m); if (contenu == null) return;
+          rec.fini = true; finaliserLivrable(pid, o.liv, env, contenu, env.fid);
+        }, () => {});
         return;
       }
     }
