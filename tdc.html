@@ -39,8 +39,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   <span class="pill">Jeu 28 · TDC</span>
   <span class="voy" id="voyant">■ COUPÉE</span>
   <button id="resync" class="btn go sm" type="button">Resynchroniser</button>
-  <label class="muted">Plan B, question n° <input id="planb" type="number" min="1" max="52" class="champ" style="width:70px"></label>
+  <label class="muted">Plan B, question n° <input id="planb" type="text" placeholder="J1-5" class="champ" style="width:80px"></label>
   <button id="planb-ok" class="btn alt sm" type="button">Ouvrir cette Question</button>
+  <label class="muted">Livrable <select id="liv-choix" class="champ"></select></label>
+  <button id="liv-ouvrir" class="btn alt sm" type="button">Ouvrir ce Livrable</button>
+  <button id="liv-fermer" class="btn alt sm" type="button">Fermer le Livrable</button>
   <span class="sep"></span>
   <button id="btn-export" class="btn alt sm" type="button">Exporter la séance (ZIP)</button>
   <button id="nouvelle" class="btn red sm" type="button">Nouvelle partie</button>
@@ -110,6 +113,18 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     <tbody></tbody>
   </table>
 </div>
+<div class="card" id="carte-livrables">
+  <h2>Livrables (convention « livrables-modèles »)</h2>
+  <p class="muted">Suivi par exercice. Les fichiers reçus sont conservés dans la base locale du navigateur (IndexedDB), jamais dans les exports de la règle 34 sans être notés.</p>
+  <div class="ligne">
+    <button id="liv-capacite" class="btn alt sm" type="button">Tester la capacité de stockage</button>
+    <span id="liv-capacite-etat" class="muted"></span>
+  </div>
+  <table id="liv-suivi">
+    <thead><tr><th>Pseudo</th><th>Exercice</th><th>Statut</th><th>Date</th><th>Note (0/2/3/5 ×3)</th><th>Action</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
 <div class="card" id="carte-test">
   <h2>Test final (règle 33)</h2>
   <p class="muted">50 questions tirées de la banque de 600, communes à la session, dans un ordre et une permutation propres à chaque étudiant. Chargez le code de la tour (« Clé des corrigés » ci-dessous) pour pouvoir corriger et exporter.</p>
@@ -164,9 +179,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/apercu.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
+<script src="engine/moteur/livrables.js"></script>
 <script>
 (function () {
-  if (!window.AC || !AC.Relay || !AC.VOYANT || !AC.LIBELLES || !AC.CLASSEMENT || !AC.POINTS_COURS) {
+  if (!window.AC || !AC.Relay || !AC.VOYANT || !AC.LIBELLES || !AC.CLASSEMENT || !AC.POINTS_COURS || !AC.LIVRABLES) {
     document.body.insertAdjacentHTML('afterbegin', '<p role="alert">⚠ Moteur introuvable : vérifier le sous-module engine/.</p>');
     return;
   }
@@ -177,11 +193,162 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   el('code').textContent = sid;
 
   let liaison = '', dernierSignal = 0, page = 0;
+  // Règle 20 : identifiant affiché J1-n / J2-n ; numéro interne 1 à 52 conservé (clés chiffrées, relais).
+  function idQ(n) { n = +n; return n <= 24 ? 'J1-' + n : 'J2-' + (n - 24); }
+  function numQ(g) {
+    const s = String(g == null ? '' : g).trim().toUpperCase().replace(/^Q/, '').replace(/:C$/, '');
+    let m = /^J([12])-(\d+)$/.exec(s);
+    if (m) { const k = +m[2]; if (m[1] === '1') return k >= 1 && k <= 24 ? k : null; return k >= 1 && k <= 28 ? k + 24 : null; }
+    if (/^\d+$/.test(s)) { const k = +s; return k >= 1 && k <= 52 ? k : null; }
+    return null;
+  }
   let coursQ = null;
   const coursRep = new Map();   // réponses de cours : pid -> { numéro de question: indice | [indices] }
   let coursCle = null, coursDonnees = null;   // corrigés déchiffrés (enseignant) et énoncés publics
   const joueurs = new Map();    // pid -> {pid, n, av, nom, prenom}
   let sigs = [];
+
+  // ---- Livrables (convention « livrables-modèles », moteur/livrables.js) ----
+  let livrablesDecl = null;           // Map id -> déclaration (declarer())
+  const livrablesSuivi = new Map();   // pid -> { id: {telecharge, recu, nom, prenom, nomFichier, date} } (sans le contenu, déporté en IndexedDB)
+  const notesLivrables = new Map();   // pid -> { id: [c1,c2,c3] }
+  let livrableOuvert = null;
+  const IDB_NOM = 'jeu28-livrables-' + sid;
+  function idbOuvrir() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(IDB_NOM, 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore('fichiers', { keyPath: 'cle' }); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbEnregistrer(pid, livId, record) {
+    const db = await idbOuvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('fichiers', 'readwrite');
+      tx.objectStore('fichiers').put(Object.assign({ cle: pid + '|' + livId }, record));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbLire(pid, livId) {
+    const db = await idbOuvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('fichiers', 'readonly');
+      const req = tx.objectStore('fichiers').get(pid + '|' + livId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbSupprimerTout() {
+    const db = await idbOuvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('fichiers', 'readwrite');
+      tx.objectStore('fichiers').clear();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function chargerLivrablesDecl() {
+    if (!livrablesDecl) {
+      try { livrablesDecl = AC.LIVRABLES.declarer(await (await fetch('livrables.json')).json()); }
+      catch (e) { livrablesDecl = new Map(); }
+      const sel = el('liv-choix'); sel.innerHTML = '';
+      for (const d of livrablesDecl.values()) {
+        const o = document.createElement('option'); o.value = d.id; o.textContent = d.exercice + ' · ' + d.titre; sel.appendChild(o);
+      }
+    }
+    return livrablesDecl;
+  }
+  function majLivrables() {
+    if (!livrablesDecl) return;
+    const tbody = el('liv-suivi').querySelector('tbody'); tbody.innerHTML = '';
+    for (const j of joueurs.values()) {
+      for (const d of livrablesDecl.values()) {
+        const st = AC.LIVRABLES.statut(livrablesSuivi, j.pid, d.id);
+        const par = (livrablesSuivi.get(j.pid) || {})[d.id] || {};
+        const tr = document.createElement('tr');
+        [j.n, d.exercice + ' · ' + d.titre, st, par.date || ''].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+        // Notation (3 critères à 0/2/3/5)
+        const tdNote = document.createElement('td');
+        if (st === AC.LIVRABLES.STATUT.RECU) {
+          const existantes = (notesLivrables.get(j.pid) || {})[d.id] || [null, null, null];
+          const mkSel = (i) => {
+            const s = document.createElement('select'); s.className = 'champ'; s.style.width = '55px';
+            [['', '—'], [0, '0'], [2, '2'], [3, '3'], [5, '5']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); });
+            s.value = existantes[i] == null ? '' : String(existantes[i]);
+            s.addEventListener('change', () => {
+              const m = notesLivrables.get(j.pid) || {}; const c = m[d.id] || [null, null, null];
+              c[i] = s.value === '' ? null : +s.value; m[d.id] = c; notesLivrables.set(j.pid, m);
+              majLivrables();
+            });
+            return s;
+          };
+          tdNote.appendChild(mkSel(0)); tdNote.appendChild(mkSel(1)); tdNote.appendChild(mkSel(2));
+          const note = AC.LIVRABLES.noteLivrable(existantes);
+          if (note != null) { const sp = document.createElement('span'); sp.className = 'ok'; sp.textContent = ' = ' + note + '/20'; tdNote.appendChild(sp); }
+        }
+        tr.appendChild(tdNote);
+        // Téléchargement du fichier reçu par l'enseignant (lu depuis IndexedDB)
+        const tdAction = document.createElement('td');
+        if (st === AC.LIVRABLES.STATUT.RECU) {
+          const btn = document.createElement('button'); btn.className = 'btn alt sm'; btn.textContent = '⬇ Télécharger';
+          btn.addEventListener('click', async () => {
+            const rec = await idbLire(j.pid, d.id);
+            if (!rec || !rec.contenu) return;
+            const a = document.createElement('a'); a.href = rec.contenu; a.download = rec.nomFichier || (d.id + '.docx'); a.click();
+          });
+          tdAction.appendChild(btn);
+        }
+        tr.appendChild(tdAction);
+        tbody.appendChild(tr);
+      }
+    }
+  }
+  el('liv-ouvrir').addEventListener('click', async () => {
+    await chargerLivrablesDecl();
+    const id = el('liv-choix').value;
+    if (!id) return;
+    livrableOuvert = id; dernierSignal = Date.now();
+    if (relay) await relay.post(relay.tS, { k: 'S', n: page, g: 'L:' + id });
+    rafraichir();
+  });
+  el('liv-fermer').addEventListener('click', async () => {
+    livrableOuvert = null;
+    if (relay) await relay.post(relay.tS, { k: 'S', n: page, g: '' });
+    rafraichir();
+  });
+  el('liv-capacite').addEventListener('click', async () => {
+    el('liv-capacite-etat').textContent = 'Test en cours (30 fichiers de 100 Ko)…';
+    try {
+      const db = await idbOuvrir();
+      const t0 = performance.now();
+      const gros = 'A'.repeat(100 * 1024);
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('fichiers', 'readwrite');
+        for (let i = 0; i < 30; i++) tx.objectStore('fichiers').put({ cle: '__test__' + i, contenu: gros });
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+      const t1 = performance.now();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('fichiers', 'readwrite');
+        for (let i = 0; i < 30; i++) tx.objectStore('fichiers').delete('__test__' + i);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+      let quota = '';
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        quota = ' · quota estimé ' + Math.round((est.quota || 0) / 1048576) + ' Mo, utilisé ' + Math.round((est.usage || 0) / 1048576) + ' Mo';
+      }
+      el('liv-capacite-etat').textContent = '✓ 30 fichiers de 100 Ko écrits et relus en ' + Math.round(t1 - t0) + ' ms' + quota + '.';
+    } catch (e) { el('liv-capacite-etat').textContent = '✗ Échec du test de capacité : ' + (e && e.message || e); }
+  });
+  // Note « au fil de l'eau » blendée : moyenne à poids égal entre les Questions de cours et les livrables notés (règle 34)
+  function noteFilEauTotale(pid) {
+    const noteQuestions = AC.POINTS_COURS.noteFilEau(coursRep, coursCle, pid);
+    const notes = Object.values(notesLivrables.get(pid) || {}).map(c => AC.LIVRABLES.noteLivrable(c)).filter(n => n != null);
+    return AC.LIVRABLES.noteFilEau(noteQuestions, notes);
+  }
 
   function repVersLettres(q, r) {
     if (r == null) return '';
@@ -196,7 +363,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('live-contenu').hidden = !ouvert;
     if (!ouvert) return;
     const q = coursDonnees.find(x => x.q === coursQ);
-    el('live-num').textContent = 'Question ' + coursQ + (q && q.multi ? ' (plusieurs bonnes réponses)' : '') + (q ? '' : ' (énoncé absent)');
+    el('live-num').textContent = 'Question ' + idQ(coursQ) + (q && q.multi ? ' (plusieurs bonnes réponses)' : '') + (q ? '' : ' (énoncé absent)');
     el('live-enonce').textContent = q ? q.enonce : '';
     const cleQ = coursCle && coursCle[String(coursQ)];
     const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
@@ -265,8 +432,9 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('voyant').className = 'voy ' + (etat === 'ok' ? 'ok' : etat === 'secours' ? 'secours' : 'coupee');
     el('relais').textContent = AC.LIBELLES.indicateurRelais(liaison);
     afficherQuestionProjetee();
+    majLivrables();
     el('synchro').textContent = AC.VOYANT.texteSynchro(page, 52, dernierSignal, Date.now())
-      + (coursQ ? ' · question de cours ' + coursQ + ' projetée' : ' · aucune question projetée');
+      + (coursQ ? ' · question de cours ' + idQ(coursQ) + ' projetée' : (livrableOuvert ? ' · livrable ' + livrableOuvert + ' projeté' : ' · aucune question projetée'));
   }
   function surSignal(o) {
     if (!o || (o.k !== 'S' && o.k !== 'T')) return;
@@ -274,7 +442,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (o.k === 'S') {
       page = +o.n || 0;
       const g = o.g == null ? '' : String(o.g);
-      coursQ = /^\d+$/.test(g) ? +g : null;
+      coursQ = g.indexOf('L:') === 0 ? null : numQ(g);
+      livrableOuvert = g.indexOf('L:') === 0 ? g.slice(2) : null;
     }
     rafraichir();
   }
@@ -285,10 +454,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   });
   // Plan B manuel (règle 10) : ouvrir directement une Question par son numéro, sans macro PowerPoint
   el('planb-ok').addEventListener('click', async () => {
-    const n = +el('planb').value;
-    if (!(n > 0)) return;
+    const n = numQ(el('planb').value);
+    if (n == null) return;
     page = n; coursQ = n; dernierSignal = Date.now();
-    if (relay) await relay.post(relay.tS, { k: 'S', n: n, g: String(n) });
+    if (relay) await relay.post(relay.tS, { k: 'S', n: n, g: idQ(n) });
     rafraichir();
   });
 
@@ -355,15 +524,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const m = coursRep.get(pid) || {};
     const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
     if (!numeros.length) { d.textContent = j.n + ' n’a répondu à aucune Question de cours pour le moment.'; return; }
-    const total = Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, pid) * 10) / 10;
-    const titre = document.createElement('p'); titre.innerHTML = '<b>' + j.n + ' · note au fil de l’eau : ' + total + ' / 20</b>'; d.appendChild(titre);
+    const total = Math.round(noteFilEauTotale(pid) * 10) / 10;
+    const titre = document.createElement('p'); titre.innerHTML = '<b>' + j.n + ' · note au fil de l’eau (Questions + livrables notés) : ' + total + ' / 20</b>'; d.appendChild(titre);
     for (const n of numeros) {
       const q = coursDonnees.find(x => x.q === n);
       const cleQ = coursCle[String(n)];
       const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
       const donnee = repVersLettres(q, m[String(n)]);
       const bloc = document.createElement('div'); bloc.className = 'det';
-      const h = document.createElement('h3'); h.textContent = 'Question ' + n; bloc.appendChild(h);
+      const h = document.createElement('h3'); h.textContent = 'Question ' + idQ(n); bloc.appendChild(h);
       const p = document.createElement('p'); p.textContent = q ? q.enonce : ''; bloc.appendChild(p);
       const rep = document.createElement('p'); rep.textContent = 'Réponse donnée : ' + (donnee || '— aucune') + ' · bonne(s) réponse(s) : ' + bonnes.join(', '); bloc.appendChild(rep);
       if (cleQ && cleQ.e) { const e = document.createElement('p'); e.className = 'muted'; e.textContent = cleQ.e; bloc.appendChild(e); }
@@ -383,6 +552,23 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       sigs = AC.SIG.ajouterSignalement(sigs, AC.SIG.signalementJoueur(o.sig));
       renderSig();
       return;
+    }
+    if (o.k === 'L' && o.liv) {
+      if (o.etat === 'telecharge') {
+        AC.LIVRABLES.telechargement(livrablesSuivi, pid, o.liv);
+        majLivrables();
+        return;
+      }
+      if (o.envoi) {
+        const r = AC.LIVRABLES.envoyer(livrablesSuivi, pid, o.liv, o.envoi);
+        if (r.ok) {
+          const e = (livrablesSuivi.get(pid) || {})[o.liv];
+          idbEnregistrer(pid, o.liv, { nom: e.nom, prenom: e.prenom, nomFichier: e.nomFichier, contenu: e.contenu, date: e.date })
+            .then(() => { delete e.contenu; });   // le contenu ne reste qu'en IndexedDB, pas en mémoire
+        }
+        majLivrables();
+        return;
+      }
     }
     if (o.k === 'C' && o.q != null) {
       const m = coursRep.get(pid) || {};
@@ -460,7 +646,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   el('sige-envoyer').addEventListener('click', () => {
     const txt = el('sige-txt').value.trim();
     if (!txt) return;
-    const rec = Object.assign(AC.SIG.signalementJoueur({ id: AC.rid(12), pid: 'enseignant', n: 'Enseignant', qid: coursQ != null ? String(coursQ) : '', page, type: el('sige-type').value, txt, ts: Date.now() }), { from: 'enseignant' });
+    const rec = Object.assign(AC.SIG.signalementJoueur({ id: AC.rid(12), pid: 'enseignant', n: 'Enseignant', qid: coursQ != null ? idQ(coursQ) : '', page, type: el('sige-type').value, txt, ts: Date.now() }), { from: 'enseignant' });
     sigs = AC.SIG.ajouterSignalement(sigs, rec);
     el('sige-txt').value = '';
     renderSig();
@@ -498,7 +684,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const entete = nbEquipes ? ['Rang', 'Pseudo', 'Équipe', 'Avatar', 'Points', 'Note au fil de l’eau /20'] : ['Rang', 'Pseudo', 'Avatar', 'Points', 'Note au fil de l’eau /20'];
     const classement = [entete];
     liste.forEach(r => {
-      const note = Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, r.pid) * 10) / 10;
+      const note = Math.round(noteFilEauTotale(r.pid) * 10) / 10;
       if (nbEquipes) {
         const eq = AC.EQUIPES.parId((joueurs.get(r.pid) || {}).equipe);
         classement.push([r.rang, r.n, eq ? eq.nom : '', r.av, r.pts, note]);
@@ -519,10 +705,20 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
         const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
         const donnee = repVersLettres(q, m[String(n)]);
         const pts = AC.POINTS_COURS.pointsCours(new Map([[j.pid, { [n]: m[String(n)] }]]), coursCle, j.pid);
-        rows.push([n, q ? q.enonce : '', donnee, bonnes.join(', '), pts > 0 ? '✓ ' + pts + ' pt' + (pts > 1 ? 's' : '') : '✗ 0 pt']);
+        rows.push([idQ(n), q ? q.enonce : '', donnee, bonnes.join(', '), pts > 0 ? '✓ ' + pts + ' pt' + (pts > 1 ? 's' : '') : '✗ 0 pt']);
       });
+      if (livrablesDecl && livrablesDecl.size) {
+        rows.push([]);
+        rows.push(['Livrables', '', '', '', '']);
+        for (const d of livrablesDecl.values()) {
+          const st = AC.LIVRABLES.statut(livrablesSuivi, j.pid, d.id);
+          const c = (notesLivrables.get(j.pid) || {})[d.id];
+          const note = c ? AC.LIVRABLES.noteLivrable(c) : null;
+          rows.push([d.exercice, d.titre, st, '', note == null ? '' : note + ' / 20']);
+        }
+      }
       rows.push([]);
-      rows.push(['Note au fil de l’eau /20', '', '', '', Math.round(AC.POINTS_COURS.noteFilEau(coursRep, coursCle, j.pid) * 10) / 10]);
+      rows.push(['Note au fil de l’eau /20 (Questions + livrables notés)', '', '', '', Math.round(noteFilEauTotale(j.pid) * 10) / 10]);
       rows.push([COPIE]);
       const nom = ((j.nom || '') + '_' + (j.prenom || j.n)).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('eleve' + (k + 1));
       fichiers.push({ name: '28_03_detail_' + String(k + 1).padStart(2, '0') + '_' + nom + '.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Détail', rows, widths: [6, 60, 24, 24, 16], filter: true, last: 1 + numeros.length }]) });
@@ -549,7 +745,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
           const donnee = repVersLettres(q, m[String(num)]);
           const ok = AC.POINTS_COURS.pointsCours(new Map([[pid, { [num]: m[String(num)] }]]), coursCle, pid);
           const max = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs.length : (cleQ.b ? 1 : 0)) : 1;
-          return { num, serie: '', reponse: donnee || '— aucune réponse', bonne: bonnes.join(', '), ok, max, pts: ok };
+          return { num: idQ(num), serie: '', reponse: donnee || '— aucune réponse', bonne: bonnes.join(', '), ok, max, pts: ok };
         });
       }
     };
@@ -601,10 +797,13 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (nbEquipes) await relay.post(relay.tS, { k: 'E', n: nbEquipes });
     joueurs.clear(); coursRep.clear(); coursQ = null; sigs = [];
     testEtat.joueurs.clear(); testEtat.valides.clear(); testEtat.enCours.clear(); testEtat.enAttente.clear();
-    afficherClassement(); renderSig(); majClassement(); majTest();
+    livrablesSuivi.clear(); notesLivrables.clear(); livrableOuvert = null;
+    idbSupprimerTout().catch(() => {});
+    afficherClassement(); renderSig(); majClassement(); majTest(); majLivrables();
     el('nouvelle-etat').textContent = sent ? 'Nouvelle partie lancée : les écrans joueurs sont remis à zéro.' : 'Remise à zéro faite ici ; envoi aux joueurs impossible pour le moment (relais).';
   });
 
+  chargerLivrablesDecl().then(majLivrables);
   setInterval(rafraichir, 1000);
   rafraichir();
   afficherClassement();

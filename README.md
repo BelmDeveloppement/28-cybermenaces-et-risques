@@ -9,8 +9,8 @@ Jeu en direct couplé aux PowerPoint du jeu 28 (MEWO, FM01, RNCP39611 BC03), un 
 - `projection.html` — classement projeté (pseudos et avatars uniquement).
 
 ## Données publiées (racine du dépôt)
-- `cours-questions.json` : les 52 Questions de cours (énoncés et propositions, sans corrigé), numérotées en continu
-  (jour 1 : 1–24, jour 2 : 25–52).
+- `cours-questions.json` : les 52 Questions de cours (énoncés et propositions, sans corrigé), identifiées J1-1 à J1-24 (jour 1) et J2-1 à J2-28 (jour 2) par le champ `id` ;
+  le champ `q` (1 à 52) reste le numéro interne des clés chiffrées et des messages du relais.
 - `cours_enc.json` : corrigés chiffrés (AES-GCM, clé dérivée du code de la tour par PBKDF2-SHA256, 200000 itérations) —
   jamais lisibles sans le code de la tour, qui ne figure que dans le document enseignant confidentiel (hors dépôt).
 

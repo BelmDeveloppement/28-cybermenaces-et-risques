@@ -9,7 +9,8 @@
    "Une mise à jour planifiée du dossier patient un dimanche, avec l'accord du service informatique"
   ],
   "rap": "Lequel de ces événements est une cybermenace ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-1"
  },
  {
   "q": 2,
@@ -21,7 +22,8 @@
    "Les comptes de maintenance, avec environ les deux tiers des compromissions"
   ],
   "rap": "Selon l'observatoire 2025 du CERT Santé, quel est le vecteur de compromission le plus fréquent dans le secteur santé ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-2"
  },
  {
   "q": 3,
@@ -33,7 +35,8 @@
    "Le spear phishing : message personnalisé pour une victime précise"
   ],
   "rap": "Un agent de Novaria reçoit un SMS : « Votre colis de matériel médical est bloqué, payez 1,99 € ici » avec un lien. Comment s'appelle cette variante ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-3"
  },
  {
   "q": 4,
@@ -45,7 +48,8 @@
    "Le service a autorisé la connexion car l'adresse IP de Camille était reconnue comme habituelle"
   ],
   "rap": "Dans ce scénario, Camille a bien saisi son mot de passe puis validé son code MFA sur le faux portail. Trois minutes plus tard, l'attaquant consulte sa messagerie sans qu'aucune alerte ne se déclenche côté service. Pourquoi le MFA n'a-t-il pas arrêté l'attaque ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-4"
  },
  {
   "q": 5,
@@ -58,7 +62,8 @@
    "Il demande de saisir son mot de passe via un lien"
   ],
   "rap": "Atelier : repérez les indices d'un message piégé. Quels éléments doivent vous alerter ? (3 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J1-5"
  },
  {
   "q": 6,
@@ -70,7 +75,8 @@
    "Répondre au courriel pour demander le motif et le nouveau RIB avant d'agir"
   ],
   "rap": "Un courriel du « directeur financier » demande à Camille de changer le RIB d'un fournisseur avant vendredi 18 h, avec un numéro de téléphone en signature. Quel est le meilleur premier réflexe ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-6"
  },
  {
   "q": 7,
@@ -82,7 +88,8 @@
    "La macro d'un document Office s'exécute à l'ouverture et télécharge le code, depuis un courriel reçu"
   ],
   "rap": "En 2026, de faux manifestes de mise à jour ont été diffusés pour un éditeur de logiciel très utilisé. Qu'est-ce qui rend l'attaque efficace, sans qu'aucune faille du système ne soit exploitée ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-7"
  },
  {
   "q": 8,
@@ -95,7 +102,8 @@
    "Un fond d'écran modifié par l'utilisateur"
   ],
   "rap": "Quelles entrées initiales un rançongiciel emprunte-t-il fréquemment ? (3 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J1-8"
  },
  {
   "q": 9,
@@ -107,7 +115,8 @@
    "Le mot de passe de l'utilisateur est trop court pour résister à une attaque par dictionnaire"
   ],
   "rap": "Un poste de Novaria a été « nettoyé » : le fichier malveillant visible a été supprimé. Après redémarrage, l'infection revient. Quelle est l'explication la plus probable ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-9"
  },
  {
   "q": 10,
@@ -119,7 +128,8 @@
    "Les sauvegardes peuvent être chiffrées aussi, et on ignore si elles se restaurent"
   ],
   "rap": "Les sauvegardes de Novaria sont stockées en SI-1, sur le même réseau que les serveurs, et n'ont jamais été restaurées. Un rançongiciel chiffre les serveurs. Que risque-t-on ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-10"
  },
  {
   "q": 11,
@@ -131,7 +141,8 @@
    "En auditant ses équipements une fois par an, sans inventaire"
   ],
   "rap": "Selon la PSSIE, comment une entité doit-elle construire sa PSSI ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-11"
  },
  {
   "q": 12,
@@ -143,7 +154,8 @@
    "L'IPS est un pare-feu qui ne filtre aucun flux"
   ],
   "rap": "Quelle affirmation sur l'IDS et l'IPS est exacte ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-12"
  },
  {
   "q": 13,
@@ -155,7 +167,8 @@
    "5 mots tirés au hasard dans 7 776 mots (environ 64,6 bits)"
   ],
   "rap": "Quel mot de passe offre la plus grande entropie, s'il est tiré au hasard ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-13"
  },
  {
   "q": 14,
@@ -168,7 +181,8 @@
    "Désactiver le journal d'événements pour économiser de la place"
   ],
   "rap": "Quelles mesures réduisent l'effet d'une attaque DDoS sur la porte d'entrée de TéléSuivi ? (3 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J1-14"
  },
  {
   "q": 15,
@@ -180,7 +194,8 @@
    "Le phishing de masse : un lien envoyé à 5 000 agents pour voler leurs mots de passe"
   ],
   "rap": "Le SOC voit 5 000 échecs de connexion en 40 minutes sur le portail des agents : une seule tentative par compte, toujours « Printemps2026! ». Quelle technique est en cours ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-15"
  },
  {
   "q": 16,
@@ -192,7 +207,8 @@
    "L'installation d'une porte dérobée"
   ],
   "rap": "Les journaux du pare-feu montrent 40 Go envoyés la nuit vers une adresse hors réseau, depuis le serveur de dossiers, avant le chiffrement du lendemain. Quelle étape de la chaîne d'attaque se déroule ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-16"
  },
  {
   "q": 17,
@@ -204,7 +220,8 @@
    "On ne peut pas conclure sans connaître le RTO de l'application"
   ],
   "rap": "Le RPO de PharmaStock est de 2 heures. La sauvegarde est faite chaque nuit à 1 h. Une panne survient à 10 h. Que peut-on dire ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-17"
  },
  {
   "q": 18,
@@ -216,7 +233,8 @@
    "Un fichier de patients est publié sur Internet"
   ],
   "rap": "Une attaque touche le dossier patient de Novaria. Quels événements correspondent à une perte d'intégrité ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J1-18"
  },
  {
   "q": 19,
@@ -228,7 +246,8 @@
    "Une donnée de santé ne se renouvelle pas et sa divulgation dure"
   ],
   "rap": "Pourquoi une fuite de données de santé est-elle plus grave qu'une fuite de mots de passe ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-19"
  },
  {
   "q": 20,
@@ -240,7 +259,8 @@
    "Aucun dépassement : 7 heures de panne sont normales"
   ],
   "rap": "Le RTO d'une application de Novaria est de 4 heures. Elle est indisponible de 8 h à 15 h. Quel est le dépassement ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-20"
  },
  {
   "q": 21,
@@ -252,7 +272,8 @@
    "1 440 000 € évités : la protection supprime totalement l'interruption de 12 jours"
   ],
   "rap": "Avec 120 000 € par jour de mode dégradé, une protection coûte 300 000 € et réduit une interruption de 12 jours à 5 jours. Quel gain sur cette interruption ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-21"
  },
  {
   "q": 22,
@@ -265,7 +286,8 @@
    "Supprimer les anciennes sauvegardes pour gagner de la place"
   ],
   "rap": "Quels éléments font partie d'une préparation à l'interruption ? (3 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J1-22"
  },
  {
   "q": 23,
@@ -277,7 +299,8 @@
    "Un rapport final sous un mois, sans étape avant cette échéance"
   ],
   "rap": "Novaria, hôpital soumis à NIS 2 comme entité essentielle, prend connaissance d'une fuite de dossiers patients le lundi à 9 h. Que doit-elle à la CNIL, au titre du seul RGPD ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-23"
  },
  {
   "q": 24,
@@ -289,7 +312,8 @@
    "Une saturation volontaire de l'entrée de TéléSuivi"
   ],
   "rap": "Parmi ces situations, laquelle est un impact subi par Novaria, et non une action de l'attaquant ?",
-  "multi": false
+  "multi": false,
+  "id": "J1-24"
  },
  {
   "q": 25,
@@ -301,7 +325,8 @@
    "Environ deux tiers passent par des comptes de maintenance mal protégés et rarement audités"
   ],
   "rap": "La semaine dernière, nous avons vu que le phishing reste la première porte d'entrée en santé. Quelle est la bonne proportion, selon le CERT Santé 2025 ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-1"
  },
  {
   "q": 26,
@@ -313,7 +338,8 @@
    "Parce que les sauvegardes sont plus anciennes et donc plus vulnérables"
   ],
   "rap": "Un rançongiciel chiffre les serveurs de Novaria, y compris les sauvegardes stockées sur le même réseau. Pourquoi les sauvegardes sont-elles touchées aussi ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-2"
  },
  {
   "q": 27,
@@ -325,7 +351,8 @@
    "Un compte qui se connecte à une heure ou à une machine inhabituelle est un signal à investiguer"
   ],
   "rap": "Reprise du jour 1 : parmi ces affirmations sur la chaîne d'attaque, lesquelles sont exactes ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-3"
  },
  {
   "q": 28,
@@ -337,7 +364,8 @@
    "Le RPO mesure la donnée qu'on accepte de perdre, le RTO mesure la durée d'indisponibilité qu'on accepte"
   ],
   "rap": "Le jour 1 a présenté le RPO et le RTO. Lequel de ces énoncés est exact ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-4"
  },
  {
   "q": 29,
@@ -349,7 +377,8 @@
    "Parce que les cours suivants n'ont pas le temps de produire leur propre analyse du système d'information de l'hôpital, faute d'heures prévues au programme"
   ],
   "rap": "Pourquoi le livrable de ce cours — la fiche menaces × impacts de TéléSuivi — est-il repris par les cours suivants (FM02, FM03, FM04) plutôt que refait à chaque fois ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-5"
  },
  {
   "q": 30,
@@ -361,7 +390,8 @@
    "Mise à jour planifiée un dimanche + accord préalable du service informatique"
   ],
   "rap": "Parmi ces couples menace-vulnérabilité pour TéléSuivi, lesquels justifient une cotation « élevée » (vraisemblance et gravité) ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-6"
  },
  {
   "q": 31,
@@ -373,7 +403,8 @@
    "Un VPN : il chiffre les échanges mais ne surveille jamais le contenu"
   ],
   "rap": "Le SOC de Novaria reçoit une alerte d'un équipement de sécurité réseau, mais le trafic suspect continue d'atteindre le serveur visé : l'équipement n'a rien bloqué. De quel équipement s'agit-il le plus probablement ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-7"
  },
  {
   "q": 32,
@@ -385,7 +416,8 @@
    "Le principe Zero Trust de vérification à chaque accès"
   ],
   "rap": "Quels équipements ou principes relèvent de la défense en profondeur plutôt que de la seule défense de périmètre ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-8"
  },
  {
   "q": 33,
@@ -397,7 +429,8 @@
    "Une donnée exfiltrée depuis un équipement biomédical compromis ne serait bloquée par aucune règle"
   ],
   "rap": "Les journaux du pare-feu de Novaria montrent une règle autorisant tout le trafic sortant, sans restriction, depuis le réseau biomédical. Quel est le principal risque de cette configuration ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-9"
  },
  {
   "q": 34,
@@ -409,7 +442,8 @@
    "En auditant ses équipements une fois par an, sans inventaire"
   ],
   "rap": "Selon la PSSIE, comment une entité doit-elle construire sa PSSI ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-10"
  },
  {
   "q": 35,
@@ -421,7 +455,8 @@
    "S:U, portée inchangée"
   ],
   "rap": "Dans le vecteur CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H, quelle métrique indique qu'aucun privilège n'est demandé ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-11"
  },
  {
   "q": 36,
@@ -433,7 +468,8 @@
    "Publier les correctifs de chaque éditeur"
   ],
   "rap": "Quel est le rôle de la NVD (NIST) dans le cycle d'une CVE ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-12"
  },
  {
   "q": 37,
@@ -445,7 +481,8 @@
    "Dans le seul pare-feu interne, en zone isolée"
   ],
   "rap": "Dans une architecture à deux pare-feux, où se situe la DMZ ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-13"
  },
  {
   "q": 38,
@@ -457,7 +494,8 @@
    "L'affiche A2 « Conseils »"
   ],
   "rap": "Quelle fiche du kit de Cybermalveillance traite de l'hameçonnage ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-14"
  },
  {
   "q": 39,
@@ -469,7 +507,8 @@
    "Un hachage de chaque mesure avant son envoi, ce qui équivaut à un chiffrement"
   ],
   "rap": "Le service informatique de Novaria veut chiffrer les flux entre les capteurs TéléSuivi et le portail de réception, sans ralentir le traitement de milliers de mesures par minute. Quelle approche choisir ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-15"
  },
  {
   "q": 40,
@@ -481,7 +520,8 @@
    "La même clé symétrique chiffre à la fois les sauvegardes et les flux en temps réel, sans rotation depuis 3 ans"
   ],
   "rap": "Parmi ces situations chez Novaria, lesquelles relèvent d'une mauvaise gestion des clés de chiffrement plutôt que d'un problème de chiffrement lui-même ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-16"
  },
  {
   "q": 41,
@@ -493,7 +533,8 @@
    "Attendre qu'elle apparaisse dans le catalogue KEV avant d'envisager un correctif"
   ],
   "rap": "Une faille est publiée avec un score CVSS de 9,9 sur 10, le score maximal possible en pratique. Elle ne figure pas dans le catalogue KEV et son score EPSS est de 0,01 (1 % de probabilité d'exploitation dans les 30 jours). Quelle est la meilleure décision ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-17"
  },
  {
   "q": 42,
@@ -505,7 +546,8 @@
    "Débrancher définitivement l'équipement du réseau sans concertation médicale"
   ],
   "rap": "Parmi ces mesures, lesquelles relèvent d'un « correctif virtuel » pour un équipement biomédical non patchable ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-18"
  },
  {
   "q": 43,
@@ -517,7 +559,8 @@
    "Demander à chaque employé de vérifier lui-même, sans aide informatique, si son poste est compromis"
   ],
   "rap": "Un agent de Novaria clique sur un lien dans un message de phishing, s'en rend compte quelques secondes après, et hésite à le signaler par peur d'une sanction. Quelle est la meilleure politique à mettre en place pour éviter cette hésitation ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-19"
  },
  {
   "q": 44,
@@ -529,7 +572,8 @@
    "Le typosquatting d'un nom de domaine n'a aucun rapport avec la reconnaissance d'un message suspect"
   ],
   "rap": "Parmi ces affirmations sur la sensibilisation des employés, lesquelles sont exactes ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-20"
  },
  {
   "q": 45,
@@ -541,7 +585,8 @@
    "Un code envoyé par courriel à l'adresse professionnelle de l'administrateur"
   ],
   "rap": "Novaria veut protéger un compte administrateur contre un site de phishing qui relaie le code saisi par l'utilisateur. Quel second facteur offre la meilleure résistance ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-21"
  },
  {
   "q": 46,
@@ -553,7 +598,8 @@
    "Parce qu'un rançongiciel qui chiffre les fichiers du site principal verrait ces fichiers chiffrés recopiés tels quels vers le second site"
   ],
   "rap": "Le service informatique de Novaria présente fièrement une réplication en temps réel de MédiNova vers un second site, comme garantie contre toute perte de données. Pourquoi cette garantie est-elle incomplète ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-22"
  },
  {
   "q": 47,
@@ -565,7 +611,8 @@
    "Retirer les droits administrateur complets aux comptes de service qui n'en ont pas besoin"
   ],
   "rap": "D'après le score d'audit fictif de Novaria, quelles mesures faut-il prioriser en premier au vu du rapport effort/urgence ? (2 bonnes réponses)",
-  "multi": true
+  "multi": true,
+  "id": "J2-23"
  },
  {
   "q": 48,
@@ -577,7 +624,8 @@
    "Chacun est responsable de la sécurité de son poste de travail et de ses comptes personnels, sans exception ni délai."
   ],
   "rap": "Dans la politique de Novaria, quelle formulation rend l'obligation « ne jamais partager son mot de passe » réellement applicable ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-24"
  },
  {
   "q": 49,
@@ -589,7 +637,8 @@
    "Les clés de session sont enregistrées sur le serveur, sans effet pour le client."
   ],
   "rap": "Un développeur désactive la vérification du certificat pour un test, puis oublie de le réactiver. Quel risque principal introduit-il ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-25"
  },
  {
   "q": 50,
@@ -601,7 +650,8 @@
    "La clé ne peut pas être stockée dans un module matériel, donc elle est moins sûre."
   ],
   "rap": "Une même clé de chiffrement protège les archives du service et sert aussi à signer les bons de commande. Quel est le problème principal ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-26"
  },
  {
   "q": 51,
@@ -613,7 +663,8 @@
    "Ignorer les deux, car le serveur isolé et le portail ne sont pas dans le périmètre du plan."
   ],
   "rap": "Une faille notée 9,8 sur 10 concerne un logiciel de gestion de stock installé sur un serveur isolé, sans accès Internet. Une autre, notée 6,1, touche le portail public. Que faut-il faire en premier ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-27"
  },
  {
   "q": 52,
@@ -625,6 +676,7 @@
    "Le service ne peut pas être consulté depuis un poste du réseau local sans identifiant."
   ],
   "rap": "Un service de consultation de dossiers n'est accessible que depuis le réseau local, sans identifiant demandé. Pourquoi cette protection ne suffit-elle pas ?",
-  "multi": false
+  "multi": false,
+  "id": "J2-28"
  }
 ]
