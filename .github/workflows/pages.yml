@@ -1,6 +1,7 @@
 # © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
 # Publication GitHub Pages du jeu 28 (règle 41) : le moteur est pris par sous-module et assemblé au déploiement.
-# Publiés : joueur, TDC, projection, le moteur et la banque de cours (sans corrigé en clair).
+# Publiés : joueur, TDC, projection, le moteur, la banque de cours (sans corrigé en clair), les clés publiques de la tour (cles-tour.js),
+# la déclaration des livrables et les modèles Word. La banque du test final n'est pas publiée tant que l'auteur n'a pas donné son GO (règle 16).
 name: Pages jeu 28
 on:
   push:
@@ -25,7 +26,8 @@ jobs:
           mkdir -p _site/engine
           cp joueur.html tdc.html projection.html _site/
           cp -r engine/transport engine/moteur _site/engine/
-          cp cours-questions.json cours_enc.json _site/
+          cp cours-questions.json cours_enc.json cles-tour.js livrables.json _site/
+          cp 28-ex*-modele.docx journal-de-bord-modele.docx _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
