@@ -7,6 +7,7 @@
 <style>
 :root{--bg:#060B16;--bg2:#0A1326;--pn:#0E1A33;--pn2:#13233F;--ln:#1F3556;--tx:#E8F1FF;--mu:#8FA6C8;--cy:#29D3FF;--gr:#56B4E9;--am:#F0E442;--rd:#FF8A3D}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;max-width:1100px;margin:0 auto;padding:70px 10px 20px;background:var(--bg);background-attachment:fixed}
 h1,h2,h3{margin:0 0 .4em;font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;letter-spacing:.02em}
@@ -208,6 +209,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   const el = id => document.getElementById(id);
   el('code').textContent = sid;
 
+  const TOTAL_PAGES = /J2$/i.test(sid) ? 166 : 132;   // nombre de pages du PowerPoint du jour (affichage « page x / y »)
   let liaison = '', dernierSignal = 0, page = 0;
   // Règle 20 : identifiant affiché J1-n / J2-n ; numéro interne 1 à 52 conservé (clés chiffrées, relais).
   function idQ(n) { n = +n; return n <= 24 ? 'J1-' + n : 'J2-' + (n - 24); }
@@ -487,7 +489,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('relais').textContent = AC.LIBELLES.indicateurRelais(liaison);
     afficherQuestionProjetee();
     majLivrables();
-    el('synchro').textContent = AC.VOYANT.texteSynchro(page, 52, dernierSignal, Date.now())
+    el('synchro').textContent = AC.VOYANT.texteSynchro(page, TOTAL_PAGES, dernierSignal, Date.now())
       + (coursQ ? ' · question de cours ' + idQ(coursQ) + ' projetée' : (livrableOuvert ? ' · livrable ' + livrableOuvert + ' projeté' : ' · aucune question projetée'));
   }
   function surSignal(o) {
@@ -894,7 +896,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   relay.sub(relay.tP, 'all', surJoueur, () => {});
   el('resync').addEventListener('click', () => {
     const action = relay.resync();
-    el('synchro').textContent = 'Resynchronisation : ' + action + ' · ' + AC.VOYANT.texteSynchro(page, 52, dernierSignal, Date.now());
+    el('synchro').textContent = 'Resynchronisation : ' + action + ' · ' + AC.VOYANT.texteSynchro(page, TOTAL_PAGES, dernierSignal, Date.now());
   });
 
   // Mode équipes (règle 13) : la TDC décide, les joueurs reçoivent le mode à l'inscription (signal k:'E').
