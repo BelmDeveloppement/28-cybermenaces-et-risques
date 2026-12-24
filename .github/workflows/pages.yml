@@ -24,9 +24,9 @@ jobs:
       - name: Assembler le site
         run: |
           mkdir -p _site/engine
-          cp joueur.html tdc.html projection.html _site/
+          cp index.html joueur.html tdc.html projection.html _site/
           cp -r engine/transport engine/moteur _site/engine/
-          cp cours-questions.json cours_enc.json cles-tour.js livrables.json _site/
+          cp cours-questions.json cours_enc.json cles-tour.js livrables.json pages-28.json etat-seance.js _site/
           cp 28-ex*-modele.docx journal-de-bord-modele.docx _site/
       - uses: actions/upload-pages-artifact@v3
         with:

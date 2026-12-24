@@ -44,13 +44,13 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 </head>
 <body>
 <!-- © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. -->
-<div class="topbar"><span class="pill">Jeu 28 · Joueur</span><span class="sep"></span><span class="muted">Code de séance : <span class="code" id="code"></span></span></div>
+<div class="topbar"><span class="pill">Jeu 28 · Joueur</span><b id="bandeau">En attente de la première page</b><span class="sep"></span><span id="voyant" role="status">■ COUPÉE</span><button id="resync" class="btn alt sm" type="button">Resynchroniser</button><span class="muted">Code de séance : <span class="code" id="code"></span></span></div>
 <div class="wrap">
 <div class="titre"><h1>Jeu 28 · Connexion</h1><span class="muted">Cybermenaces et risques</span></div>
 <p id="apercu-bandeau" class="ko" role="status" hidden>Aperçu joueur · non compté</p>
 <div class="card" id="inscription">
   <h2>Inscription</h2>
-  <p class="muted">Ouvrez cette page sur votre PC (à utiliser en premier). Le QR code est un secours téléphone.</p>
+  <p class="muted">Ouvrez cette page sur votre PC (à utiliser en premier). Le QR code est un secours téléphone. Vérifiez le code de séance affiché en haut. Si vous changez d’appareil, saisissez le même nom et le même prénom : vous gardez vos points.</p>
   <div class="ligne">
     <label>Pseudo <input id="pseudo" type="text" maxlength="16" class="champ"></label>
     <label>Nom <input id="nom" type="text" maxlength="40" class="champ" autocomplete="family-name"></label>
@@ -66,14 +66,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   <p id="etat" class="ok"></p>
 </div>
 <p id="diapo-info" class="muted" role="status">Diapo projetée : aucune. En attente de la tour de contrôle.</p>
-<div class="card" id="signal">
-  <h2>Signaler un problème</h2>
-  <p class="muted">Le signalement est non anonyme. Il reste « à approuver par l'enseignant ».</p>
-  <label>Type <select id="sig-type" class="champ"></select></label>
-  <label>Précisez <textarea id="sig-txt" maxlength="500" class="champ"></textarea></label>
-  <button id="sig-envoyer" class="btn alt sm" type="button">Signaler</button>
-  <p id="sig-etat" class="muted" role="status"></p>
-</div>
 <div class="card" id="cours" hidden>
   <h2 id="cours-titre">Question de cours</h2>
   <button id="cours-rappel" class="btn alt sm" type="button">Rappel</button>
@@ -119,6 +111,14 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   </div>
   <p id="test-retour" class="ok" role="status"></p>
 </div>
+<div class="card" id="signal">
+  <h2>Signaler un problème</h2>
+  <p class="muted">Le signalement est non anonyme. Il reste « à approuver par l'enseignant ».</p>
+  <label>Type <select id="sig-type" class="champ"></select></label>
+  <label>Précisez <textarea id="sig-txt" maxlength="500" class="champ"></textarea></label>
+  <button id="sig-envoyer" class="btn alt sm" type="button">Signaler</button>
+  <p id="sig-etat" class="muted" role="status"></p>
+</div>
 <div class="foot">© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.</div>
 </div>
 <script>var AC = window.AC || {};</script>
@@ -128,6 +128,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/signalements.js"></script>
 <script src="engine/moteur/apercu.js"></script>
 <script src="engine/moteur/rappel.js"></script>
+<script src="engine/moteur/voyant.js"></script>
 <script src="engine/moteur/test-final.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
@@ -135,6 +136,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/chiffrement.js"></script>
 <script src="engine/moteur/enveloppe.js"></script>
 <script src="cles-tour.js"></script>
+<script src="etat-seance.js"></script>
 <script>
 (function () {
   const el = id => document.getElementById(id);
@@ -145,8 +147,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   const LCOL = ['#3B82F6', '#F0E442', '#FF8A3D', '#D946EF', '#0E9594'];
   const LET = ['A', 'B', 'C', 'D', 'E'];
   let pid = null;
-  try { pid = localStorage.getItem('jeu28-pid'); if (!pid) { pid = AC.rid(10); localStorage.setItem('jeu28-pid', pid); } }
-  catch (e) { pid = AC.rid(10); }
+  // Identifiant et inscription gardés le temps de l'onglet : un rechargement ne perd rien, l'étudiant suivant repart de zéro.
+  const mem = { lire(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, ecrire(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, oublier(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
+  pid = mem.lire('jeu28-pid'); if (!pid) { pid = AC.rid(10); mem.ecrire('jeu28-pid', pid); }
+  let gen = null, inscrit = null;      // génération de séance (dernière « Nouvelle partie ») ; inscription validée
+  let clos = new Set(), testOuvert = 0, nbEq = 0;
+  // Clé de l'étudiant (nom et prénom normalisés) : même ordre des réponses et mêmes sauvegardes s'il change d'appareil.
+  const cleEtu = j => [j.nom, j.prenom].map(t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()).join('|');
+  function empreinte(t) { let h1 = 5381, h2 = 52711; for (const c of t) { h1 = (h1 * 33) ^ c.codePointAt(0); h2 = (h2 * 31) ^ c.codePointAt(0); } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); }
+  const suffixe = () => (sid || 'x') + '-' + (inscrit ? empreinte(cleEtu(inscrit)) : pid);
 
   // Avatars : une case par avatar libre ; l'avatar choisi porte ✓ (pas seulement une couleur)
   let avChoisi = null;
@@ -181,7 +190,25 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     } else if (o.k === 'lack' && o.fid === livrableAttente.fid) livrableAttente.resolve(o);
   }, () => {});
 
-  // Équipes (règle 13) : masquées tant que la TDC n'a pas activé le mode équipes pour la séance (signal k:'E').
+  // Ordres de la tour (état de séance) : signés avec la clé de la tour, gardés par le relais. Un ordre non signé est ignoré.
+  if (relay && SCELLE) relay.sub(relay.tH, 'all', AC.ETAT.recepteur(sid, PUB, surEtat), majVoyant);
+  function surEtat(e) {
+    if (gen !== null && gen !== e.gen) reinitialiser();
+    else if (gen === null && mem.lire('jeu28-gen') !== null && +mem.lire('jeu28-gen') !== e.gen) reinitialiser();
+    gen = e.gen; mem.ecrire('jeu28-gen', String(gen));
+    if ((e.eq || 0) !== nbEq) { nbEq = e.eq || 0; afficherEquipes(nbEq); }
+    const avant = clos; clos = new Set(e.clos || []);
+    if (coursQ != null && avant.has(coursQ) !== clos.has(coursQ)) montrerCoursQuestion(coursQ);
+    const t = testOuvert; testOuvert = e.test || 0;
+    if (testOuvert !== t) { if (testOuvert === 1) demarrerTest(); else if (testOuvert === 2) cloreTest(); }
+  }
+  function majVoyant(st) {
+    const l = st === 'ok' || (relay && relay.wsUp()) ? (relay.wsUp() ? 'WebSocket' : 'ntfy') : 'reconnexion';
+    el('voyant').textContent = 'Synchro ' + AC.VOYANT.libelleVoyant(AC.VOYANT.etatVoyant(l));
+  }
+  el('resync').addEventListener('click', () => { if (relay) { relay.resync(); majVoyant(); } });
+
+  // Équipes (règle 13) : masquées tant que la TDC n'a pas activé le mode équipes pour la séance.
   let equipeChoisie = null;
   function afficherEquipes(n) {
     el('equipe-ligne').hidden = !n;
@@ -211,7 +238,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!el('equipe-ligne').hidden && !equipeChoisie) { el('erreur').textContent = 'Choisissez votre équipe.'; return; }
     if (!relay) { el('erreur').textContent = 'Code de séance absent de l’adresse.'; return; }
     el('erreur').textContent = '';
-    const ok = await relay.post(relay.tP, prep.message);
+    const autre = inscrit && cleEtu(inscrit) !== cleEtu(prep.message);
+    if (autre) { pid = AC.rid(10); mem.ecrire('jeu28-pid', pid); prep.message.pid = pid; testOublier(); }   // autre étudiant sur le même poste
+    const ok = await relay.post(relay.tP, Object.assign({ g: gen || 0 }, prep.message));
+    if (ok) { inscrit = { pseudo: prep.message.n, nom: prep.message.nom, prenom: prep.message.prenom, av: prep.message.av, equipe: equipeChoisie || '' }; mem.ecrire('jeu28-moi', JSON.stringify(inscrit)); if (testOuvert === 1) demarrerTest(); }
     el('etat').textContent = ok ? 'Inscrit : ' + prep.message.n + ' (' + prep.message.av + ').' : 'Envoi impossible pour le moment, réessayez.';
   });
 
@@ -224,8 +254,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (/^\d+$/.test(s)) { const k = +s; return k >= 1 && k <= 52 ? k : null; }
     return null;
   }
-  let coursQ = null, coursDonnees = null, diapoN = 0, selection = [];
-  if (relay) relay.sub(relay.tS, 'all', surDiapo, () => {});   // diapos / signal de la TDC / remise à zéro
+  let coursQ = null, coursCorrigee = false, coursDonnees = null, diapoN = 0, selection = [];
+  if (relay) relay.sub(relay.tS, 'all', surDiapo, majVoyant);   // page projetée : PowerPoint ou plan B de la tour
 
   // Aperçu joueur (règle 39) : lecture seule, rien n'est envoyé au relais, aucun point
   const APERCU = AC.APERCU.estApercu(location.hash);
@@ -237,7 +267,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 
   // Test final (règle 33) : tirage déterministe (session + étudiant), auto-noté côté TDC, chacun à son rythme.
   // Rappel désactivé pendant le test (pas de bouton Rappel sur cette carte).
-  function testCleLocale() { return 'jeu28-test-' + (sid || 'x') + '-' + pid; }
+  function testCleLocale() { return 'jeu28-test-' + suffixe() + '-' + (gen || 0); }
+  function testOublier() { testTirage = null; testChoix = null; testRep = {}; testValide = false; testNum = null; testConfirme = false; el('test-carte').hidden = true; }
   let testBanquePub = null, testBanque = null, testTirage = null, testChoix = null;
   let testRep = {}, testValide = false, testNum = null, testConfirme = false;
   function testChargerLocal() {
@@ -252,13 +283,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   async function demarrerTest() {
     if (APERCU || !sid) return;
     el('test-carte').hidden = false;
+    if (!inscrit) { el('test-etat').textContent = 'Test final ouvert : inscrivez-vous d’abord (pseudo, nom, prénom).'; return; }
+    ['test-prec', 'test-suiv', 'test-valider'].forEach(id => { el(id).disabled = false; });
     if (!testBanquePub) {
       try { testBanquePub = await (await fetch('banque-test-final.json')).json(); testBanque = AC.TEST.depaqueter(testBanquePub); }
       catch (e) { el('test-etat').textContent = 'Banque du test final introuvable.'; return; }
     }
     if (!testTirage) {
-      testTirage = AC.TEST.tirer(testBanque, sid, AC.TEST.TOTAL);
-      testChoix = AC.TEST.choixEtudiant(testTirage, sid + '|' + pid);
+      testTirage = AC.TEST.tirer(testBanque, sid + '|' + (gen || 0), AC.TEST.TOTAL);
+      testChoix = AC.TEST.choixEtudiant(testTirage, sid + '|' + cleEtu(inscrit));
       testChargerLocal();
     }
     if (testValide) { testTerminerAffichage(); return; }
@@ -266,6 +299,12 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     rendreQuestionTest();
     rendreGrilleTest();
     testEnvoyerEtat();
+  }
+  function cloreTest() {   // page TEST:c : le test est clos, les réponses déjà envoyées comptent
+    if (el('test-carte').hidden || testValide) return;
+    el('test-choix').innerHTML = ''; el('test-enonce').textContent = ''; el('test-q-theme').textContent = ''; el('test-grille').innerHTML = '';
+    ['test-prec', 'test-suiv', 'test-valider'].forEach(id => { el(id).disabled = true; });
+    el('test-etat').textContent = '■ Test clos par l’enseignant. Vos réponses enregistrées sont prises en compte.';
   }
   function rendreGrilleTest() {
     const g = el('test-grille'); g.innerHTML = '';
@@ -286,11 +325,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   function rendreQuestionTest() {
     if (testValide || !testChoix || !testChoix.length) return;
     const c = testChoix[testNum];
-    el('test-q-theme').textContent = 'Question ' + (testNum + 1) + ' / ' + testChoix.length + ' · ' + c.theme;
+    el('test-q-theme').textContent = 'Question ' + (testNum + 1) + ' / ' + testChoix.length + ' · ' + ((testTirage.find(x => x.num === c.num) || {}).theme || '');
     el('test-enonce').textContent = c.enonce;
     const rep = testRep[String(c.num)];
     const box = el('test-choix'); box.innerHTML = '';
-    c.propositions.forEach((t, j) => {
+    c.perm.map(k => c.propositions[k]).forEach((t, j) => {   // perm : ordre propre à l'étudiant, le même que celui de la correction
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'opt' + (rep === j ? ' sel' : '');
       b.style.setProperty('--oc', LCOL[j]);
@@ -304,17 +343,17 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       box.appendChild(b);
     });
     const nsp = document.createElement('button');
-    nsp.type = 'button'; nsp.className = 'opt' + (rep === 4 ? ' sel' : ''); nsp.disabled = testValide;
+    nsp.type = 'button'; nsp.className = 'opt' + (rep === 'nsp' ? ' sel' : ''); nsp.disabled = testValide;
     nsp.style.setProperty('--oc', '#5d759b');
-    nsp.setAttribute('aria-pressed', rep === 4 ? 'true' : 'false');
+    nsp.setAttribute('aria-pressed', rep === 'nsp' ? 'true' : 'false');
     const ltE = document.createElement('span'); ltE.className = 'lt'; ltE.textContent = 'E';
     const txE = document.createElement('span'); txE.textContent = 'Je ne sais pas';
     nsp.appendChild(ltE); nsp.appendChild(txE);
-    nsp.addEventListener('click', () => testRepondre(c.num, 4));
+    nsp.addEventListener('click', () => testRepondre(c.num, 'nsp'));
     box.appendChild(nsp);
   }
   function testRepondre(num, idx) {
-    if (testValide || APERCU) return;
+    if (testValide || APERCU || testOuvert !== 1) return;
     testRep[String(num)] = idx;
     testSauverLocal();
     rendreQuestionTest(); rendreGrilleTest();
@@ -322,7 +361,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   }
   async function testEnvoyerEtat() {
     if (!relay || testValide || APERCU) return;
-    await relay.post(relay.tP, { k: 'E', pid, rep: Object.assign({}, testRep) });
+    await relay.post(relay.tP, { k: 'E', pid, g: gen || 0, rep: Object.assign({}, testRep) });
   }
   el('test-prec').addEventListener('click', () => { if (testChoix && testNum > 0) { testNum--; rendreQuestionTest(); rendreGrilleTest(); } });
   el('test-suiv').addEventListener('click', () => { if (testChoix && testNum < testChoix.length - 1) { testNum++; rendreQuestionTest(); rendreGrilleTest(); } });
@@ -336,7 +375,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     }
     testValide = true;
     testSauverLocal();
-    if (relay) await relay.post(relay.tP, { k: 'V', pid, rep: Object.assign({}, testRep) });
+    if (relay) await relay.post(relay.tP, { k: 'V', pid, g: gen || 0, rep: Object.assign({}, testRep) });
     testTerminerAffichage();
   });
   function testTerminerAffichage() {
@@ -366,7 +405,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   async function envoyerSigAttente() {
     const file = sigAttente();
     if (!file.length || !relay) { el('sig-etat').textContent = file.length ? file.length + ' signalement(s) gardé(s) sur cet appareil, en attente de liaison.' : ''; return; }
-    const reste = await AC.SIG.envoyerFile(localStorage, SIG_CLE, rec => relay.post(relay.tP, { k: 'G', pid, sig: rec }));
+    const reste = await AC.SIG.envoyerFile(localStorage, SIG_CLE, rec => relay.post(relay.tP, { k: 'G', pid, g: gen || 0, sig: rec }));
     el('sig-etat').textContent = reste.length
       ? reste.length + ' signalement(s) en attente de liaison (renvoi automatique).'
       : 'Signalement envoyé. Il est à approuver par l’enseignant.';
@@ -375,23 +414,25 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 
   function surDiapo(o) {
     if (!o) return;
-    if (o.k === 'E') { afficherEquipes(+o.n || 0); return; }
-    if (o.k === 'R') { reinitialiser(); return; }
-    if (o.k === 'T') { el('diapo-info').textContent = 'Test final : ouvert par la tour de contrôle.'; demarrerTest(); return; }
-    if (o.k !== 'S') return;
+    if (o.k !== 'S') return;   // « T » : message d'essai du complément PowerPoint, sans effet ici. Les ordres passent par l'état signé.
     const g = o.g == null ? '' : String(o.g);
     diapoN = +o.n || 0;
     el('diapo-info').textContent = 'Diapo projetée : ' + diapoN;
     // Page « Livrable » : identifiée par g = 'L:<id>' (évite la collision entre pages de même numéro des deux jours)
-    if (g.indexOf('L:') === 0) { masquerCoursQuestion(); montrerLivrable(g.slice(2)); return; }
+    if (g.indexOf('L:') === 0) { masquerCoursQuestion(); majBandeau(); montrerLivrable(g.slice(2)); return; }
     masquerLivrable();
-    const nq = numQ(g); if (nq != null) montrerCoursQuestion(nq); else masquerCoursQuestion();
+    const nq = numQ(g); coursCorrigee = /:c$/i.test(g);
+    if (nq != null) montrerCoursQuestion(nq); else masquerCoursQuestion();
+    majBandeau();
+  }
+  function majBandeau() {   // règle 19 : numéro de la Question et de la page
+    el('bandeau').textContent = (coursQ != null ? 'Question ' + idQ(coursQ) + (coursCorrigee ? ' (correction)' : '') + ' · ' : '') + (diapoN ? 'page ' + diapoN : 'En attente de la première page');
   }
 
   // ---- Livrables individuels (convention « livrables-modèles », moteur/livrables.js) ----
   let livrablesTous = null, livrableId = null, livrableEnvoiConfirme = false;
   const LIV_TAILLE_MAX = 3 * 1024 * 1024; // au-delà de 3 Mo : plan B (courriel), transport non garanti
-  function livrableCleLocale(id) { return 'jeu28-livrable-' + id; }
+  function livrableCleLocale(id) { return 'jeu28-livrable-' + suffixe() + '-' + id; }
   function livrableEtatLocal(id) {
     try { return JSON.parse(localStorage.getItem(livrableCleLocale(id)) || 'null') || {}; }
     catch (e) { return {}; }
@@ -437,7 +478,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const local = livrableEtatLocal(livrableId);
     local.telecharge = true;
     livrableSauverLocal(livrableId, local);
-    if (relay) await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, etat: 'telecharge' });
+    if (relay) await relay.post(relay.tP, { k: 'L', pid, g: gen || 0, liv: livrableId, etat: 'telecharge' });
     if (!local.envoye) el('livrable-etat').textContent = 'Modèle téléchargé. N’oubliez pas de l’envoyer une fois complété.';
   });
   el('livrable-envoyer').addEventListener('click', async () => {
@@ -478,7 +519,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('livrable-retour').textContent = '● Envoi en cours (' + morceaux.length + ' morceaux)…';
     const accuse = new Promise(resolve => { livrableAttente = { fid, resolve }; setTimeout(() => resolve(null), LIV_ACK_MS); });
     // 1) en-tête (sans le contenu), 2) morceaux de 1 500 caractères sur un sujet propre au fichier, 3) accusé de la tour
-    let parti = relay ? await relay.post(relay.tP, { k: 'L', pid, liv: livrableId, envoi: entete }) : false;
+    let parti = relay ? await relay.post(relay.tP, { k: 'L', pid, g: gen || 0, liv: livrableId, envoi: entete }) : false;
     for (let i = 0; i < morceaux.length && parti; i++) parti = await relay.post('ac' + sid + 'f' + fid, { fid, i, n: morceaux.length, d: morceaux[i] });
     const ack = parti ? await accuse : null;
     livrableAttente = null;
@@ -508,19 +549,20 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const q = coursDonnees.find(x => x.q === n);
     if (!q) { masquerCoursQuestion(); return; }
     coursQ = n; selection = [];
-    el('cours').hidden = false;
+    const ferme = coursCorrigee || clos.has(n);   // règle 42 : plus de réponse une fois la correction montrée
+    el('cours').hidden = false; majBandeau();
     el('cours-titre').textContent = 'Question de cours ' + idQ(n) + (q.multi ? ' (plusieurs bonnes réponses, projetée)' : ' (projetée)');
-    el('cours-etat').textContent = q.multi ? 'Cochez toutes les bonnes réponses puis validez, pendant que la question est projetée.' : 'Répondez pendant que la question est projetée.';
+    el('cours-etat').textContent = ferme ? '■ Question close : les réponses ne sont plus acceptées.' : q.multi ? 'Cochez toutes les bonnes réponses puis validez, pendant que la question est projetée.' : 'Répondez pendant que la question est projetée.';
     el('cours-enonce').textContent = q.enonce;
     el('cours-retour').textContent = '';
-    el('cours-valider-ligne').hidden = !q.multi;
-    rendreChoix(q, n);
+    el('cours-valider-ligne').hidden = !q.multi || ferme;
+    rendreChoix(q, n, ferme);
   }
-  function rendreChoix(q, n) {
+  function rendreChoix(q, n, ferme) {
     const c = el('cours-choix'); c.innerHTML = '';
     q.options.forEach((t, j) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'opt' + (q.multi && selection.includes(j) ? ' sel' : '');
+      b.type = 'button'; b.disabled = !!ferme; b.className = 'opt' + (q.multi && selection.includes(j) ? ' sel' : '');
       b.style.setProperty('--oc', LCOL[j]);
       b.setAttribute('aria-pressed', q.multi && selection.includes(j) ? 'true' : 'false');
       b.setAttribute('aria-label', 'Réponse ' + LET[j] + ' : ' + t);
@@ -528,32 +570,33 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       const tx = document.createElement('span'); tx.textContent = t + (q.multi && selection.includes(j) ? '  ✓ cochée' : '');
       b.appendChild(lt); b.appendChild(tx);
       b.addEventListener('click', async () => {
-        if (APERCU || coursQ !== n) return;
+        if (APERCU || ferme || coursQ !== n) return;
+        if (!inscrit) { el('cours-retour').textContent = 'Inscrivez-vous d’abord (pseudo, nom, prénom) pour que votre réponse compte.'; return; }
         if (q.multi) {
           const k = selection.indexOf(j);
           if (k >= 0) selection.splice(k, 1); else selection.push(j);
           rendreChoix(q, n);
           return;
         }
-        const ok = await relay.post(relay.tP, { k: 'C', pid, q: n, rep: j });
+        const ok = await relay.post(relay.tP, { k: 'C', pid, g: gen || 0, ts: Date.now(), q: n, rep: j });
         el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + LET[j] + ' (question ' + idQ(n) + ').' : 'Envoi impossible, réessayez.';
       });
       c.appendChild(b);
     });
   }
   el('cours-valider').addEventListener('click', async () => {
-    if (APERCU || coursQ == null) return;
+    if (APERCU || coursQ == null || coursCorrigee || clos.has(coursQ)) return;
+    if (!inscrit) { el('cours-retour').textContent = 'Inscrivez-vous d’abord (pseudo, nom, prénom) pour que votre réponse compte.'; return; }
     if (!selection.length) { el('cours-retour').textContent = 'Cochez au moins une réponse avant de valider.'; return; }
-    const ok = await relay.post(relay.tP, { k: 'C', pid, q: coursQ, rep: selection.slice().sort((a, b) => a - b) });
+    const ok = await relay.post(relay.tP, { k: 'C', pid, g: gen || 0, ts: Date.now(), q: coursQ, rep: selection.slice().sort((a, b) => a - b) });
     el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + selection.slice().sort().map(j => LET[j]).join(', ') + ' (question ' + idQ(coursQ) + ').' : 'Envoi impossible, réessayez.';
   });
 
   // Remise à zéro (« Nouvelle partie ») : retour à l'accueil, réponses locales effacées
   function reinitialiser() {
-    try { localStorage.removeItem(testCleLocale()); } catch (e) {}
-    try { localStorage.removeItem('jeu28-pid'); } catch (e) {}
-    pid = AC.rid(10);
-    try { localStorage.setItem('jeu28-pid', pid); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => /^jeu28-(test|livrable|pid)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    pid = AC.rid(10); mem.ecrire('jeu28-pid', pid); mem.oublier('jeu28-moi'); inscrit = null; clos = new Set(); testOuvert = 0;
+    masquerLivrable();
     masquerCoursQuestion();
     el('inscription').hidden = false;
     el('pseudo').value = ''; el('nom').value = ''; el('prenom').value = ''; el('etat').textContent = 'Nouvelle partie : saisissez à nouveau votre pseudo.'; el('erreur').textContent = '';
@@ -566,6 +609,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('test-prec').disabled = false; el('test-suiv').disabled = false;
     el('test-etat').textContent = ''; el('test-retour').textContent = ''; el('test-grille').innerHTML = '';
   }
+  // Rechargement de la page : l'inscription de cet onglet est reprise
+  try {
+    const m = JSON.parse(mem.lire('jeu28-moi') || 'null');
+    if (m && !APERCU) { inscrit = m; el('pseudo').value = m.pseudo; el('nom').value = m.nom; el('prenom').value = m.prenom; if (m.av) choisirAvatar(m.av); equipeChoisie = m.equipe || null; el('etat').textContent = 'Inscrit : ' + m.pseudo + '.'; }
+  } catch (e) {}
 })();
 </script>
 </body>

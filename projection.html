@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<header>PROJECTION · Jeu 28 · Classement des questions de cours</header>
+<header>PROJECTION · Jeu 28 · <span id="bandeau">Classement des Questions de cours</span> <span id="voyant" style="float:right;font-size:18px">■ COUPÉE</span></header>
 <main>
   <p id="etat" role="status">Connexion à la séance…</p>
   <ol id="liste"></ol>
@@ -33,7 +33,12 @@
   </section>
 </main>
 <footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.</footer>
+<script>var AC = window.AC || {};</script>
 <script src="engine/transport/relais.js"></script>
+<script src="engine/moteur/voyant.js"></script>
+<script src="engine/moteur/enveloppe.js"></script>
+<script src="cles-tour.js"></script>
+<script src="etat-seance.js"></script>
 <script src="engine/moteur/libelles.js"></script>
 <script>
 (function () {
@@ -43,42 +48,41 @@
   const liste = document.getElementById('liste');
   if (!sid) { etat.textContent = 'Adresse de séance absente : ajoutez #s=CODE à l’adresse de la projection.'; return; }
   const relay = new AC.Relay(null, sid);
+  const PUB = AC.ENVELOPPE.clesPubliques(AC.CLES.pub);
+  function voyant() { document.getElementById('voyant').textContent = 'Synchro ' + AC.VOYANT.libelleVoyant(AC.VOYANT.etatVoyant(relay.wsUp() ? 'WebSocket' : 'reconnexion')); }
+  // Bandeau (règle 19) : Question et page projetées
   relay.sub(relay.tS, 'all', function (o) {
-    if (!o) return;
-    if (o.k === 'R') { liste.innerHTML = ''; document.getElementById('liste-equipes').innerHTML = ''; document.getElementById('equipes').hidden = true; etat.textContent = 'Nouvelle partie : en attente de joueurs.'; return; }
-    if (o.k === 'PE' && Array.isArray(o.rows)) {
-      const bloc = document.getElementById('equipes'), le = document.getElementById('liste-equipes');
-      bloc.hidden = false; le.innerHTML = '';
-      o.rows.forEach(function (r) {
-        const li = document.createElement('li'); li.className = 'eqli';
-        const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = r.rang + '.';
-        const nom = document.createElement('span'); nom.className = 'eqnom'; nom.style.color = r.coul; nom.textContent = r.sym + ' ' + r.nom;
-        const b = document.createElement('div'); b.className = 'barre';
-        const fill = document.createElement('div'); fill.style.width = Math.max(0, Math.min(100, +r.pct || 0)) + '%'; fill.style.background = r.coul;
-        b.appendChild(fill);
-        const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = r.pts + ' pt' + (r.pts > 1 ? 's' : '');
-        li.append(rang, nom, b, pts);
-        le.appendChild(li);
-      });
-      return;
-    }
-    if (o.k !== 'P' || !Array.isArray(o.rows)) return;
+    if (!o || o.k !== 'S') return;
+    const m = /^Q?(J[12]-\d+)(:c)?$/i.exec(String(o.g || ''));
+    document.getElementById('bandeau').textContent = (m ? 'Question ' + m[1].toUpperCase() + (m[2] ? ' (correction)' : '') + ' · ' : 'Classement des Questions de cours · ') + 'page ' + (+o.n || 0);
+  }, voyant);
+  function ligne(r, classe) {
+    const li = document.createElement('li'); if (classe) li.className = classe;
+    const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = r.rang + '.';
+    const b = document.createElement('div'); b.className = 'barre';
+    const fill = document.createElement('div'); fill.style.width = Math.max(0, Math.min(100, +r.pct || 0)) + '%'; if (r.coul) fill.style.background = r.coul;
+    b.appendChild(fill);
+    const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = r.pts + ' pt' + (r.pts > 1 ? 's' : '');
+    return { li: li, rang: rang, b: b, pts: pts };
+  }
+  // État de séance signé par la tour : classement et équipes. Un message non signé est ignoré.
+  relay.sub(relay.tH, 'all', AC.ETAT.recepteur(sid, PUB, function (e) {
+    const rows = e.rows || [], eq = e.eqRows || [];
     liste.innerHTML = '';
-    if (!o.rows.length) { etat.textContent = 'En attente de joueurs.'; return; }
-    etat.textContent = o.rows.length + ' joueur(s) classé(s).';
-    o.rows.forEach(function (r) {
-      const li = document.createElement('li');
-      const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = r.rang + '.';
-      const av = document.createElement('span'); av.textContent = r.av || '';
-      const nom = document.createElement('span'); nom.textContent = r.n;
-      const b = document.createElement('div'); b.className = 'barre';
-      const fill = document.createElement('div'); fill.style.width = Math.max(0, Math.min(100, +r.pct || 0)) + '%';
-      b.appendChild(fill);
-      const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = r.pts + ' pt' + (r.pts > 1 ? 's' : '');
-      li.append(rang, av, nom, b, pts);
-      liste.appendChild(li);
+    etat.textContent = rows.length ? rows.length + ' joueur(s) classé(s). Les points d’une Question arrivent à sa correction.' : 'En attente de joueurs.';
+    rows.forEach(function (r) {
+      const x = ligne(r), av = document.createElement('span'), nom = document.createElement('span');
+      av.textContent = r.av || ''; nom.textContent = r.n;
+      x.li.append(x.rang, av, nom, x.b, x.pts); liste.appendChild(x.li);
     });
-  }, function () {});
+    const le = document.getElementById('liste-equipes'); le.innerHTML = '';
+    document.getElementById('equipes').hidden = !eq.length;
+    eq.forEach(function (r) {
+      const x = ligne(r, 'eqli'), nom = document.createElement('span'); nom.className = 'eqnom'; nom.style.color = r.coul; nom.textContent = r.sym + ' ' + r.nom;
+      x.li.append(x.rang, nom, x.b, x.pts); le.appendChild(x.li);
+    });
+  }), voyant);
+  setInterval(voyant, 3000);
 })();
 </script>
 </body>

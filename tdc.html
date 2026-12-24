@@ -40,7 +40,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   <span class="pill">Jeu 28 · TDC</span>
   <span class="voy" id="voyant">■ COUPÉE</span>
   <button id="resync" class="btn go sm" type="button">Resynchroniser</button>
-  <label class="muted">Plan B, question n° <input id="planb" type="text" placeholder="J1-5" class="champ" style="width:80px"></label>
+  <label class="muted">Plan B : n° de page ou de Question <input id="planb" type="text" placeholder="24 ou J1-5" class="champ" style="width:110px"></label>
   <button id="planb-ok" class="btn alt sm" type="button">Ouvrir cette Question</button>
   <label class="muted">Livrable <select id="liv-choix" class="champ"></select></label>
   <button id="liv-ouvrir" class="btn alt sm" type="button">Ouvrir ce Livrable</button>
@@ -65,7 +65,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     <p id="live-enonce"></p>
     <div id="live-choix"></div>
     <p id="live-bonne" class="ok" role="status"></p>
-    <div class="ligne"><button id="live-expl" class="btn alt sm" type="button" disabled>Explications détaillées</button><button id="live-fermer" class="btn alt sm" type="button">Fermer la question</button></div>
+    <div class="ligne"><button id="live-expl" class="btn alt sm" type="button" disabled>Explications détaillées</button><button id="live-clore" class="btn go sm" type="button">Clore la Question</button><button id="live-rouvrir" class="btn alt sm" type="button" disabled>Rouvrir (efface les réponses)</button><button id="live-fermer" class="btn alt sm" type="button">Retirer la Question des écrans</button></div>
     <div id="live-expl-texte" class="det" hidden></div>
     <h3>Réponses des joueurs</h3>
     <p id="live-repartition" class="muted"></p>
@@ -89,7 +89,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 </div>
 <div class="card" id="carte-classement">
   <h2>Classement des questions de cours</h2>
-  <p class="muted">Un point par bonne réponse exacte (règle 26, y compris pour les questions à plusieurs réponses). Seuls les pseudos et les avatars sont projetés.</p>
+  <p class="muted">Un point par bonne réponse exacte. Seuls les pseudos et les avatars sont projetés.</p>
   <p id="classement-etat" class="muted" role="status"></p>
   <table id="classement-liste">
     <thead><tr><th>Rang</th><th>Pseudo</th><th>Avatar</th><th>Points</th><th>Progression</th></tr></thead>
@@ -98,7 +98,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   <button id="ouvrir-projection" class="btn alt sm" type="button">Ouvrir la projection (PROJECTION)</button>
 </div>
 <div class="card" id="carte-equipes">
-  <h2>Mode équipes (règle 13)</h2>
+  <h2>Mode équipes</h2>
   <p class="muted">Les 5 jetons de l'auteur (bleu, vert, orange, rouge, rose). Choisissez « Individuel » ou un nombre d'équipes (2 à 5) avant l'inscription ; un changement en cours de séance ne reclasse pas les joueurs déjà inscrits.</p>
   <div class="ligne">
     <label>Mode <select id="nb-equipes" class="champ">
@@ -148,6 +148,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   est chargée ci-dessous.</p>
   <div class="ligne">
     <button id="test-demarrer" class="btn go sm" type="button">Démarrer le test final (signal aux joueurs)</button>
+    <button id="test-clore" class="btn alt sm" type="button">Clore le test final</button>
   </div>
   <p id="test-etat-tdc" class="muted" role="status"></p>
   <table id="test-liste">
@@ -163,6 +164,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     <button id="dechiffrer" class="btn go sm" type="button">Déchiffrer</button>
   </div>
   <p id="cle-etat" class="muted"></p>
+  <p id="ordres" class="ko" role="status"></p>
+  <p id="sauvegarde" class="muted" role="status"></p>
 </div>
 <div class="card" id="carte-detail" hidden>
   <h2>Correction détaillée</h2>
@@ -186,17 +189,19 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
 <script src="engine/moteur/voyant.js"></script>
 <script src="engine/moteur/libelles.js"></script>
 <script src="engine/moteur/classement.js"></script>
+<script src="engine/moteur/livrables.js"></script>
 <script src="engine/moteur/export.js"></script>
 <script src="engine/moteur/points-cours.js"></script>
+<script src="engine/moteur/seance-cours.js"></script>
 <script src="engine/moteur/test-final.js"></script>
 <script src="engine/moteur/chiffrement.js"></script>
 <script src="engine/moteur/signalements.js"></script>
 <script src="engine/moteur/apercu.js"></script>
 <script src="engine/moteur/bilan-test.js"></script>
 <script src="engine/moteur/equipes.js"></script>
-<script src="engine/moteur/livrables.js"></script>
 <script src="engine/moteur/enveloppe.js"></script>
 <script src="cles-tour.js"></script>
+<script src="etat-seance.js"></script>
 <script>
 (function () {
   if (!window.AC || !AC.Relay || !AC.VOYANT || !AC.LIBELLES || !AC.CLASSEMENT || !AC.POINTS_COURS || !AC.LIVRABLES) {
@@ -220,11 +225,67 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (/^\d+$/.test(s)) { const k = +s; return k >= 1 && k <= 52 ? k : null; }
     return null;
   }
-  let coursQ = null;
-  const coursRep = new Map();   // réponses de cours : pid -> { numéro de question: indice | [indices] }
+  let coursQ = null, nbEquipes = 0;
+  // Séance (moteur, seance-cours.js) : inscriptions sans doublon, Questions ouvertes puis closes. Seules les Questions closes comptent.
+  let S = AC.SEANCE.creer([]);
+  let gen = 0, coursCorrigee = false, testOuvert = 0;   // gen : dernière « Nouvelle partie » ; testOuvert : 0 non, 1 ouvert, 2 clos
+  const equipeDe = new Map();
+  const canon = pid => AC.SEANCE.canon(S, pid);
+  const coursRep = new Map();   // réponses des Questions closes : pid -> { numéro de question: indice | [indices] }
   let coursCle = null, coursDonnees = null;   // corrigés déchiffrés (enseignant) et énoncés publics
   const joueurs = new Map();    // pid -> {pid, n, av, nom, prenom}
   let sigs = [];
+  function syncSeance() {   // vues dérivées de la séance, lues par l'affichage et les exports
+    joueurs.clear();
+    for (const j of S.joueurs.values()) joueurs.set(j.pid, { pid: j.pid, n: j.pseudo, av: j.av, nom: j.nom, prenom: j.prenom, equipe: equipeDe.get(j.pid) || '' });
+    coursRep.clear();
+    const c = AC.SEANCE.closes(S);
+    for (const [p, m] of S.rep) { const o = {}; for (const q of c) if (m[q]) o[q] = m[q].r; if (Object.keys(o).length) coursRep.set(p, o); }
+  }
+  function cloreQuestion(q) { if (q != null && AC.SEANCE.clore(S, q)) { syncSeance(); sauver(); majClassement(); return true; } return false; }
+  // Sauvegarde au fil de l'eau dans ce navigateur (règle 33) ; effacée par « Nouvelle partie »
+  const CLE_SAUV = 'jeu28-tdc-' + sid;
+  let minuterie = null;
+  function sauver() { clearTimeout(minuterie); minuterie = setTimeout(sauverTout, 250); }
+  function sauverTout() {
+    clearTimeout(minuterie);
+    const T = testEtat;
+    try {
+      localStorage.setItem(CLE_SAUV, JSON.stringify({ gen, nbEquipes, testOuvert, joueurs: [...S.joueurs], alias: [...S.alias], rep: [...S.rep], etats: [...S.etats], equipes: [...equipeDe], sigs,
+        notes: [...notesLivrables], suivi: [...livrablesSuivi], valides: [...T.valides], enCours: [...T.enCours] }));
+      el('sauvegarde').textContent = '✓ Séance enregistrée dans ce navigateur.';
+    } catch (e) { el('sauvegarde').textContent = '⚠ Sauvegarde impossible dans ce navigateur : exportez la séance avant de fermer cet onglet.'; }
+  }
+  function restaurer() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(CLE_SAUV) || 'null'); } catch (e) {}
+    if (!d) return;
+    gen = d.gen || 0; nbEquipes = d.nbEquipes || 0; testOuvert = d.testOuvert || 0; sigs = d.sigs || [];
+    const remplir = (m, l) => (l || []).forEach(x => m.set(x[0], x[1]));
+    remplir(S.joueurs, d.joueurs); remplir(S.alias, d.alias); remplir(S.rep, d.rep); remplir(S.etats, d.etats); remplir(equipeDe, d.equipes);
+    remplir(notesLivrables, d.notes); remplir(livrablesSuivi, d.suivi); remplir(testEtat.valides, d.valides); remplir(testEtat.enCours, d.enCours);
+    for (const j of S.joueurs.values()) testEtat.joueurs.set(j.pid, { pid: j.pid, n: j.pseudo, av: j.av, pts: 0, nom: j.nom, prenom: j.prenom });
+    el('nb-equipes').value = String(nbEquipes);
+    syncSeance();
+  }
+  window.addEventListener('pagehide', sauverTout);
+  // Ordres de la tour : un seul état de séance, signé, gardé par le relais. Un joueur qui arrive tard le reçoit ; il ne peut pas l'imiter.
+  let dernierTs = 0, pret = false;
+  async function publierEtat() {
+    if (!pret) return false;
+    if (!relay || !PRIVE) { el('ordres').textContent = '● Ordres non envoyés : ouvrez la tour avec le lien du document enseignant (code de la tour).'; return false; }
+    el('ordres').textContent = '';
+    const cl = [...joueurs.values()].map(j => ({ pid: j.pid, n: j.n, av: j.av }));
+    const lignes = AC.POINTS_COURS.classementCours(cl, coursRep, coursCle).map(r => ({ n: r.n, av: r.av, pts: r.pts, rang: r.rang, pct: r.pct }));   // jamais le nom ni le prénom
+    dernierTs = Math.max(Date.now(), dernierTs + 1);
+    const e = { k: 'etat', sid, gen, ts: dernierTs, eq: nbEquipes, clos: AC.SEANCE.closes(S), test: testOuvert, rows: lignes,
+      eqRows: nbEquipes ? lignesEquipes().map(r => ({ sym: r.sym, nom: r.nom, coul: r.coul, pts: r.pts, rang: r.rang, pct: r.pct })) : [] };
+    relay.pubState(Object.assign({ v: dernierTs }, await AC.ENVELOPPE.signer(PRIVE, e)));
+    return true;
+  }
+  function lignesEquipes() {
+    const js = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
+    return AC.EQUIPES.classementEquipes(js, AC.CLASSEMENT, AC.EQUIPES.equipesActives(nbEquipes));
+  }
 
   // ---- Livrables (convention « livrables-modèles », moteur/livrables.js) ----
   let livrablesDecl = null;           // Map id -> déclaration (declarer())
@@ -335,7 +396,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
             s.value = existantes[i] == null ? '' : String(existantes[i]);
             s.addEventListener('change', () => {
               const m = notesLivrables.get(j.pid) || {}; const c = m[d.id] || [null, null, null];
-              c[i] = s.value === '' ? null : +s.value; m[d.id] = c; notesLivrables.set(j.pid, m);
+              c[i] = s.value === '' ? null : +s.value; m[d.id] = c; notesLivrables.set(j.pid, m); sauver();
               majLivrables();
             });
             return s;
@@ -411,42 +472,46 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (Array.isArray(r)) return r.map(i => LET[+i]).join(', ');
     return LET[+r];
   }
-  async function afficherQuestionProjetee() {
-    if (!coursDonnees) { try { coursDonnees = await (await fetch('cours-questions.json')).json(); } catch (e) { coursDonnees = []; } }
+  let derniereVue = '';
+  function afficherQuestionProjetee() {
     const ouvert = coursQ != null;
+    const compte = ouvert ? AC.SEANCE.repartition(S, coursQ) : [], attente = ouvert ? AC.SEANCE.sansReponse(S, coursQ).map(j => j.pseudo) : [];
+    const e = ouvert ? AC.SEANCE.etat(S, coursQ) : '';
+    const vue = JSON.stringify([coursQ, coursCorrigee, e, compte, attente, !!coursCle, !!coursDonnees, joueurs.size]);
+    if (vue === derniereVue) return;
+    if (JSON.parse(derniereVue || '[null]')[0] !== coursQ) el('live-expl-texte').hidden = true;
+    derniereVue = vue;
     el('live-etat').hidden = ouvert;
     el('live-etat').textContent = 'Aucune question projetée.';
     el('live-contenu').hidden = !ouvert;
     if (!ouvert) return;
-    const q = coursDonnees.find(x => x.q === coursQ);
-    el('live-num').textContent = 'Question ' + idQ(coursQ) + (q && q.multi ? ' (plusieurs bonnes réponses)' : '') + (q ? '' : ' (énoncé absent)');
+    const q = (coursDonnees || []).find(x => x.q === coursQ);
+    el('live-num').textContent = 'Question ' + idQ(coursQ) + (q && q.multi ? ' (plusieurs bonnes réponses)' : '') + (e === 'close' ? ' · ■ close' : coursCorrigee ? ' · ■ correction projetée' : ' · ● ouverte');
     el('live-enonce').textContent = q ? q.enonce : '';
     const cleQ = coursCle && coursCle[String(coursQ)];
-    const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
+    const montrer = coursCorrigee || e === 'close';   // règle 42 : la tour ne corrige qu'après la clôture
+    const bonnes = cleQ && montrer ? (cleQ.bs || [cleQ.b]) : [];
     const c = el('live-choix'); c.innerHTML = '';
-    const compte = {};
-    for (const m of coursRep.values()) {
-      const r = m[String(coursQ)]; if (r == null) continue;
-      const idx = Array.isArray(r) ? r : [r];
-      for (const i of idx) compte[+i] = (compte[+i] || 0) + 1;
-    }
     (q ? q.options : []).forEach((t, j) => {
-      const L = LET[j];
-      const d = document.createElement('p'); d.className = 'det';
+      const L = LET[j], d = document.createElement('p'); d.className = 'det';
       d.textContent = (bonnes.includes(L) ? '✓ ' : '') + L + '. ' + t + '  ·  ' + (compte[j] || 0) + ' réponse(s)';
       c.appendChild(d);
     });
-    el('live-bonne').textContent = bonnes.length ? 'Bonne(s) réponse(s) : ' + bonnes.join(', ') + ' (corrigé de la clé)' : 'Corrigé : clé non chargée (saisissez le code de la tour).';
-    el('live-expl-texte').hidden = true;
-    const nRep = coursRep.size ? [...coursRep.values()].filter(m => m[String(coursQ)] != null).length : 0;
-    el('live-repartition').textContent = nRep + ' joueur(s) ayant répondu à cette question.';
-    const attente = [...joueurs.values()].filter(j => (coursRep.get(j.pid) || {})[String(coursQ)] == null).map(j => j.n);
+    el('live-bonne').textContent = !cleQ ? 'Corrigé : clé non chargée (saisissez le code de la tour).' : montrer ? 'Bonne(s) réponse(s) : ' + bonnes.join(', ') : 'Le corrigé s’affiche à la clôture : page de correction du PowerPoint, ou bouton « Clore la Question ».';
+    el('live-expl').disabled = !(cleQ && montrer);
+    el('live-clore').disabled = e === 'close'; el('live-rouvrir').disabled = e !== 'close';
+    el('live-repartition').textContent = AC.SEANCE.nbReponses(S, coursQ) + ' joueur(s) ayant répondu à cette question.';
     el('live-attente').textContent = attente.length ? 'Pas encore répondu : ' + attente.join(', ') + '.' : (joueurs.size ? 'Tous les joueurs inscrits ont répondu.' : 'Aucun joueur inscrit.');
   }
+  el('live-clore').addEventListener('click', () => { if (!cloreQuestion(coursQ)) el('live-repartition').textContent = 'Aucune réponse reçue : la Question ne compte pas.'; rafraichir(); });
+  el('live-rouvrir').addEventListener('click', () => {
+    if (coursQ == null || !window.confirm('Rouvrir la Question ' + idQ(coursQ) + ' : toutes les réponses reçues à cette Question seront effacées. Continuer ?')) return;
+    AC.SEANCE.rouvrir(S, coursQ); syncSeance(); sauver(); majClassement(); rafraichir();
+  });
   el('live-expl').addEventListener('click', () => {
     const box = el('live-expl-texte');
     const b = coursCle && coursQ != null ? coursCle[String(coursQ)] : null;
-    box.textContent = b ? b.e : 'Explication indisponible.';
+    box.textContent = b && b.e ? b.e : 'Explication indisponible.';
     box.hidden = !box.hidden;
   });
 
@@ -460,8 +525,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       const td = document.createElement('td');
       const ok = document.createElement('button'); ok.className = 'btn go sm'; ok.textContent = '✓ Approuver';
       const ko = document.createElement('button'); ko.className = 'btn red sm'; ko.textContent = '✗ Rejeter';
-      ok.addEventListener('click', () => { sigs = AC.SIG.changerStatut(sigs, r.id, 'approuvé'); renderSig(); });
-      ko.addEventListener('click', () => { sigs = AC.SIG.changerStatut(sigs, r.id, 'rejeté'); renderSig(); });
+      ok.addEventListener('click', () => { sigs = AC.SIG.changerStatut(sigs, r.id, 'approuvé'); sauver(); renderSig(); });
+      ko.addEventListener('click', () => { sigs = AC.SIG.changerStatut(sigs, r.id, 'rejeté'); sauver(); renderSig(); });
       td.appendChild(ok); td.appendChild(ko); tr.appendChild(td);
       tbody.appendChild(tr);
     }
@@ -488,34 +553,38 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     el('voyant').className = 'voy ' + (etat === 'ok' ? 'ok' : etat === 'secours' ? 'secours' : 'coupee');
     el('relais').textContent = AC.LIBELLES.indicateurRelais(liaison);
     afficherQuestionProjetee();
-    majLivrables();
     el('synchro').textContent = AC.VOYANT.texteSynchro(page, TOTAL_PAGES, dernierSignal, Date.now())
       + (coursQ ? ' · question de cours ' + idQ(coursQ) + ' projetée' : (livrableOuvert ? ' · livrable ' + livrableOuvert + ' projeté' : ' · aucune question projetée'));
   }
   function surSignal(o) {
-    if (!o || (o.k !== 'S' && o.k !== 'T')) return;
+    if (!o || o.k !== 'S') return;
     dernierSignal = Date.now();
-    if (o.k === 'S') {
-      page = +o.n || 0;
-      const g = o.g == null ? '' : String(o.g);
-      coursQ = g.indexOf('L:') === 0 ? null : numQ(g);
-      livrableOuvert = g.indexOf('L:') === 0 ? g.slice(2) : null;
-    }
+    page = +o.n || 0;
+    const g = o.g == null ? '' : String(o.g), avant = coursQ;
+    coursQ = g.indexOf('L:') === 0 ? null : numQ(g);
+    coursCorrigee = coursQ != null && /:c$/i.test(g);
+    livrableOuvert = g.indexOf('L:') === 0 ? g.slice(2) : null;
+    if (avant != null && avant !== coursQ) cloreQuestion(avant);            // page suivante sans correction : la Question est close
+    if (coursQ != null) { if (coursCorrigee) cloreQuestion(coursQ); else AC.SEANCE.ouvrir(S, coursQ); }
+    if (/^TEST$/i.test(g)) changerTest(1); else if (/^TEST:C$/i.test(g) && testOuvert === 1) changerTest(2);   // pages du test final (règle 33)
     rafraichir();
   }
   el('live-fermer').addEventListener('click', async () => {
-    coursQ = null;
     if (relay) await relay.post(relay.tS, { k: 'S', n: page, g: '' });
-    afficherQuestionProjetee(); rafraichir();
+    surSignal({ k: 'S', n: page, g: '' });
   });
   // Plan B manuel (règle 10) : ouvrir directement une Question par son numéro, sans macro PowerPoint
   el('planb-ok').addEventListener('click', async () => {
-    const n = numQ(el('planb').value);
-    if (n == null) return;
-    page = n; coursQ = n; dernierSignal = Date.now();
-    if (relay) await relay.post(relay.tS, { k: 'S', n: n, g: idQ(n) });
-    rafraichir();
+    // Accepte un numéro de Question (J1-3) ou un numéro de page du PowerPoint (règle 10)
+    const v = el('planb').value.trim(), pages = (await chargerPages())[/J2$/i.test(sid) ? 'J2' : 'J1'] || {};
+    let g, n;
+    if (/^\d+$/.test(v)) { n = +v; g = pages[v] || ''; }
+    else { const q = numQ(v); if (q == null) { el('synchro').textContent = '✗ Saisie non reconnue : un numéro de page (6) ou de Question (J1-1).'; return; } g = 'Q' + idQ(q); n = +(Object.keys(pages).find(k => pages[k] === g) || 0); }
+    if (relay) await relay.post(relay.tS, { k: 'S', n, g });
+    surSignal({ k: 'S', n, g });
   });
+  let pagesTag = null;
+  async function chargerPages() { if (!pagesTag) { try { pagesTag = await (await fetch('pages-28.json')).json(); } catch (e) { pagesTag = {}; } } return pagesTag; }
 
   function afficherClassement() {
     const tb = el('classement').querySelector('tbody');
@@ -541,18 +610,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       tb2.appendChild(tr);
     }
     el('vide').style.display = liste.length ? 'none' : '';
-    // Projection : seulement pseudo, avatar, points et rang (jamais le nom ni le prénom)
-    if (relay) relay.post(relay.tS, { k: 'P', rows: liste.map(r => ({ n: r.n, av: r.av, pts: r.pts, rang: r.rang, pct: r.pct })) });
     majClassementEquipes();
     majChoixEtudiant();
+    publierEtat();   // projection : pseudo, avatar, points et rang
   }
   // Classement d'équipes (règle 13) : score = somme des points de cours des joueurs de l'équipe.
   function majClassementEquipes() {
     el('classement-equipes').hidden = !nbEquipes;
     if (!nbEquipes) return;
-    const actives = AC.EQUIPES.equipesActives(nbEquipes);
-    const joueursAvecPts = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
-    const liste = AC.EQUIPES.classementEquipes(joueursAvecPts, AC.CLASSEMENT, actives);
+    const liste = lignesEquipes();
     const tbody = el('classement-equipes').querySelector('tbody');
     tbody.innerHTML = '';
     for (const r of liste) {
@@ -560,7 +626,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       [r.rang, r.sym + ' ' + r.nom, r.pts, r.barre + ' ' + r.pct + ' %'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
       tbody.appendChild(tr);
     }
-    if (relay) relay.post(relay.tS, { k: 'PE', rows: liste.map(r => ({ sym: r.sym, nom: r.nom, coul: r.coul, pts: r.pts, rang: r.rang, pct: r.pct })) });
   }
   function majChoixEtudiant() {
     const s = el('choix-etudiant'); const avant = s.value;
@@ -581,7 +646,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
     if (!numeros.length) { d.textContent = j.n + ' n’a répondu à aucune Question de cours pour le moment.'; return; }
     const total = Math.round(noteFilEauTotale(pid) * 10) / 10;
-    const titre = document.createElement('p'); titre.innerHTML = '<b>' + j.n + ' · note au fil de l’eau (Questions + livrables notés) : ' + total + ' / 20</b>'; d.appendChild(titre);
+    const titre = document.createElement('p'); titre.style.fontWeight = '700'; titre.textContent = j.n + ' · note au fil de l’eau (Questions + livrables notés) : ' + total + ' / 20'; d.appendChild(titre);
     for (const n of numeros) {
       const q = coursDonnees.find(x => x.q === n);
       const cleQ = coursCle[String(n)];
@@ -632,22 +697,23 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     if (!r.ok) { accuserLivrable(fid, false, r.raison); majLivrables(); return; }
     const e = (livrablesSuivi.get(pid) || {})[liv];
     idbEnregistrer(pid, liv, { nom: e.nom, prenom: e.prenom, nomFichier: e.nomFichier, contenu: e.contenu, date: e.date })
-      .then(() => { delete e.contenu; accuserLivrable(fid, true); })
+      .then(() => { delete e.contenu; sauver(); accuserLivrable(fid, true); })
       .catch(() => { e.recu = false; accuserLivrable(fid, false, 'écriture impossible sur la tour, renvoyez'); majLivrables(); });
     majLivrables();
   }
   function surJoueur(o) {
     if (!o || !o.pid) return;
-    const pid = String(o.pid);
+    if ((+o.g || 0) !== gen) return;   // message d'avant la dernière « Nouvelle partie », rejoué par le relais
+    const pid = canon(String(o.pid));   // même étudiant sur un autre appareil : un seul joueur (règle 8)
     if (o.k === 'G' && o.sig) {
       sigs = AC.SIG.ajouterSignalement(sigs, AC.SIG.signalementJoueur(o.sig));
-      renderSig();
+      sauver(); renderSig();
       return;
     }
     if (o.k === 'L' && o.liv) {
       if (o.etat === 'telecharge') {
         AC.LIVRABLES.telechargement(livrablesSuivi, pid, o.liv);
-        majLivrables();
+        sauver(); majLivrables();
         return;
       }
       if (o.envoi && o.envoi.sc) {   // fichier scellé : lisible seulement quand les clés de la tour sont ouvertes
@@ -671,23 +737,22 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       }
     }
     if (o.k === 'C' && o.q != null) {
-      const m = coursRep.get(pid) || {};
-      m[String(o.q)] = o.rep;
-      coursRep.set(pid, m);
-      majClassement();
-      rafraichir();
+      if (coursCorrigee && +o.q === coursQ) return;   // correction déjà projetée : réponse refusée (règle 42)
+      if (AC.SEANCE.repondre(S, { pid, q: +o.q, r: o.rep, ts: +o.ts || 0 }) === 'ok') { sauver(); rafraichir(); }
       return;
     }
     if (o.k === 'J') {   // inscription (règle 32)
-      const n = AC.LIBELLES && AC.LIBELLES.uniqName ? AC.LIBELLES.uniqName : null;
-      const existant = joueurs.get(pid);
-      joueurs.set(pid, Object.assign({ pid, n: String(o.n || '?').slice(0, 16), av: String(o.av || '').slice(0, 4) }, existant || {}, { n: String(o.n || (existant && existant.n) || '?').slice(0, 16), av: String(o.av || (existant && existant.av) || '').slice(0, 4), nom: o.nom, prenom: o.prenom, equipe: o.equipe || (existant && existant.equipe) || '' }));
-      majClassement();
-      rafraichir();
+      const j = AC.SEANCE.inscrire(S, { pid: String(o.pid), pseudo: String(o.n || '').slice(0, 16), av: String(o.av || ''), nom: o.nom, prenom: o.prenom });
+      if (!j) return;
+      if (AC.EQUIPES.parId(o.equipe)) equipeDe.set(j.pid, o.equipe);
+      syncSeance(); sauver(); majClassement(); majLivrables(); rafraichir();
+      AC.BILAN.appliquer(testEtat, o, j.pid); majTest();
+      return;
     }
     // Test final (règle 33) : inscription ('J'), réponses en cours ('E') et validation définitive ('V').
-    if (o.k === 'J' || o.k === 'E' || o.k === 'V') {
-      if (AC.BILAN.appliquer(testEtat, o, pid)) majTest();
+    if (o.k === 'E' || o.k === 'V') {
+      if (testOuvert !== 1 && !testEtat.enCours.has(pid) && testOuvert !== 0) return;
+      if (AC.BILAN.appliquer(testEtat, o, pid)) { sauver(); majTest(); }
     }
   }
 
@@ -703,8 +768,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     let termines = 0;
     for (const j of joueurs.values()) {
       const valide = testEtat.valides.get(j.pid), enCours = testEtat.enCours.get(j.pid);
-      const statut = valide ? '✓ terminé' : (enCours ? '● en cours' : '— pas commencé');
-      if (valide) termines++;
+      const statut = valide || (enCours && testOuvert === 2) ? '✓ terminé' : (enCours ? '● en cours' : '— pas commencé');
+      if (statut === '✓ terminé') termines++;
       const nRep = Object.keys(valide || enCours || {}).length;
       const tr = document.createElement('tr');
       [j.n, statut, nRep ? nRep + ' / 50' : ''].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
@@ -712,11 +777,14 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     }
     el('test-etat-tdc').textContent = joueurs.size ? termines + ' / ' + joueurs.size + ' test(s) terminé(s).' : 'Aucun joueur inscrit.';
   }
-  el('test-demarrer').addEventListener('click', async () => {
-    if (!relay) return;
-    const ok = await relay.post(relay.tS, { k: 'T', ts: Date.now() });
-    el('test-etat-tdc').textContent = ok ? 'Signal envoyé : les écrans joueurs ouvrent le test final.' : 'Envoi impossible pour le moment, réessayez.';
-  });
+  async function changerTest(n) {
+    if (testOuvert === n) return;
+    testOuvert = n; sauver(); majTest();
+    const ok = await publierEtat();
+    el('test-etat-tdc').textContent = !ok ? '✗ Signal non envoyé : ouvrez d’abord la tour avec son code.' : n === 1 ? '● Test final ouvert sur les écrans joueurs.' : '■ Test final clos : les réponses reçues sont prises en compte.';
+  }
+  el('test-demarrer').addEventListener('click', () => { testOuvert = testOuvert === 1 ? 0 : testOuvert; changerTest(1); });
+  el('test-clore').addEventListener('click', () => { if (testOuvert === 1 && window.confirm('Clore le test final : les étudiants ne pourront plus répondre. Continuer ?')) changerTest(2); });
   // Déchiffrement de la clé des corrigés (PBKDF2 + AES-GCM). Le code saisi est essayé séparément sur
   // les corrigés de cours (cours_enc.json) et sur le test final (test-final_enc.json) : ce sont pour
   // l'instant deux codes distincts (règle 42 — harmonisation à faire par l'auteur).
@@ -729,7 +797,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     try {
       const bloc = await (await fetch('cours_enc.json')).json();
       coursCle = await premier(c => AC.CHIFFREMENT.dechiffrer(c, bloc));
-      el('live-expl').disabled = false;
       msgCours = '✓ corrigés de cours';
     } catch (e) { coursCle = null; el('live-expl').disabled = true; msgCours = '✗ corrigés de cours (code incorrect ou fichier introuvable)'; }
     try {
@@ -743,7 +810,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     }
     el('cle-etat').textContent = msgCours + ' · ' + msgTest + msgFich;
     el('code-tour').value = '';
-    afficherQuestionProjetee();
+    derniereVue = ''; afficherQuestionProjetee();
     majClassement();
     afficherDetail();
     majTest();
@@ -766,7 +833,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     const txt = el('sige-txt').value.trim();
     if (!txt) return;
     const rec = Object.assign(AC.SIG.signalementJoueur({ id: AC.rid(12), pid: 'enseignant', n: 'Enseignant', qid: coursQ != null ? idQ(coursQ) : '', page, type: el('sige-type').value, txt, ts: Date.now() }), { from: 'enseignant' });
-    sigs = AC.SIG.ajouterSignalement(sigs, rec);
+    sigs = AC.SIG.ajouterSignalement(sigs, rec); sauver();
     el('sige-txt').value = '';
     renderSig();
   });
@@ -775,155 +842,108 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     window.open(base + '#s=' + sid, '_blank');
   });
 
-  // Export de séance (règle 34 : UN seul ZIP par séance, avec les deux notes /20 — au fil de l'eau et
-  // test final). Dès que la clé du test final est chargée (carte « Clé des corrigés »), l'export combine
-  // les deux notes via JeuxLiveExport.paquetTestFinal (synthèse + classement + détail par étudiant,
-  // colonnes "Cours"). Tant qu'elle ne l'est pas (test final pas encore joué, ou clé non chargée), l'export
-  // garde l'ancien contenu « cours seul » (mêmes fichiers qu'avant). Le classement d'équipes (règle 13),
-  // sans équivalent dans paquetTestFinal, est toujours ajouté en fichier supplémentaire du ZIP.
-  function equipesExtra() {
-    if (!nbEquipes) return [];
-    const COPIE = JeuxLiveExport.COPIE;
-    const actives = AC.EQUIPES.equipesActives(nbEquipes);
-    const joueursAvecPts = [...joueurs.values()].map(j => Object.assign({}, j, { pts: AC.POINTS_COURS.pointsCours(coursRep, coursCle, j.pid) }));
-    const re = AC.EQUIPES.classementEquipes(joueursAvecPts, AC.CLASSEMENT, actives);
-    const eqRows = [['Rang', 'Équipe', 'Points']];
-    re.forEach(r => eqRows.push([r.rang, r.nom, r.pts]));
-    eqRows.push([]); eqRows.push([COPIE]);
-    return [{ name: '28_04_classement_equipes.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement équipes', rows: eqRows, widths: [8, 22, 10], filter: true, last: 1 + re.length }]) }];
+  // Export de séance (règle 34, fiche convention-exports-jeux) : un seul ZIP, construit par le moteur.
+  function feuille(nom, titre, rows, widths) {
+    const n = rows.length;
+    return { name: nom, data: JeuxLiveExport.xlsxBuild([{ name: titre, rows: rows.concat([[], [JeuxLiveExport.COPIE]]), widths, filter: true, last: n }]) };
   }
-  function exporterCoursSeul(dateExport) {
-    const COPIE = JeuxLiveExport.COPIE;
-    const liste = AC.POINTS_COURS.classementCours([...joueurs.values()], coursRep, coursCle);
-    const synth = [['Indicateur', 'Valeur'],
-      ['Jeu', '28 · Cybermenaces et risques'],
-      ['Joueurs inscrits', joueurs.size],
-      ['Date d’export', dateExport],
-      [COPIE]];
-    const entete = nbEquipes ? ['Rang', 'Pseudo', 'Équipe', 'Avatar', 'Points', 'Note au fil de l’eau /20'] : ['Rang', 'Pseudo', 'Avatar', 'Points', 'Note au fil de l’eau /20'];
-    const classement = [entete];
-    liste.forEach(r => {
-      const note = Math.round(noteFilEauTotale(r.pid) * 10) / 10;
-      if (nbEquipes) {
-        const eq = AC.EQUIPES.parId((joueurs.get(r.pid) || {}).equipe);
-        classement.push([r.rang, r.n, eq ? eq.nom : '', r.av, r.pts, note]);
-      } else classement.push([r.rang, r.n, r.av, r.pts, note]);
-    });
-    classement.push([]); classement.push([COPIE]);
-    const fichiers = [
-      { name: '28_01_synthese.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Synthèse', rows: synth, widths: [30, 50], filter: false }]) },
-      { name: '28_02_classement.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Classement', rows: classement, widths: nbEquipes ? [8, 18, 16, 10, 10, 20] : [8, 18, 10, 10, 20], dec: nbEquipes ? [5] : [4], filter: true, last: 1 + liste.length }]) }
-    ].concat(equipesExtra());
-    [...joueurs.values()].forEach((j, k) => {
-      const m = coursRep.get(j.pid) || {};
-      const numeros = Object.keys(m).map(Number).sort((a, b) => a - b);
-      const rows = [['N°', 'Question', 'Réponse donnée', 'Bonne(s) réponse(s)', 'Résultat']];
-      numeros.forEach(n => {
-        const q = coursDonnees ? coursDonnees.find(x => x.q === n) : null;
-        const cleQ = coursCle[String(n)];
-        const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
-        const donnee = repVersLettres(q, m[String(n)]);
-        const pts = AC.POINTS_COURS.pointsCours(new Map([[j.pid, { [n]: m[String(n)] }]]), coursCle, j.pid);
-        rows.push([idQ(n), q ? q.enonce : '', donnee, bonnes.join(', '), pts > 0 ? '✓ ' + pts + ' pt' + (pts > 1 ? 's' : '') : '✗ 0 pt']);
-      });
-      if (livrablesDecl && livrablesDecl.size) {
-        rows.push([]);
-        rows.push(['Livrables', '', '', '', '']);
-        for (const d of livrablesDecl.values()) {
-          const st = AC.LIVRABLES.statut(livrablesSuivi, j.pid, d.id);
-          const c = (notesLivrables.get(j.pid) || {})[d.id];
-          const note = c ? AC.LIVRABLES.noteLivrable(c) : null;
-          rows.push([d.exercice, d.titre, st, '', note == null ? '' : note + ' / 20']);
-        }
-      }
-      rows.push([]);
-      rows.push(['Note au fil de l’eau /20 (Questions + livrables notés)', '', '', '', Math.round(noteFilEauTotale(j.pid) * 10) / 10]);
-      rows.push([COPIE]);
-      const nom = ((j.nom || '') + '_' + (j.prenom || j.n)).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('eleve' + (k + 1));
-      fichiers.push({ name: '28_03_detail_' + String(k + 1).padStart(2, '0') + '_' + nom + '.xlsx', data: JeuxLiveExport.xlsxBuild([{ name: 'Détail', rows, widths: [6, 60, 24, 24, 16], filter: true, last: 1 + numeros.length }]) });
-    });
-    telecharger(new Blob([JeuxLiveExport.zipStore(fichiers)], { type: 'application/zip' }), '28-' + dateExport + '.zip');
-    el('nouvelle-etat').textContent = 'Résultats exportés (ZIP, note de cours seule : test final pas encore disponible).';
+  function fichierSignalements() {
+    const mots = { 'à approuver': '● à approuver', 'approuvé': '✓ approuvé', 'rejeté': '✗ rejeté' };
+    return feuille('28_Signalements.xlsx', 'Signalements', [['Statut', 'Date', 'Auteur', 'Origine', 'Question', 'Page', 'Type', 'Texte']].concat(sigs.map(r => [mots[r.st] || r.st, new Date(r.ts).toLocaleString('fr-FR'), r.n, r.from, r.qid || '', r.page || '', r.type, r.txt])), [16, 20, 18, 12, 11, 8, 36, 70]);
+  }
+  function livrablesExport() {
+    const items = [...(livrablesDecl || new Map()).values()].filter(d => [...joueurs.keys()].some(p => AC.LIVRABLES.statut(livrablesSuivi, p, d.id) === AC.LIVRABLES.STATUT.RECU || (notesLivrables.get(p) || {})[d.id]));
+    const note = (pid, id) => { const c = (notesLivrables.get(pid) || {})[id]; return c ? AC.LIVRABLES.noteLivrable(c) : null; };
+    return items.length ? { items: items.map(d => ({ id: d.exercice, titre: d.titre, cle: d.id })), note } : null;
   }
   el('btn-export').addEventListener('click', async () => {
     if (!coursCle) { el('nouvelle-etat').textContent = 'Chargez la clé (Déchiffrer) avant l’export : aucun fichier créé.'; return; }
-    const dateExport = new Date().toISOString().slice(0, 10);
-    let testPret = false;
-    if (testCle) { try { await chargerBanqueTest(); testPret = true; } catch (e) { testPret = false; } }
-    if (!testPret) { exporterCoursSeul(dateExport); return; }
-    const cours = {
-      n: AC.POINTS_COURS.maxPointsCours(coursRep, coursCle),
-      // paquetTestFinal() appelle déjà lignes(p.pid) en interne (moteur/export.js) : ici "pid" est
-      // directement l'identifiant du joueur (chaîne), pas l'objet joueur complet.
-      lignes: pid => {
-        const m = coursRep.get(pid) || {};
-        return Object.keys(m).map(Number).sort((a, b) => a - b).map(num => {
-          const q = coursDonnees ? coursDonnees.find(x => x.q === num) : null;
-          const cleQ = coursCle[String(num)];
-          const bonnes = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs : (cleQ.b ? [cleQ.b] : [])) : [];
-          const donnee = repVersLettres(q, m[String(num)]);
-          const ok = AC.POINTS_COURS.pointsCours(new Map([[pid, { [num]: m[String(num)] }]]), coursCle, pid);
-          const max = cleQ ? (Array.isArray(cleQ.bs) ? cleQ.bs.length : (cleQ.b ? 1 : 0)) : 1;
-          return { num: idQ(num), serie: '', reponse: donnee || '— aucune réponse', bonne: bonnes.join(', '), ok, max, pts: ok };
-        });
-      }
-    };
-    const tirageCommun = AC.TEST.tirer(testBanque, sid, AC.TEST.TOTAL);
-    const joueursList = [...joueurs.values()].map(j => {
-      const valide = testEtat.valides.get(j.pid), enCours = testEtat.enCours.get(j.pid);
-      return { pid: j.pid, n: j.n, nom: j.nom, prenom: j.prenom, statut: valide ? 'terminé' : 'en cours', rep: valide || enCours || {} };
-    });
-    const pack = JeuxLiveExport.paquetTestFinal({
-      numero: '28', titre: 'Cybermenaces et risques', date: dateExport, seuil: AC.TEST.SEUIL,
-      qs: tirageCommun, banque: testBanque, cle: testCle, joueurs: joueursList, cours, extras: equipesExtra(),
-      tirageDe: p => AC.TEST.choixEtudiant(tirageCommun, sid + '|' + p),
-      corriger: j => {
-        const choix = AC.TEST.choixEtudiant(tirageCommun, sid + '|' + j.pid);
-        const r = AC.BILAN.corrigerEtudiant({ rep: j.rep, statut: j.statut, tirage: choix, cle: testCle, banque: testBanque });
-        if (r.erreurs && r.erreurs.length) return { erreurs: r.erreurs };
-        if (!r.r) return { erreurs: ['correction indisponible (aucune réponse exploitable)'] };
-        return { score: { note: r.r.note, b: r.r.bonnes, m: r.r.mauvaises, s: r.r.blanches } };
-      }
-    });
-    if (pack.erreur) { el('nouvelle-etat').textContent = pack.erreur; return; }
-    telecharger(new Blob([pack.zip], { type: 'application/zip' }), pack.nomZip);
-    el('nouvelle-etat').textContent = 'Séance exportée (ZIP) : note au fil de l’eau et note de test final.';
+    for (const q of S.defs.keys()) AC.SEANCE.clore(S, q);   // toute Question qui a reçu une réponse compte
+    syncSeance(); sauver(); majClassement(); rafraichir();
+    const date = new Date().toISOString().slice(0, 10), jour = /J2$/i.test(sid) ? 'Jour 2' : 'Jour 1', L = livrablesExport();
+    const noteDe = L ? (p, id) => L.note(p.pid || p, (L.items.find(x => x.id === id) || {}).cle) : null;
+    const pages = (await chargerPages())[/J2$/i.test(sid) ? 'J2' : 'J1'] || {}, pageDe = q => +(Object.keys(pages).find(k => pages[k] === 'Q' + idQ(q)) || 0) || '';
+    const textes = q => { const d = coursDonnees.find(x => x.q === q); return { serie: d.enonce, o: d.options, page: pageDe(q), expl: (coursCle[String(q)] || {}).e || '' }; };
+    const pack = JeuxLiveExport.exporterCours({ numero: '28', titre: 'Cybermenaces et risques', date, seance: jour, seuil: AC.TEST.SEUIL }, {
+      joueurs: [...joueurs.values()].map(j => ({ pid: j.pid, nom: j.nom, prenom: j.prenom, pseudo: j.n })),
+      cours: { n: AC.SEANCE.maximum(S, coursCle), lignes: p => AC.SEANCE.lignes(S, coursCle, p.pid, textes).map(l => Object.assign(l, { num: idQ(l.num) })) },
+      livrables: L ? { items: L.items, noteDe } : null });
+    let fichiers = pack.fichiers.concat([fichierSignalements()]), avecTest = false;
+    if (nbEquipes) fichiers.push(feuille('28_Classement_equipes.xlsx', 'Classement équipes', [['Rang', 'Équipe', 'Points']].concat(lignesEquipes().map(r => [r.rang, r.nom, r.pts])), [8, 22, 10]));
+    if (testCle && (testEtat.valides.size || testEtat.enCours.size)) {
+      try { await chargerBanqueTest(); } catch (e) { el('nouvelle-etat').textContent = '✗ Banque du test final introuvable : aucun fichier créé.'; return; }
+      const tirage = AC.TEST.tirer(testBanque, sid + '|' + gen, AC.TEST.TOTAL), graine = p => sid + '|' + cleEtu(joueurs.get(p));
+      const t = JeuxLiveExport.paquetTestFinal({ numero: '28', titre: 'Cybermenaces et risques', date, seuil: AC.TEST.SEUIL, qs: tirage, banque: testBanque, cle: testCle,
+        joueurs: [...joueurs.values()].filter(j => testEtat.valides.has(j.pid) || testEtat.enCours.has(j.pid)).map(j => ({ pid: j.pid, n: j.n, nom: j.nom, prenom: j.prenom, statut: testEtat.valides.has(j.pid) || testOuvert === 2 ? 'terminé' : 'en cours', rep: testEtat.valides.get(j.pid) || testEtat.enCours.get(j.pid) })),
+        tirageDe: p => AC.TEST.choixEtudiant(tirage, graine(p)),
+        corriger: j => {
+          const x = AC.BILAN.corrigerEtudiant({ rep: j.rep, statut: j.statut, tirage: AC.TEST.choixEtudiant(tirage, graine(j.pid)), cle: testCle, banque: testBanque });
+          if (x.erreurs.length || !x.r) return { erreurs: x.erreurs.length ? x.erreurs : ['correction indisponible'] };
+          return { score: { note: x.r.note, b: x.r.bonnes, m: x.r.mauvaises, s: x.r.blanches } };
+        } });
+      if (t.erreur) { el('nouvelle-etat').textContent = '✗ ' + t.erreur; return; }
+      const passes = [...joueurs.values()].filter(j => testEtat.valides.has(j.pid) || testEtat.enCours.has(j.pid));
+      const net = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      fichiers = fichiers.concat(t.fichiers.map(f => {
+        const m = /_detail_(\d+)_/.exec(f.name), j = m && passes[+m[1] - 1];
+        return { name: 'Test_final/' + (j ? '28_Test-final_Detail_' + m[1] + '_' + net(j.nom).toUpperCase() + '_' + net(j.prenom) + '.xlsx' : f.name.replace(/^28_(\d\d_)?/, '28_Test-final_')), data: f.data };
+      })); avecTest = true;
+    }
+    telecharger(new Blob([JeuxLiveExport.zipStore(fichiers)], { type: 'application/zip' }), pack.nomZip);
+    el('nouvelle-etat').textContent = '✓ Séance exportée (ZIP) : ' + (avecTest ? 'note au fil de l’eau et note du test final.' : 'note au fil de l’eau (aucun test final joué).');
   });
+  const cleEtu = j => [j.nom, j.prenom].map(t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()).join('|');
 
   // Relais
   const relay = new AC.Relay(null, sid);
   relay.sub(relay.tS, 'all', surSignal, st => { liaison = st === 'ok' ? (relay.wsUp() ? 'WebSocket' : 'ntfy') : 'reconnexion'; rafraichir(); });
-  relay.sub(relay.tP, 'all', surJoueur, () => {});
   el('resync').addEventListener('click', () => {
     const action = relay.resync();
     el('synchro').textContent = 'Resynchronisation : ' + action + ' · ' + AC.VOYANT.texteSynchro(page, TOTAL_PAGES, dernierSignal, Date.now());
   });
 
   // Mode équipes (règle 13) : la TDC décide, les joueurs reçoivent le mode à l'inscription (signal k:'E').
-  let nbEquipes = 0;
   el('nb-equipes').addEventListener('change', async () => {
     nbEquipes = +el('nb-equipes').value || 0;
     el('classement-equipes').hidden = !nbEquipes;
-    await relay.post(relay.tS, { k: 'E', n: nbEquipes });
-    majClassement();
+    sauver(); majClassement();
   });
 
   // Nouvelle partie : remise à zéro de tous les écrans
   el('nouvelle').addEventListener('click', async () => {
     const ok = window.confirm('Nouvelle partie : les joueurs connectés seront renvoyés à l\'accueil et leurs réponses locales effacées.\n\nAvez-vous exporté la séance ? Cliquez sur OK pour remettre à zéro, Annuler pour revenir.');
     if (!ok) return;
-    const sent = await relay.post(relay.tS, { k: 'R', ts: Date.now() });
-    if (nbEquipes) await relay.post(relay.tS, { k: 'E', n: nbEquipes });
-    joueurs.clear(); coursRep.clear(); coursQ = null; sigs = [];
+    gen = Date.now(); testOuvert = 0; coursQ = null; coursCorrigee = false; sigs = [];
+    S = AC.SEANCE.creer([...S.defs.values()]); equipeDe.clear(); livraisons.clear(); enAttenteScelle.length = 0; syncSeance();
     testEtat.joueurs.clear(); testEtat.valides.clear(); testEtat.enCours.clear(); testEtat.enAttente.clear();
     livrablesSuivi.clear(); notesLivrables.clear(); livrableOuvert = null;
     idbSupprimerTout().catch(() => {});
-    afficherClassement(); renderSig(); majClassement(); majTest(); majLivrables();
-    el('nouvelle-etat').textContent = sent ? 'Nouvelle partie lancée : les écrans joueurs sont remis à zéro.' : 'Remise à zéro faite ici ; envoi aux joueurs impossible pour le moment (relais).';
+    sauverTout(); const sent = !!PRIVE;   // l'état signé part avec le classement
+    afficherClassement(); renderSig(); majClassement(); majTest(); majLivrables(); rafraichir();
+    el('nouvelle-etat').textContent = sent ? 'Nouvelle partie lancée : les écrans joueurs sont remis à zéro.' : 'Remise à zéro faite ici ; envoi aux joueurs impossible : ouvrez la tour avec son code, puis recommencez.';
   });
 
-  chargerLivrablesDecl().then(majLivrables);
   setInterval(rafraichir, 1000);
+  (async () => {
+    try { coursDonnees = await (await fetch('cours-questions.json')).json(); } catch (e) { coursDonnees = []; }
+    S = AC.SEANCE.creer(coursDonnees.map(q => ({ num: q.q, n: q.options.length, multi: !!q.multi })));
+    await chargerLivrablesDecl();
+    restaurer();
+    let reprise = null;
+    // État déjà publié par une tour (autre navigateur) : même génération de séance, sinon les joueurs seraient remis à zéro
+    let sauve = null, dernierRappel = 0; try { sauve = localStorage.getItem(CLE_SAUV); } catch (e) {}
+    if (AC.CLES && AC.ENVELOPPE) await new Promise(fin => {
+      setTimeout(fin, 2500);
+      relay.sub(relay.tH, 'all', AC.ETAT.recepteur(sid, AC.ENVELOPPE.clesPubliques(AC.CLES.pub), e => {
+        if (!sauve && !pret) { reprise = e; gen = e.gen; nbEquipes = e.eq || 0; el('nb-equipes').value = String(nbEquipes); }
+        fin();
+      }, () => { if (pret && Date.now() - dernierRappel > 5000) { dernierRappel = Date.now(); publierEtat(); } }), () => {});   // état écrasé par un faux message : la tour republie le sien
+    });
+    relay.sub(relay.tP, 'all', surJoueur, () => {});   // rejoue les messages de la séance : ceux déjà enregistrés ne comptent pas deux fois
+    if (reprise) { await AC.sleep(1500); (reprise.clos || []).forEach(q => AC.SEANCE.clore(S, q)); testOuvert = reprise.test || 0; syncSeance(); }
+    pret = true;
+    renderSig(); majClassement(); majTest(); majLivrables(); rafraichir();
+  })();
   rafraichir();
   afficherClassement();
   majTest();

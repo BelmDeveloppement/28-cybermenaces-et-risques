@@ -90,3 +90,10 @@ Logique dans le moteur commun (`moteur/equipes.js`), testée (65 → 71 tests su
 - Dépôt GitHub `BelmDeveloppement/28-cybermenaces-et-risques` : à créer par l'auteur (voir le document enseignant).
 
 © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
+
+## Mise à jour du 24/12/2026 (audit du jeu 28, remarques A28)
+- Moteur `405d776` : six propositions possibles, séance de cours (`seance-cours.js`), export `exporterCours`.
+- `index.html` : page d'accueil. `pages-28.json` : page du PowerPoint vers étiquette AC_Q (plan B par numéro de page).
+- `etat-seance.js` : la tour publie un seul état de séance, signé (classement, équipes, Questions closes, test final, remise à zéro). Les écrans ignorent tout ordre non signé.
+- Une Question est close à sa page de correction, ou quand la page suivante arrive ; les points comptent à la clôture.
+- La tour enregistre la séance dans son navigateur ; « Nouvelle partie » l'efface.
