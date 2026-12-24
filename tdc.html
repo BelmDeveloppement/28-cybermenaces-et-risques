@@ -66,7 +66,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
     <div id="live-choix"></div>
     <p id="live-bonne" class="ok" role="status"></p>
     <div class="ligne"><button id="live-expl" class="btn alt sm" type="button" disabled>Explications détaillées</button><button id="live-clore" class="btn go sm" type="button">Clore la Question</button><button id="live-rouvrir" class="btn alt sm" type="button" disabled>Rouvrir (efface les réponses)</button><button id="live-fermer" class="btn alt sm" type="button">Retirer la Question des écrans</button></div>
-    <div id="live-expl-texte" class="det" hidden></div>
+    <div id="live-expl-texte" class="det" style="white-space:pre-line" hidden></div>
     <h3>Réponses des joueurs</h3>
     <p id="live-repartition" class="muted"></p>
     <p id="live-attente" class="muted"></p>
@@ -214,7 +214,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   const el = id => document.getElementById(id);
   el('code').textContent = sid;
 
-  const TOTAL_PAGES = /J2$/i.test(sid) ? 166 : 132;   // nombre de pages du PowerPoint du jour (affichage « page x / y »)
+  const TOTAL_PAGES = /J2$/i.test(sid) ? 169 : 132;   // nombre de pages du PowerPoint du jour (affichage « page x / y »)
   let liaison = '', dernierSignal = 0, page = 0;
   // Règle 20 : identifiant affiché J1-n / J2-n ; numéro interne 1 à 52 conservé (clés chiffrées, relais).
   function idQ(n) { n = +n; return n <= 24 ? 'J1-' + n : 'J2-' + (n - 24); }
@@ -656,7 +656,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       const h = document.createElement('h3'); h.textContent = 'Question ' + idQ(n); bloc.appendChild(h);
       const p = document.createElement('p'); p.textContent = q ? q.enonce : ''; bloc.appendChild(p);
       const rep = document.createElement('p'); rep.textContent = 'Réponse donnée : ' + (donnee || '— aucune') + ' · bonne(s) réponse(s) : ' + bonnes.join(', '); bloc.appendChild(rep);
-      if (cleQ && cleQ.e) { const e = document.createElement('p'); e.className = 'muted'; e.textContent = cleQ.e; bloc.appendChild(e); }
+      if (cleQ && cleQ.e) { const e = document.createElement('p'); e.className = 'muted'; e.style.whiteSpace = 'pre-line'; e.textContent = cleQ.e; bloc.appendChild(e); }
       d.appendChild(bloc);
     }
   }
@@ -786,8 +786,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
   el('test-demarrer').addEventListener('click', () => { testOuvert = testOuvert === 1 ? 0 : testOuvert; changerTest(1); });
   el('test-clore').addEventListener('click', () => { if (testOuvert === 1 && window.confirm('Clore le test final : les étudiants ne pourront plus répondre. Continuer ?')) changerTest(2); });
   // Déchiffrement de la clé des corrigés (PBKDF2 + AES-GCM). Le code saisi est essayé séparément sur
-  // les corrigés de cours (cours_enc.json) et sur le test final (test-final_enc.json) : ce sont pour
-  // l'instant deux codes distincts (règle 42 — harmonisation à faire par l'auteur).
+  // les corrigés de cours (cours_enc.json) et sur le test final (test-final_enc.json) : un seul code
+  // ouvre les corrigés et les fichiers des joueurs (règle 42).
   el('dechiffrer').addEventListener('click', async () => {
     // Le champ (ou le lien #c=) peut contenir plusieurs codes séparés par une virgule : chacun est essayé sur chaque clé.
     const codes = String(el('code-tour').value).split(',').map(x => x.trim()).filter(Boolean);
@@ -800,10 +800,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1p
       msgCours = '✓ corrigés de cours';
     } catch (e) { coursCle = null; el('live-expl').disabled = true; msgCours = '✗ corrigés de cours (code incorrect ou fichier introuvable)'; }
     try {
-      const bloc = await (await fetch('test-final_enc.json')).json();
+      const rt = await fetch('test-final_enc.json'); if (rt.status === 404) throw new Error('absent');
+      const bloc = await rt.json();
       testCle = await premier(c => AC.CHIFFREMENT.dechiffrer(c, bloc));
       msgTest = '✓ test final';
-    } catch (e) { testCle = null; msgTest = '✗ test final (code incorrect ou fichier introuvable)'; }
+    } catch (e) { testCle = null; msgTest = e.message === 'absent' ? '● test final pas encore publié' : '✗ test final (code incorrect)'; }
     if (AC.CLES && AC.ENVELOPPE) {
       try { PRIVE = await premier(c => AC.ENVELOPPE.clesPrivees(c, AC.CLES.ENC, AC.CHIFFREMENT.dechiffrer)); msgFich = ' · ✓ fichiers des joueurs'; viderAttenteScelle(); }
       catch (e) { msgFich = PRIVE ? ' · ✓ fichiers des joueurs' : ' · ✗ fichiers des joueurs (ce code ne les ouvre pas)'; }
