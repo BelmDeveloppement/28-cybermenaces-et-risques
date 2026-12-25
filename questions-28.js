@@ -1,5 +1,5 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v11, Jour 2 v8), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v12, Jour 2 v9), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
@@ -106,7 +106,7 @@ AC.QUESTIONS = {
      "Le service a autorisé la connexion car l'adresse IP de Camille était reconnue comme habituelle",
      "Le code MFA de Camille reste valable plusieurs jours, ce qui a permis à l'attaquant de le ressaisir plus tard",
      "Le faux portail a deviné le code MFA par force brute pendant que Camille le tapait",
-     "Le faux portail a copié le cookie de session renvoyé après la validation du MFA, et ce cookie suffit à lui seul au vrai service"
+     "Le faux portail a copié le cookie de session renvoyé après le MFA, et ce cookie suffit au vrai service"
     ],
     "rap": "Après une authentification réussie, le service remet au navigateur une preuve de session. Demandez-vous ce que voit un portail placé au milieu de l'échange."
    },
@@ -196,7 +196,7 @@ AC.QUESTIONS = {
     "o": [
      "En achetant les produits que recommande son fournisseur, sans analyse préalable de ses risques",
      "En reprenant la circulaire de 2014 sans rien adapter",
-     "En inventoriant ses systèmes, en analysant leurs risques, puis en établissant un plan d'action",
+     "En inventoriant ses systèmes, en analysant leurs risques, puis en fixant un plan d'action",
      "En auditant ses équipements une fois par an, sans inventaire"
     ],
     "rap": "La démarche suit un ordre logique : on ne protège bien que ce que l'on connaît."
@@ -206,8 +206,8 @@ AC.QUESTIONS = {
     "p": 69,
     "q": "Quelle affirmation sur l'IDS et l'IPS est exacte ?",
     "o": [
-     "L'IPS peut bloquer le trafic malveillant, l'IDS se limite à alerter",
-     "L'IDS bloque le trafic, l'IPS se limite à alerter",
+     "L'IPS peut bloquer le trafic, l'IDS se limite à alerter",
+     "L'IDS bloque le trafic malveillant, l'IPS se limite à alerter",
      "L'IDS et l'IPS bloquent toujours le même trafic",
      "L'IPS est un pare-feu qui ne filtre aucun flux"
     ],
@@ -346,7 +346,7 @@ AC.QUESTIONS = {
     "p": 128,
     "q": "Novaria, hôpital supposé soumis à NIS 2, prend connaissance d'une fuite de dossiers patients le lundi à 9 h. Que doit-elle à la CNIL, au titre du seul RGPD ?",
     "o": [
-     "Une notification dans les meilleurs délais et, si possible, 72 heures au plus tard, soit jeudi à 9 h",
+     "Une notification au plus vite, si possible sous 72 heures, soit jeudi à 9 h",
      "Une alerte précoce sous 24 heures, puis un rapport intermédiaire sous 72 heures",
      "Rien à la CNIL : NIS 2 impose la notification, pas le RGPD",
      "Un rapport final sous un mois, sans étape avant cette échéance"
@@ -359,8 +359,8 @@ AC.QUESTIONS = {
     "q": "Parmi ces situations, laquelle est un impact subi par Novaria, et non une action de l'attaquant ?",
     "o": [
      "Un courriel piégé envoyé à la cardiologie, pas encore ouvert",
-     "Le vol d'identifiants d'un agent sur un site tiers",
-     "Des consultations reportées de 48 heures, faute d'accès au dossier des patients",
+     "Le vol d'identifiants d'un agent sur un site tiers, revendus sur un forum",
+     "Des consultations reportées de 48 heures, faute de dossier patient",
      "Une saturation volontaire de l'entrée de TéléSuivi"
     ],
     "rap": "Demandez-vous qui est le sujet de la phrase : l'attaquant qui agit, ou l'hôpital qui subit ?"
@@ -370,87 +370,87 @@ AC.QUESTIONS = {
  "CYB28J2": {
   "titre": "Jour 2 · Protéger et réagir",
   "pages": {
-   "4": "QJ2-1",
-   "5": "QJ2-1:c",
-   "6": "QJ2-2",
-   "7": "QJ2-2:c",
-   "8": "QJ2-3",
-   "9": "QJ2-3:c",
-   "10": "QJ2-4",
-   "11": "QJ2-4:c",
-   "12": "QJ2-5",
-   "13": "QJ2-5:c",
-   "19": "QJ2-6",
-   "20": "QJ2-6:c",
-   "22": "Ex-atelier-S8",
-   "23": "Ex-atelier-S8:c",
-   "28": "QJ2-7",
-   "29": "QJ2-7:c",
-   "30": "QJ2-8",
-   "31": "QJ2-8:c",
-   "33": "QJ2-9",
-   "34": "QJ2-9:c",
-   "36": "QJ2-10",
-   "37": "QJ2-10:c",
+   "5": "QJ2-1",
+   "6": "QJ2-1:c",
+   "8": "QJ2-2",
+   "9": "QJ2-2:c",
+   "13": "QJ2-3",
+   "14": "QJ2-3:c",
+   "16": "QJ2-4",
+   "17": "QJ2-4:c",
+   "19": "Ex-atelier-S8",
+   "20": "Ex-atelier-S8:c",
+   "22": "QJ2-5",
+   "23": "QJ2-5:c",
+   "25": "QJ2-6",
+   "26": "QJ2-6:c",
+   "29": "QJ2-7",
+   "30": "QJ2-7:c",
+   "32": "QJ2-8",
+   "33": "QJ2-8:c",
+   "35": "QJ2-9",
+   "36": "QJ2-9:c",
+   "38": "QJ2-10",
+   "39": "QJ2-10:c",
    "43": "QJ2-11",
    "44": "QJ2-11:c",
-   "45": "QJ2-12",
-   "46": "QJ2-12:c",
-   "49": "QJ2-13",
-   "50": "QJ2-13:c",
-   "53": "QJ2-14",
-   "54": "QJ2-14:c",
-   "60": "QJ2-15",
-   "61": "QJ2-15:c",
-   "62": "QJ2-16",
-   "63": "QJ2-16:c",
-   "64": "Ex-S10",
-   "65": "Ex-S10:c",
-   "72": "QJ2-17",
-   "73": "QJ2-17:c",
-   "74": "QJ2-18",
-   "75": "QJ2-18:c",
-   "80": "Ex-S12",
-   "81": "Ex-S12:c",
-   "82": "QJ2-19",
-   "83": "QJ2-19:c",
-   "84": "QJ2-20",
-   "85": "QJ2-20:c",
-   "91": "QJ2-21",
-   "92": "QJ2-21:c",
-   "100": "QJ2-22",
-   "101": "QJ2-22:c",
-   "103": "QJ2-23",
-   "104": "QJ2-23:c",
+   "48": "QJ2-12",
+   "49": "QJ2-12:c",
+   "53": "QJ2-13",
+   "54": "QJ2-13:c",
+   "56": "QJ2-14",
+   "57": "QJ2-14:c",
+   "59": "Ex-S10",
+   "60": "Ex-S10:c",
+   "64": "QJ2-15",
+   "65": "QJ2-15:c",
+   "69": "QJ2-16",
+   "70": "QJ2-16:c",
+   "74": "Ex-S12",
+   "75": "Ex-S12:c",
+   "77": "QJ2-17",
+   "78": "QJ2-17:c",
+   "80": "QJ2-18",
+   "81": "QJ2-18:c",
+   "83": "QJ2-19",
+   "84": "QJ2-19:c",
+   "90": "QJ2-20",
+   "91": "QJ2-20:c",
+   "94": "QJ2-21",
+   "95": "QJ2-21:c",
+   "98": "QJ2-22",
+   "99": "QJ2-22:c",
+   "102": "QJ2-23",
+   "103": "QJ2-23:c",
    "106": "QJ2-24",
    "107": "QJ2-24:c",
-   "112": "QJ2-25",
-   "113": "QJ2-25:c",
-   "118": "QJ2-26",
-   "119": "QJ2-26:c",
-   "126": "QJ2-27",
-   "127": "QJ2-27:c",
-   "135": "QJ2-28",
-   "136": "QJ2-28:c",
-   "138": "ex3",
-   "139": "ex3:c",
-   "141": "ex4",
-   "142": "ex4:c",
-   "143": "ex3",
+   "113": "QJ2-25",
+   "114": "QJ2-25:c",
+   "119": "QJ2-26",
+   "120": "QJ2-26:c",
+   "127": "QJ2-27",
+   "128": "QJ2-27:c",
+   "136": "QJ2-28",
+   "137": "QJ2-28:c",
+   "139": "ex3",
+   "140": "ex3",
+   "142": "ex3:c",
+   "144": "ex4",
    "145": "ex4",
-   "149": "ex5",
-   "150": "Ex5:c",
+   "147": "ex4:c",
+   "150": "ex5",
    "151": "ex5",
-   "155": "QJ2-29",
-   "156": "QJ2-29:c",
-   "157": "journal",
-   "160": "TEST",
-   "161": "TEST:c"
+   "153": "Ex5:c",
+   "156": "QJ2-29",
+   "157": "QJ2-29:c",
+   "158": "journal",
+   "161": "TEST",
+   "162": "TEST:c"
   },
   "qs": [
    {
     "num": "J2-1",
-    "p": 4,
+    "p": 5,
     "q": "Un agent de Novaria reçoit un courriel douteux. Au jour 1, nous avons vu que la moitié des compromissions en santé passent par la messagerie. Quel geste aide le plus l'hôpital ?",
     "o": [
      "Le supprimer aussitôt, pour que personne ne puisse l'ouvrir par erreur",
@@ -462,7 +462,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-2",
-    "p": 6,
+    "p": 8,
     "q": "Un rançongiciel chiffre les serveurs de Novaria, y compris les sauvegardes stockées sur le même réseau. Pourquoi les sauvegardes sont-elles touchées aussi ?",
     "o": [
      "Parce que toutes les sauvegardes sont automatiquement chiffrées par leur propre logiciel",
@@ -474,33 +474,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-3",
-    "p": 8,
-    "q": "Reprise du jour 1 : parmi ces affirmations sur la chaîne d'attaque, lesquelles sont exactes ? (2 bonnes réponses)",
-    "o": [
-     "Le déplacement latéral désigne la toute première étape, avant l'accès initial",
-     "L'exfiltration de données précède généralement le chiffrement, dans la double extorsion",
-     "La reconnaissance se fait toujours après l'installation d'une porte dérobée",
-     "Un compte qui se connecte à une heure ou à une machine inhabituelle est un signal à investiguer"
-    ],
-    "rap": "Remettez la chaîne dans l'ordre : se renseigner, entrer, s'installer, se déplacer, voler, chiffrer.",
-    "multi": true,
-    "k": 2
-   },
-   {
-    "num": "J2-4",
-    "p": 10,
-    "q": "Le jour 1 a présenté le RPO et le RTO. Lequel de ces énoncés est exact ?",
-    "o": [
-     "Le RPO et le RTO mesurent tous deux la même chose, exprimée différemment",
-     "Le RPO mesure la durée d'indisponibilité, le RTO mesure la donnée perdue",
-     "Le RPO et le RTO ne concernent que les applications non critiques, jamais les systèmes réellement sensibles de l'hôpital",
-     "Le RPO mesure la donnée qu'on accepte de perdre, le RTO mesure la durée d'indisponibilité qu'on accepte"
-    ],
-    "rap": "P comme point : jusqu'où remonte-t-on dans le temps ? T comme temps : combien dure l'arrêt ?"
-   },
-   {
-    "num": "J2-5",
-    "p": 12,
+    "p": 13,
     "q": "Pourquoi le livrable de ce cours — la fiche menaces × impacts de TéléSuivi — est-il repris par les cours suivants (FM02, FM03, FM04) plutôt que refait à chaque fois ?",
     "o": [
      "Parce que c'est le même système d'information qui est étudié sous des angles différents, pas un nouveau travail à chaque cours",
@@ -511,8 +485,8 @@ AC.QUESTIONS = {
     "rap": "Cherchez ce qui reste identique d'un cours à l'autre : l'outil, l'enseignant ou l'objet étudié ?"
    },
    {
-    "num": "J2-6",
-    "p": 19,
+    "num": "J2-4",
+    "p": 16,
     "q": "Parmi ces couples menace-vulnérabilité pour TéléSuivi, lesquels justifient une cotation « élevée » ou « critique » ? (2 bonnes réponses)",
     "o": [
      "Rançongiciel + sauvegardes accessibles depuis le réseau de production",
@@ -525,8 +499,22 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-7",
-    "p": 28,
+    "num": "J2-5",
+    "p": 22,
+    "q": "Reprise du jour 1 : parmi ces affirmations sur la chaîne d'attaque, lesquelles sont exactes ? (2 bonnes réponses)",
+    "o": [
+     "Le déplacement latéral désigne la toute première étape, avant l'accès initial",
+     "L'exfiltration de données précède généralement le chiffrement, dans la double extorsion",
+     "La reconnaissance se fait toujours après l'installation d'une porte dérobée",
+     "Un compte qui se connecte à une heure ou à une machine inhabituelle est un signal à investiguer"
+    ],
+    "rap": "Remettez la chaîne dans l'ordre : se renseigner, entrer, s'installer, se déplacer, voler, chiffrer.",
+    "multi": true,
+    "k": 2
+   },
+   {
+    "num": "J2-6",
+    "p": 25,
     "q": "Le SOC de Novaria reçoit une alerte d'un équipement de sécurité réseau, mais le trafic suspect continue d'atteindre le serveur visé : l'équipement n'a rien bloqué. De quel équipement s'agit-il le plus probablement ?",
     "o": [
      "Un IPS : il devrait bloquer automatiquement, donc ce n'est pas lui",
@@ -537,8 +525,8 @@ AC.QUESTIONS = {
     "rap": "Séparez trois verbes : filtrer, détecter, bloquer. Lequel manque dans cette situation ?"
    },
    {
-    "num": "J2-8",
-    "p": 30,
+    "num": "J2-7",
+    "p": 29,
     "q": "Quels équipements ou principes relèvent de la défense en profondeur plutôt que de la seule défense de périmètre ? (2 bonnes réponses)",
     "o": [
      "Un pare-feu de bordure unique, sans autre protection derrière",
@@ -551,8 +539,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-9",
-    "p": 33,
+    "num": "J2-8",
+    "p": 32,
     "q": "Les journaux du pare-feu de Novaria montrent une règle autorisant tout le trafic sortant, sans restriction, depuis le réseau biomédical. Quel est le principal risque de cette configuration ?",
     "o": [
      "Le pare-feu ralentirait fortement les équipements biomédicaux",
@@ -563,8 +551,8 @@ AC.QUESTIONS = {
     "rap": "On surveille souvent ce qui entre. Demandez-vous ce qui peut sortir, et vers où."
    },
    {
-    "num": "J2-10",
-    "p": 36,
+    "num": "J2-9",
+    "p": 35,
     "q": "Novaria rédige sa PSSI. Laquelle de ces phrases est une règle que l'on peut contrôler ?",
     "o": [
      "Les agents font preuve de vigilance avec leurs identifiants, au bureau comme à domicile",
@@ -573,6 +561,18 @@ AC.QUESTIONS = {
      "Les services veillent à protéger au mieux les données sensibles des patients"
     ],
     "rap": "Une règle contrôlable répond à quatre questions : quelle action, à quelle fréquence, par qui, avec quelle preuve ?"
+   },
+   {
+    "num": "J2-10",
+    "p": 38,
+    "q": "Quel est le rôle de la NVD (NIST) dans le cycle d'une CVE ?",
+    "o": [
+     "Publier les correctifs des éditeurs, puis suivre leur déploiement",
+     "Attribuer les identifiants CVE aux éditeurs",
+     "Corriger les logiciels touchés par la faille",
+     "Enrichir les fiches publiées avec scores, CWE et produits"
+    ],
+    "rap": "Trois acteurs se partagent le travail : celui qui gère le programme, ceux qui attribuent les identifiants, celui qui ajoute l'analyse."
    },
    {
     "num": "J2-11",
@@ -588,19 +588,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-12",
-    "p": 45,
-    "q": "Quel est le rôle de la NVD (NIST) dans le cycle d'une CVE ?",
-    "o": [
-     "Publier les correctifs de chaque éditeur",
-     "Attribuer les identifiants CVE aux éditeurs",
-     "Corriger les logiciels touchés par la faille",
-     "Enrichir les fiches publiées avec scores, CWE et produits"
-    ],
-    "rap": "Trois acteurs se partagent le travail : celui qui gère le programme, ceux qui attribuent les identifiants, celui qui ajoute l'analyse."
-   },
-   {
-    "num": "J2-13",
-    "p": 49,
+    "p": 48,
     "q": "Dans une architecture à deux pare-feux, où se situe la DMZ ?",
     "o": [
      "Entre le pare-feu externe et le pare-feu interne",
@@ -611,20 +599,8 @@ AC.QUESTIONS = {
     "rap": "Une DMZ accueille ce qui doit être joignable de l'extérieur sans donner accès à l'intérieur."
    },
    {
-    "num": "J2-14",
+    "num": "J2-13",
     "p": 53,
-    "q": "Quelle fiche du kit de Cybermalveillance traite de l'hameçonnage ?",
-    "o": [
-     "La fiche bonnes pratiques « Les mots de passe »",
-     "La fiche bonnes pratiques « Les sauvegardes »",
-     "La fiche réflexe « L'hameçonnage »",
-     "L'affiche A2 « Conseils »"
-    ],
-    "rap": "Le kit distingue les fiches selon leur but : prévenir par une habitude, ou réagir à un risque."
-   },
-   {
-    "num": "J2-15",
-    "p": 60,
     "q": "Le service informatique de Novaria veut chiffrer les flux entre les capteurs TéléSuivi et le portail de réception, sans ralentir le traitement de milliers de mesures par minute. Quelle approche choisir ?",
     "o": [
      "Un chiffrement entièrement asymétrique, plus sûr car il n'utilise qu'une seule paire de clés pour tous les flux, sans jamais avoir à gérer de clé symétrique",
@@ -635,8 +611,8 @@ AC.QUESTIONS = {
     "rap": "Le chiffrement symétrique est rapide, l'asymétrique résout l'échange de clé. Demandez-vous s'il faut vraiment choisir."
    },
    {
-    "num": "J2-16",
-    "p": 62,
+    "num": "J2-14",
+    "p": 56,
     "q": "Parmi ces situations chez Novaria, lesquelles relèvent d'une mauvaise gestion des clés de chiffrement plutôt que d'un problème de chiffrement lui-même ? (2 bonnes réponses)",
     "o": [
      "La clé de chiffrement de la base MédiNova est stockée dans un fichier texte sur le même serveur que la base",
@@ -649,8 +625,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-17",
-    "p": 72,
+    "num": "J2-15",
+    "p": 64,
     "q": "Une faille est publiée avec un score CVSS de 9,9 sur 10. Elle ne figure pas dans le catalogue KEV et son score EPSS est de 0,01 (1 % de probabilité d'exploitation dans les 30 jours). Quelle est la meilleure décision ?",
     "o": [
      "La corriger dans le cycle normal de mise à jour, sans traitement d'urgence, car le risque réel d'exploitation reste très faible",
@@ -661,8 +637,8 @@ AC.QUESTIONS = {
     "rap": "Croisez trois informations : la gravité théorique, la probabilité d'exploitation et l'exploitation déjà constatée."
    },
    {
-    "num": "J2-18",
-    "p": 74,
+    "num": "J2-16",
+    "p": 69,
     "q": "Parmi ces mesures, lesquelles relèvent d'un « correctif virtuel » pour un équipement biomédical non patchable ? (2 bonnes réponses)",
     "o": [
      "Installer directement le correctif du fabricant sur l'équipement, sans attendre sa validation",
@@ -675,8 +651,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-19",
-    "p": 82,
+    "num": "J2-17",
+    "p": 77,
     "q": "Un agent de Novaria clique sur un lien dans un message de phishing, s'en rend compte quelques secondes après, et hésite à le signaler par peur d'une sanction. Quelle est la meilleure politique à mettre en place pour éviter cette hésitation ?",
     "o": [
      "Sanctionner systématiquement tout clic sur un lien de phishing, sans distinction, pour dissuader les employés de recommencer et montrer l'exemple à toute l'équipe",
@@ -687,8 +663,20 @@ AC.QUESTIONS = {
     "rap": "Demandez-vous quel comportement la politique encourage : parler vite, ou se taire ?"
    },
    {
-    "num": "J2-20",
-    "p": 84,
+    "num": "J2-18",
+    "p": 80,
+    "q": "Quelle fiche du kit de Cybermalveillance traite de l'hameçonnage ?",
+    "o": [
+     "La fiche bonnes pratiques « Les mots de passe »",
+     "La fiche réflexe « L'hameçonnage »",
+     "La fiche bonnes pratiques « Les sauvegardes »",
+     "L'affiche A2 « Conseils »"
+    ],
+    "rap": "Le kit distingue les fiches selon leur but : prévenir par une habitude, ou réagir à un risque."
+   },
+   {
+    "num": "J2-19",
+    "p": 83,
     "q": "Parmi ces affirmations sur la sensibilisation des employés, lesquelles sont exactes ? (2 bonnes réponses)",
     "o": [
      "Une politique de sécurité sans procédure associée laisse l'employé sans geste concret à poser",
@@ -701,8 +689,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-21",
-    "p": 91,
+    "num": "J2-20",
+    "p": 90,
     "q": "Novaria veut protéger un compte administrateur contre un site de phishing qui relaie le code saisi par l'utilisateur. Quel second facteur offre la meilleure résistance ?",
     "o": [
      "Un code envoyé par courriel à l'adresse professionnelle de l'administrateur",
@@ -713,20 +701,32 @@ AC.QUESTIONS = {
     "rap": "Le faux site relaie tout ce que l'utilisateur peut recopier. Cherchez le facteur que l'on ne peut pas recopier."
    },
    {
+    "num": "J2-21",
+    "p": 94,
+    "q": "Le jour 1 a présenté le RPO et le RTO. Lequel de ces énoncés est exact ?",
+    "o": [
+     "Le RPO mesure la donnée qu'on accepte de perdre, le RTO mesure la durée d'indisponibilité qu'on accepte",
+     "Le RPO mesure la durée d'indisponibilité, le RTO mesure la donnée perdue",
+     "Le RPO et le RTO ne concernent que les applications non critiques, jamais les systèmes réellement sensibles de l'hôpital",
+     "Le RPO et le RTO mesurent tous deux la même chose, exprimée différemment"
+    ],
+    "rap": "P comme point : jusqu'où remonte-t-on dans le temps ? T comme temps : combien dure l'arrêt ?"
+   },
+   {
     "num": "J2-22",
-    "p": 100,
+    "p": 98,
     "q": "Le service informatique de Novaria présente fièrement une réplication en temps réel de MédiNova vers un second site, comme garantie contre toute perte de données. Pourquoi cette garantie est-elle incomplète ?",
     "o": [
      "Parce qu'une réplication est toujours plus lente qu'une sauvegarde classique, ce qui la rend inutilisable pour les données de santé du patient en urgence",
      "Parce que la réplication ne fonctionne que pour les fichiers de moins de 1 Go",
-     "Parce qu'un second site est nécessairement moins sécurisé que le premier",
-     "Parce qu'un rançongiciel qui chiffre les fichiers du site principal verrait ces fichiers chiffrés recopiés tels quels vers le second site"
+     "Parce qu'un rançongiciel qui chiffre les fichiers du site principal verrait ces fichiers chiffrés recopiés tels quels vers le second site",
+     "Parce qu'un second site est nécessairement moins sécurisé que le premier"
     ],
     "rap": "Une réplication recopie l'état présent. Demandez-vous ce qui se passe quand cet état est mauvais."
    },
    {
     "num": "J2-23",
-    "p": 103,
+    "p": 102,
     "q": "D'après le score d'audit fictif de Novaria, quelles mesures faut-il prioriser en premier au vu du rapport effort/urgence ? (2 bonnes réponses)",
     "o": [
      "Réécrire entièrement MédiNova avec une nouvelle architecture",
@@ -752,22 +752,22 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-25",
-    "p": 112,
+    "p": 113,
     "q": "Un développeur désactive la vérification du certificat pour un test, puis oublie de la réactiver. Quel risque principal introduit-il ?",
     "o": [
      "Le chiffrement devient plus lent, mais les données restent protégées.",
-     "Un intermédiaire peut se faire passer pour le serveur sans que le client le détecte.",
+     "Les clés de session sont enregistrées sur le serveur, sans aucun effet visible pour le client.",
      "La session ne peut plus utiliser TLS 1.3 et repasse en clair automatiquement.",
-     "Les clés de session sont enregistrées sur le serveur, sans effet pour le client."
+     "Un intermédiaire peut se faire passer pour le serveur sans que le client le détecte."
     ],
     "rap": "Un certificat sert à prouver l'identité du serveur. Demandez-vous ce qui se passe si plus personne ne la contrôle."
    },
    {
     "num": "J2-26",
-    "p": 118,
+    "p": 119,
     "q": "Une même clé de chiffrement protège les archives du service et sert aussi à signer les bons de commande. Quel est le problème principal ?",
     "o": [
-     "Une fuite de cette clé expose à la fois la confidentialité des archives et la capacité à falsifier des bons de commande.",
+     "Sa fuite expose les archives et permet aussi de falsifier des bons de commande.",
      "La clé est plus lente à utiliser, ce qui ralentit le service d'archivage.",
      "La clé doit être renouvelée chaque année, ce qui coûte du temps au service.",
      "La clé ne peut pas être stockée dans un module matériel, donc elle est moins sûre."
@@ -776,31 +776,31 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-27",
-    "p": 126,
+    "p": 127,
     "q": "Une faille notée 9,8 sur 10 concerne un logiciel de gestion de stock installé sur un serveur isolé, sans accès Internet. Une autre, notée 6,1, touche le portail public. Que faut-il faire en premier ?",
     "o": [
      "Traiter la faille notée 9,8 en premier, parce que son score est le plus élevé.",
      "Attendre que les deux failles soient publiées dans le catalogue des failles exploitées.",
-     "Traiter la faille du portail public, car son exposition peut compenser sa gravité plus faible.",
+     "Traiter la faille du portail public : elle est exposée, malgré un score plus faible.",
      "Ignorer les deux, car le serveur isolé et le portail ne sont pas dans le périmètre du plan."
     ],
     "rap": "Un score mesure la gravité, pas l'exposition. Demandez-vous laquelle des deux failles un attaquant peut atteindre."
    },
    {
     "num": "J2-28",
-    "p": 135,
+    "p": 136,
     "q": "Un service de consultation de dossiers n'est accessible que depuis le réseau local, sans identifiant demandé. Pourquoi cette protection ne suffit-elle pas ?",
     "o": [
      "Le service ne peut pas être consulté depuis un poste du réseau local sans identifiant.",
      "Le réseau local est toujours chiffré, donc le service n'a pas besoin d'authentification.",
      "Un service interne est protégé par la loi, ce qui dispense de toute vérification technique.",
-     "Un poste compromis sur le réseau local donne accès au service sans aucune vérification d'identité."
+     "Un poste compromis du réseau local accède au service sans prouver son identité."
     ],
     "rap": "Être sur le réseau n'est pas prouver qui l'on est. Pensez au principe du Zero Trust."
    },
    {
     "num": "J2-29",
-    "p": 155,
+    "p": 156,
     "q": "Le cours FM02 reprend votre fiche « menaces × impacts ». Qu'en fait-il d'abord ?",
     "o": [
      "Il en tire les risques à traiter, puis les règles de la PSSI",

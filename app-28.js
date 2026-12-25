@@ -1,7 +1,7 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Jeu 28 : écrans JOUEUR et TDC. Les règles communes sont dans le moteur (règle 41). */
 (function () {
   'use strict';
-  const L = AC.LIVRABLES, EX = window.JeuxLiveExport, SIG = AC.SIG, APER = AC.APERCU, ENV = AC.ENVELOPPE, SE = AC.SEANCE, TF = AC.TEST, BI = AC.BILAN;
+  const L = AC.LIVRABLES, EX = window.JeuxLiveExport, SIG = AC.SIG, APER = AC.APERCU, ENV = AC.ENVELOPPE, SE = AC.SEANCE, TF = AC.TEST, BI = AC.BILAN, SU = AC.SUIVI;
   const el = id => document.getElementById(id), dire = (id, t) => { el(id).textContent = t; };
   const CFG = window.CONFIG_SEANCE || {}, JEU = '28', TITRE = 'Cybermenaces et risques, PowerPoint MEWO';
   const h = AC.hash(), sid = (h.sid || h.s || '').replace(/[^a-zA-Z0-9]/g, '');
@@ -98,7 +98,7 @@
   function dessinerEquipes() {
     const n = etatTour && etatTour.eq || 0; el('bloc-equipes').hidden = !n;
     if (n && !activesDe(n).some(e => e.id === moi.eq)) moi.eq = '';
-    el('equipes').replaceChildren(...activesDe(n).map(e => { const b = document.createElement('button'), s = document.createElement('i'); b.type = 'button'; s.style.color = e.coul; s.textContent = e.sym; b.append(s, ' ' + e.nom + (moi.eq === e.id ? ' ✓' : '')); b.setAttribute('aria-pressed', moi.eq === e.id); b.onclick = () => { moi.eq = e.id; dessinerEquipes(); }; return b; }));
+    el('equipes').replaceChildren(...activesDe(n).map(e => { const b = document.createElement('button'), s = document.createElement('i'); b.type = 'button'; s.className = 'jeton'; s.style.color = e.coul; s.textContent = e.sym; b.append(s, ' ' + e.nom + (moi.eq === e.id ? ' ✓' : '')); b.setAttribute('aria-pressed', moi.eq === e.id); b.onclick = () => { moi.eq = e.id; dessinerEquipes(); }; return b; }));
   }
 
   // ---- inscription ----
@@ -385,6 +385,7 @@
   const garderEtat = () => enregistrer({ cle: 'etat', type: 'etat', gen, etats: [...S.etats].map(([q, x]) => [q, x.e]) });
 
   function tourDiapo(v) {
+    if (ctxProjete && v) projeterContexte(false);
     if (pret && v && v.test) { if (!v.c) ouvrirTest(); else if (T && T.e === 'ouvert') { if (S.joueurs.size && [...S.joueurs.keys()].every(p => (T.rep.get(p) || {}).v)) cloreTest(); else el('onglet-test').click(); } }
     if (pret && v && v.q) {
       if (!v.c) { if (SE.ouvrir(S, v.q)) garderEtat(); publierEtat(true); }
@@ -433,7 +434,7 @@
     if (o.k === 'te' || o.k === 'tv') {
       const rep = BI.nettoyer(o.rep); if (!T || o.g !== T.g || !rep) return;
       const d = T.rep.get(pid), connu = d && d.ts === o.ts && d.v === (o.k === 'tv');
-      if (!connu && T.e === 'ouvert' && !(d && d.v) && !(d && d.ts > o.ts)) { T.rep.set(pid, { rep, ts: o.ts, v: o.k === 'tv' }); await enregistrer({ cle: 'test|' + pid, type: 'trep', pid, r: T.rep.get(pid) }); exporte = false; publierEtat(); majTest(); }
+      if (!connu && T.e === 'ouvert' && !(d && d.v) && !(d && d.ts > o.ts)) { T.rep.set(pid, { rep, ts: o.ts, v: o.k === 'tv' }); await enregistrer({ cle: 'test|' + pid, type: 'trep', pid, r: T.rep.get(pid) }); exporte = false; publierEtat(); majTest(); majSuivi(); }
       const x = T.rep.get(pid); if (frais || !connu) if (x && (x.ts === o.ts || x.v || T.e === 'clos')) await ordre({ k: 'tack', pp, g: T.g, ts: o.ts });
       return;
     }
@@ -448,7 +449,7 @@
     if (cleTest) return true;
     try {
       await chargerBanque();
-      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=3'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=4'; s.onload = ok; s.onerror = ko; document.head.append(s); });
       cleTest = await AC.CHIFFREMENT.dechiffrer(codeJeu, AC.ENC_TEST); return !!banque;
     } catch (e) { cleTest = null; return false; }
   }
@@ -458,9 +459,9 @@
     ouverture = true; dire('t-etat', '● Ouverture du test…');
     if (!await preparerTest()) { ouverture = false; dire('t-etat', '✗ La banque du test final n\'est pas en ligne, ou la connexion manque.'); return; }
     if (T) T.e = 'ouvert'; else T = { g: AC.rid(12), e: 'ouvert', t: Date.now(), neu: [], rep: new Map() };
-    tirage = TF.tirer(banque, T.g); exporte = false; await garderTest(); await publierEtat(true); ouverture = false; el('onglet-test').click(); majTest();
+    tirage = TF.tirer(banque, T.g); exporte = false; await garderTest(); await publierEtat(true); ouverture = false; el('onglet-test').click(); majTest(); majSuivi();
   }
-  async function cloreTest() { if (!T || T.e !== 'ouvert') return; T.e = 'clos'; T.t = Date.now(); await garderTest(); await publierEtat(true); majTest(); }
+  async function cloreTest() { if (!T || T.e !== 'ouvert') return; T.e = 'clos'; T.t = Date.now(); await garderTest(); await publierEtat(true); majTest(); majSuivi(); }
   const choixDe = async pid => TF.choixEtudiant(tirage, T.g + '|' + await public_(pid));
   async function corrigerTous() {                                           // pid -> { choix, r : { note, bonnes, mauvaises, blanches }, lignes, erreurs }
     const out = new Map();
@@ -543,17 +544,34 @@
     el('backlog').hidden = false;
   };
 
+  // ---- suivi élève par élève (règle 44) : noms à l'écran projeté par le canal interne du navigateur, jamais par le relais ----
+  let canalSuivi = null;
+  function majSuivi() {
+    const q = qCourante(), ex = vue && vue.ex, js = [...S.joueurs.values()]; let type = '', titre = '', fait = null;
+    if (T && T.e === 'ouvert') { type = 'test'; titre = 'Test final : qui a terminé ?'; fait = p => (T.rep.get(p) || {}).v; }
+    else if (q && SE.etat(S, q) === 'ouverte') { type = 'question'; titre = `Question ${q} : qui a répondu ?`; fait = p => (S.rep.get(p) || {})[q]; }
+    else if (ex) { type = 'livrable'; titre = `${nomEx(LIVRABLES.get(ex))} : fichiers reçus`; fait = p => fichiers.has(p + '|' + ex); }
+    const l = type ? SU.lignes(js, fait, type) : [], total = type ? SU.total(l, type) : '';
+    el('bloc-suivi').hidden = !l.length; dire('suivi-titre', titre + ' ' + total); SU.dessiner(el('suivi'), SU.attenteDabord(l));
+    if (canalSuivi) canalSuivi.envoyer({ type, titre, total, l: SU.pourProjection(l) });
+  }
+  // Contexte : fiche de l'entreprise ; la tour peut l'afficher sur l'écran projeté.
+  let ctxProjete = false;
+  async function projeterContexte(on) {
+    ctxProjete = on; dire('ctx-projeter', on ? 'Retirer de la projection' : 'Afficher en projection'); await ordre({ k: 'ctx', on }); dire('ctx-etat', on ? '✓ Fiche projetée. Elle disparaît à la prochaine Question.' : '');
+  }
+  el('ctx-projeter').onclick = () => projeterContexte(!ctxProjete);
+
   // ---- écran « En direct » ----
   function majTour() {
     if (!TDC || !pret) return;
-    majTest(); majEquipes();
+    majTest(); majEquipes(); majSuivi();
     const q = qCourante(), d = QS.get(q), n = q ? SE.nbReponses(S, q) : 0, t = S.joueurs.size, close = q && SE.etat(S, q) === 'close';
     dire('nb-inscrits', `${t} inscrit${t > 1 ? 's' : ''}`);
     dire('diapo-courante', diapo ? `Diapositive courante : ${diapo.n || '—'}` : 'Diapositive courante : aucun signal reçu');
     dire('bandeau-q', q ? `Question ${q} · page ${d.p}` : vue && vue.ex ? libelleQ(vue.ex) : JOUR.titre);
     dire('q-texte', q ? d.q : 'La Question s\'ouvre toute seule quand vous affichez sa page. La page de correction la clôt.');
     dire('q-compte', q ? `${close ? '■ Close' : '● Ouverte'} · ${n} réponse${n > 1 ? 's' : ''} sur ${t}` : '');
-    const abs = q && !close ? SE.sansReponse(S, q) : []; dire('q-absents', abs.length && n ? 'Sans réponse : ' + abs.map(j => j.pseudo).join(', ') : '');
     el('btn-clore').disabled = !q || close || !n; el('btn-detail').disabled = !q;
     el('corps-questions').replaceChildren(...JOUR.qs.map(x => {
       const tr = document.createElement('tr'), e = SE.etat(S, x.num), nb = SE.nbReponses(S, x.num), a = document.createElement('span');
@@ -607,6 +625,7 @@
   const noteDe = (pid, id) => { const c = notes.get(pid + '|' + id); return c ? L.noteLivrable(c) : null; };
   function majFichiers() {
     if (!pret) return;
+    majSuivi();
     const l = reception(), b = L.bilanReception(l);
     dire('rec-bilan', b.length ? b.map(x => `${x.exercice === 6 ? 'Journal de bord' : 'Exercice ' + x.exercice} : ${x.recus} / ${x.attendus} reçu${x.recus > 1 ? 's' : ''}`).join(' · ') : 'Aucun joueur inscrit pour le moment.');
     el('corps-suivi').replaceChildren(...l.map(x => { const tr = document.createElement('tr'), n = noteDe(x.pid, x.livrable); cellules(tr, [x.pseudo, x.nom, x.prenom, (x.exercice === 6 ? 'Journal de bord' : 'Exercice ' + x.exercice), x.reception, x.nomFichier, x.date, x.livrable === 'journal' ? '– sans note' : n === null ? '● à noter' : n + ' / 20']); return tr; }));
@@ -707,6 +726,9 @@
   }
   setInterval(voyant, 5000);
 
+  // ================= Contexte (fil rouge) =================
+  AC.CTX.brancher(el('btn-contexte'), el('fen-contexte'), el('contexte'), el('ctx-fermer'), AC.CONTEXTE);
+
   // ================= Démarrage =================
   document.querySelectorAll('nav button').forEach(b => { b.onclick = () => {
     document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -746,6 +768,7 @@
         if (etatTour.test) { T = Object.assign({ neu: [], rep: new Map() }, etatTour.test, { e: 'ouvert' }); if (etatTour.test.e === 'clos') aClore.push('TEST'); if (await preparerTest()) tirage = TF.tirer(banque, T.g); await garderTest(); }
       } await garderEtat();
     }
+    canalSuivi = SU.emetteur(sid); el('ctx-projeter').hidden = false;
     pret = true; horloge = etatTour ? etatTour.ts : 0;
     majTour(); majFichiers(); majSignalements();
     relay.sub(relay.tP, 0, tdcMessage, voyant); relay.sub(relay.tS, 0, signalDiapo, voyant);
