@@ -3,618 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JOUEUR · Jeu 28 · Cybermenaces et risques</title>
-<style>
-:root{--bg:#060B16;--bg2:#0A1326;--pn:#0E1A33;--pn2:#13233F;--ln:#1F3556;--tx:#E8F1FF;--mu:#8FA6C8;--cy:#29D3FF;--gr:#56B4E9;--am:#F0E442;--rd:#FF8A3D}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;max-width:1100px;margin:0 auto;padding:70px 10px 20px;background:var(--bg);background-attachment:fixed}
-h1,h2,h3{margin:0 0 .4em;font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;letter-spacing:.02em}
-.btn{border:1px solid var(--cy);border-radius:10px;padding:.7em 1.15em;font-weight:700;background:linear-gradient(180deg,#123a63,#0c2a4a);color:var(--tx);cursor:pointer}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn.go{background:linear-gradient(180deg,#3FA2DB,#1F6EA6);border-color:var(--gr);color:#031422}
-.btn.alt{background:var(--pn2);border-color:var(--ln);color:var(--tx)}
-.btn.red{background:linear-gradient(180deg,#C45A00,#8F3F00);border-color:var(--rd)}
-.btn.sm{padding:.35em .75em;font-size:.85em;border-radius:8px}
-.btn.on{background:linear-gradient(180deg,#3FA2DB,#1F6EA6);color:#031422;border-color:var(--gr)}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#060B16f5;border-bottom:1px solid var(--ln)}
-.topbar .sep{flex:1}
-.card{background:linear-gradient(180deg,var(--pn),var(--bg2));border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:12px}
-.card h2{color:var(--cy);font-size:1.05em;text-transform:uppercase}
-.muted{color:var(--mu);font-size:.9em}.ok{color:var(--gr);font-weight:700}.ko{color:var(--rd);font-weight:700}
-.pill{display:inline-block;border-radius:99px;padding:.15em .8em;font-weight:800;font-size:.8em;background:var(--am);color:#1b1100}
-table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{font-size:.75em;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
-.ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.ligne .sep{flex:1}
-.titre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.code{font-family:ui-monospace,Consolas,monospace;font-size:1.25em;color:var(--cy);letter-spacing:.08em}
-.champ{padding:.5em;background:#050A14;color:var(--tx);border:1px solid var(--ln);border-radius:8px}
-.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:12px 14px;background:linear-gradient(180deg,var(--pn2),var(--pn));color:var(--tx);border:2px solid var(--ln);border-radius:12px;cursor:pointer;font-size:1.02em}
-.opt:hover{border-color:var(--oc)}
-.opt .lt{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:2.4em;height:2.4em;border-radius:7px;background:var(--oc);color:#04101f;font:800 1.1em ui-monospace,Consolas,monospace}
-.opt.sel{border-color:var(--oc);box-shadow:0 0 0 3px color-mix(in srgb,var(--oc) 35%,transparent);background:linear-gradient(180deg,#183052,#10223d)}
-.opt:disabled{cursor:default}
-.grille-q{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
-.qn{width:2.1em;height:2.1em;border-radius:7px;border:1px solid var(--ln);background:var(--pn2);color:var(--mu);font:700 .85em ui-monospace,Consolas,monospace;cursor:pointer}
-.qn.vue{border-color:var(--gr);color:var(--gr)}
-.qn.active{background:var(--cy);color:#04101f;border-color:var(--cy)}
-.foot{font-size:.72em;color:#5d759b;text-align:center;padding:12px}
-</style>
+<title>JOUEUR · Jeu 28 Cybermenaces</title>
+<link rel="stylesheet" href="style-28.css?v=2">
 </head>
 <body>
-<!-- © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. -->
-<div class="topbar"><span class="pill">Jeu 28 · Joueur</span><b id="bandeau">En attente de la première page</b><span class="sep"></span><span id="voyant" role="status">■ COUPÉE</span><button id="resync" class="btn alt sm" type="button">Resynchroniser</button><span class="muted">Code de séance : <span class="code" id="code"></span></span></div>
-<div class="wrap">
-<div class="titre"><h1>Jeu 28 · Connexion</h1><span class="muted">Cybermenaces et risques</span></div>
-<p id="apercu-bandeau" class="ko" role="status" hidden>Aperçu joueur · non compté</p>
-<div class="card" id="inscription">
-  <h2>Inscription</h2>
-  <p class="muted">Ouvrez cette page sur votre PC (à utiliser en premier). Le QR code est un secours téléphone. Vérifiez le code de séance affiché en haut. Si vous changez d’appareil, saisissez le même nom et le même prénom : vous gardez vos points.</p>
-  <div class="ligne">
-    <label>Pseudo <input id="pseudo" type="text" maxlength="16" class="champ"></label>
-    <label>Nom <input id="nom" type="text" maxlength="40" class="champ" autocomplete="family-name"></label>
-    <label>Prénom <input id="prenom" type="text" maxlength="40" class="champ" autocomplete="given-name"></label>
-    <span class="champ">Avatar <span id="avatars" style="display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle"></span></span>
-    <button id="entrer" class="btn go" type="button">Entrer</button>
-  </div>
-  <p id="equipe-ligne" class="ligne" hidden>
-    <span class="muted">Équipe :</span>
-    <span id="equipes" style="display:inline-flex;flex-wrap:wrap;gap:6px"></span>
-  </p>
-  <p id="erreur" class="ko" role="alert"></p>
-  <p id="etat" class="ok"></p>
-</div>
-<p id="diapo-info" class="muted" role="status">Diapo projetée : aucune. En attente de la tour de contrôle.</p>
-<div class="card" id="cours" hidden>
-  <h2 id="cours-titre">Question de cours</h2>
-  <button id="cours-rappel" class="btn alt sm" type="button">Rappel</button>
-  <p id="cours-rappel-texte" class="muted" role="status" hidden></p>
-  <p class="muted" id="cours-etat"></p>
-  <p id="cours-enonce"></p>
-  <div id="cours-choix"></div>
-  <div class="ligne" id="cours-valider-ligne" hidden><button id="cours-valider" class="btn go sm" type="button">Valider cette réponse</button></div>
-  <p id="cours-retour" class="ok" role="status"></p>
-</div>
-<div class="card" id="livrable-carte" hidden>
-  <h2 id="livrable-titre">Livrable</h2>
-  <p class="muted" id="livrable-sous"></p>
-  <p id="livrable-etat" class="muted" role="status"></p>
-  <div class="ligne">
-    <a id="livrable-telecharger" class="btn go sm" download target="_blank" rel="noopener">Télécharger le modèle</a>
-    <span class="sep"></span>
-  </div>
-  <div id="livrable-envoi">
-    <p class="muted">Complétez l'en-tête du modèle téléchargé (nom, prénom, groupe, session, date), rédigez votre production, puis envoyez le fichier ci-dessous.</p>
-    <div class="ligne">
-      <label>Fichier (.docx) <input id="livrable-fichier" type="file" accept=".docx" class="champ"></label>
-      <button id="livrable-envoyer" class="btn red sm" type="button">Envoyer mon livrable</button>
+<div id="bandeau-apercu" hidden></div>
+<header>
+  <span class="titre">Jeu 28 · Cybermenaces et risques</span>
+  <span id="bandeau-q" aria-live="polite">Bienvenue</span>
+  <span id="mon-score"></span>
+  <span class="voyant" id="voyant" aria-live="polite">■ Synchro : en attente</span>
+</header>
+<nav id="onglets" hidden>
+  <button data-onglet="direct" aria-pressed="true">En direct</button>
+  <button data-onglet="fichiers" aria-pressed="false">Livrables</button>
+  <button data-onglet="signal" aria-pressed="false">Signalements <span id="nb-signal"></span></button>
+  <button data-onglet="test" aria-pressed="false" id="onglet-test" hidden>Test final</button>
+  <button data-onglet="fin" aria-pressed="false">Contrôle, export, remise à zéro</button>
+</nav>
+<main>
+
+<!-- ================= JOUEUR ================= -->
+<div id="vue-joueur">
+  <section class="carte" id="accueil">
+    <h2>Entrer dans la séance</h2>
+    <p>Votre nom et votre prénom sont chiffrés : seul votre enseignant les lit. Votre pseudo et votre avatar sont affichés dans le classement.</p>
+    <div class="champs">
+      <div><label for="nom">Nom</label><input id="nom" autocomplete="family-name" maxlength="60"></div>
+      <div><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" maxlength="60"></div>
+      <div><label for="pseudo">Pseudo</label><input id="pseudo" maxlength="20"></div>
     </div>
-    <p id="livrable-confirme" class="muted">Sans confirmation, l'envoi n'est pas définitif : cliquez une seconde fois sur « Envoyer mon livrable ».</p>
-    <p id="livrable-retour" class="ok" role="status"></p>
-    <p class="muted">Plan B : si l'envoi échoue, transmettez le fichier par courriel à l'adresse communiquée par l'enseignant.</p>
+    <label id="lib-avatar">Avatar</label>
+    <div class="avatars" id="avatars" role="group" aria-labelledby="lib-avatar"></div>
+    <div id="bloc-equipes" hidden><label id="lib-equipe">Équipe</label><div class="equipes" id="equipes" role="group" aria-labelledby="lib-equipe"></div></div>
+    <p><button class="action" id="btn-entrer">Entrer</button></p>
+    <p class="statut" id="statut-accueil" role="status"></p>
+  </section>
+
+  <div id="direct" hidden>
+    <p class="statut" id="statut-inscription" role="status"></p>
+    <section class="carte" id="p-attente">
+      <h2>Vous êtes dans la séance</h2>
+      <p>Suivez l'écran projeté. La Question ou le livrable s'affichera ici tout seul.</p>
+    </section>
+
+    <section class="carte" id="p-question" hidden>
+      <p id="enonce"></p>
+      <pre class="code" id="code" hidden></pre>
+      <p id="mode-reponse"></p>
+      <div class="choix" id="choix"></div>
+      <div class="ligne"><button class="action" id="btn-valider" hidden>Valider mes réponses</button> <button class="action second" id="btn-rappel" aria-controls="texte-rappel" aria-expanded="false">Rappel</button></div>
+      <p class="avis" id="texte-rappel" hidden></p>
+      <p class="statut" id="statut-reponse" role="status"></p>
+    </section>
+
+    <section class="carte" id="p-livrable" hidden>
+      <h2 id="titre-livrable"></h2>
+      <p id="consigne-livrable"></p>
+      <p><a id="lien-modele" class="action" download>1. Télécharger le modèle</a></p>
+      <p class="statut" id="statut-modele"></p>
+      <label for="fichier">2. Choisir le fichier rempli (.docx, 450 Ko au plus)</label>
+      <input id="fichier" type="file" accept=".docx">
+      <p id="nom-final"></p>
+      <p><button class="action" id="btn-envoyer" disabled>3. Envoyer mon livrable</button></p>
+      <p class="statut" id="statut-envoi" role="status"></p>
+      <div class="avis" id="repli" hidden>Envoi non confirmé. Repli par mail : <a id="lien-repli" href="#">ouvrir mon mail</a>, puis joignez votre fichier vous-même.</div>
+    </section>
+
+    <section class="carte" id="p-test" hidden>
+      <p class="statut" id="test-etat" role="status"></p>
+      <div class="grille" id="test-grille" role="group" aria-label="Aller à une question"></div>
+      <p id="test-enonce"></p>
+      <div class="choix" id="test-choix"></div>
+      <div class="ligne">
+        <button class="action second" id="test-prec">◀ Précédente</button>
+        <button class="action second" id="test-suiv">Suivante ▶</button>
+        <button class="action" id="test-valider">Valider le test (définitif)</button>
+      </div>
+      <p class="statut" id="test-message" role="status"></p>
+    </section>
+
+    <details class="carte"><summary>Secours : l'écran ne suit plus, ou je veux signaler un problème</summary>
+      <p class="ligne"><button class="action second" id="btn-resync-joueur">Resynchroniser</button></p>
+      <label for="choix-livrable">Ouvrir un livrable moi-même</label>
+      <select id="choix-livrable"><option value="">— choisir —</option></select>
+      <h3>Signaler un problème (non anonyme)</h3>
+      <label for="signal-type">Type de problème</label><select id="signal-type"></select>
+      <label for="signal-texte">Décrivez le problème</label>
+      <textarea id="signal-texte" maxlength="500"></textarea>
+      <p><button class="action" id="btn-signaler">Signaler</button></p>
+      <p class="statut" id="statut-signal" role="status"></p>
+    </details>
   </div>
 </div>
-<div class="card" id="test-carte" hidden>
-  <h2>Test final</h2>
-  <p class="muted">50 questions tirées de la banque du cours. Chacun à son rythme, sans minuteur. Retour possible sur vos réponses jusqu'au bouton « Valider le test », qui est définitif.</p>
-  <p id="test-etat" class="muted" role="status"></p>
-  <div class="grille-q" id="test-grille"></div>
-  <p id="test-q-theme" class="muted"></p>
-  <p id="test-enonce"></p>
-  <div id="test-choix"></div>
-  <div class="ligne">
-    <button id="test-prec" class="btn alt sm" type="button">◀ Précédente</button>
-    <button id="test-suiv" class="btn alt sm" type="button">Suivante ▶</button>
-    <span class="sep"></span>
-    <button id="test-valider" class="btn red" type="button">Valider le test</button>
+
+<!-- ================= TDC (enseignant : lien secret du document enseignant) ================= -->
+<div id="vue-tdc" hidden>
+ <p class="avis" id="tour-fermee">■ Tour fermée. Ouvrez-la avec le lien complet du document enseignant.</p>
+ <div id="tour-ouverte" hidden>
+
+  <div data-vue="direct">
+    <section class="carte">
+      <h2>Séance <span id="code-seance">—</span> · <span id="nb-inscrits">0 inscrit</span></h2>
+      <p class="statut" id="diapo-courante">Diapositive courante : —</p>
+      <p id="q-texte"></p>
+      <p class="statut" id="q-compte"></p>
+      <p id="q-absents"></p>
+      <div class="ligne">
+        <button class="action" id="btn-clore" disabled>Clore et corriger</button>
+        <button class="action second" id="btn-detail" disabled>Correction très détaillée</button>
+        <a class="action second" id="lien-projection" target="_blank" rel="noopener">Ouvrir l'écran PROJECTION</a>
+      </div>
+      <div id="detail" class="avis" hidden></div>
+    </section>
+    <section class="carte">
+      <h2>Plan B : si PowerPoint ne pilote plus les écrans</h2>
+      <div class="ligne" id="boutons-livrables"></div>
+      <label for="plan-b">Numéro de la page affichée</label>
+      <div class="ligne"><input id="plan-b" type="number" min="1">
+        <button class="action" id="btn-plan-b">Afficher cette page</button>
+        <button class="action second" id="btn-resync">Resynchroniser</button></div>
+      <p class="statut" id="statut-plan-b" role="status"></p>
+    </section>
+    <section class="carte"><h2>Questions du jour</h2>
+      <div class="defile"><table><thead><tr><th>Question</th><th>Page</th><th>Énoncé</th><th>État</th><th>Réponses</th><th>Actions</th></tr></thead><tbody id="corps-questions"></tbody></table></div>
+    </section>
+    <section class="carte"><h2>Équipes</h2>
+      <label for="nb-equipes">Mode de jeu, à choisir avant les inscriptions</label>
+      <select id="nb-equipes"><option value="0">Individuel</option><option value="2">2 équipes</option><option value="3">3 équipes</option><option value="4">4 équipes</option><option value="5">5 équipes</option></select>
+      <div id="zone-equipes" hidden><p>L'équipe cumule les points de ses joueurs. La moyenne aide à comparer des équipes de tailles différentes. Un joueur sans équipe rejoint la moins nombreuse.</p>
+      <div class="defile"><table><thead><tr><th>Rang</th><th>Équipe</th><th>Joueurs</th><th>Points</th><th>Moyenne</th></tr></thead><tbody id="corps-equipes"></tbody></table></div></div>
+    </section>
+    <section class="carte"><h2>Classement</h2>
+      <div class="defile"><table><thead><tr><th>Rang</th><th>Joueur</th><th>Nom et prénom</th><th>Équipe</th><th>Points</th><th>Progression</th></tr></thead><tbody id="corps-classement"></tbody></table></div>
+    </section>
   </div>
-  <p id="test-retour" class="ok" role="status"></p>
+
+  <div data-vue="fichiers" hidden>
+    <section class="carte" id="carte-reception">
+      <h2>Réception des fichiers des joueurs</h2>
+      <p>Tous les joueurs inscrits, un livrable par ligne. Les fichiers sont renommés NOM_Prenom_jeu28_exercice_AAAA-MM-JJ. Données personnelles : à ranger dans « resultats », jamais à publier.</p>
+      <p class="statut" id="rec-bilan" role="status"></p>
+      <div class="ligne">
+        <button class="action" id="rec-xlsx">Exporter la liste (.xlsx)</button>
+        <button class="action" id="rec-zip">Télécharger tous les fichiers reçus (.zip)</button></div>
+      <p class="statut" id="rec-etat" role="status"></p>
+      <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Réception</th><th>Nom du fichier</th><th>Date</th><th>Note</th></tr></thead><tbody id="corps-suivi"></tbody></table></div>
+    </section>
+    <section class="carte"><h2>Notation (trois critères : 0, 2, 3 ou 5)</h2>
+      <div class="champs">
+        <div><label for="notation-joueur">Étudiant</label><select id="notation-joueur"></select></div>
+        <div><label for="notation-livrable">Exercice</label><select id="notation-livrable"></select></div>
+        <div><label for="c1">Pertinence</label><select id="c1"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
+        <div><label for="c2">Méthode</label><select id="c2"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
+        <div><label for="c3">Qualité</label><select id="c3"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
+      </div>
+      <p>Les cinq exercices sont notés. Le journal de bord est lu, jamais noté.</p>
+      <p><button class="action" id="btn-noter">Enregistrer la note</button></p>
+    </section>
+  </div>
+
+  <div data-vue="signal" hidden>
+    <section class="carte"><h2>Signalements (non anonymes, à approuver)</h2>
+      <div class="defile"><table><thead><tr><th>Date</th><th>Auteur</th><th>Page ou Question</th><th>Type</th><th>Problème</th><th>Statut</th><th></th></tr></thead><tbody id="corps-signalements"></tbody></table></div>
+      <h3>Signaler moi-même</h3>
+      <textarea id="signal-prof" maxlength="500" aria-label="Problème constaté par l'enseignant"></textarea>
+      <div class="ligne"><button class="action" id="btn-signal-prof">Signaler</button>
+        <button class="action second" id="btn-backlog">Revue de backlog (fin de séance)</button></div>
+      <div id="backlog" hidden><h3>Backlog des signalements de la séance</h3><ul id="liste-backlog"></ul>
+        <p><a id="lien-backlog-csv" class="action" download>Télécharger le CSV</a></p></div>
+    </section>
+  </div>
+
+  <div data-vue="test" hidden>
+    <section class="carte"><h2>Test final : 50 questions tirées de la banque</h2>
+      <p>La page « règles et déroulement » du PowerPoint ouvre le test. La page « résultats » le clôt si tous les étudiants ont validé ; sinon, c'est vous qui décidez de clore.</p>
+      <p class="statut" id="t-etat" role="status"></p>
+      <div class="ligne">
+        <button class="action" id="t-ouvrir">Ouvrir le test</button>
+        <button class="action" id="t-clore" disabled>Clore le test</button>
+        <button class="action second" id="t-projeter" disabled>Projeter le classement du test (pseudos et notes)</button>
+      </div>
+      <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom et prénom</th><th>État</th><th>Réponses</th><th>Note /20</th></tr></thead><tbody id="t-joueurs"></tbody></table></div>
+    </section>
+    <section class="carte" id="t-carte-questions" hidden><h2>Les 50 questions de cette séance</h2>
+      <p>Le numéro est celui de la banque, de 1 à 600. Une question neutralisée ne compte pour personne.</p>
+      <div class="defile"><table><thead><tr><th>N°</th><th>Thème</th><th>Question</th><th>Justes</th><th>Actions</th></tr></thead><tbody id="t-questions"></tbody></table></div>
+    </section>
+  </div>
+
+  <div data-vue="fin" hidden>
+    <section class="carte"><h2>Contrôle avant séance</h2>
+      <p><button class="action" id="btn-test">Test de transfert (300 Ko, aller-retour)</button></p>
+      <p class="statut" id="statut-test" role="status"></p>
+      <p><button class="action second" id="btn-apercu">Aperçu joueur</button></p>
+      <div id="cadre-apercu" hidden><iframe id="iframe-apercu" title="Aperçu joueur" style="width:100%;max-width:560px;height:640px;border:3px solid #FF8A3D"></iframe></div>
+    </section>
+    <section class="carte"><h2>Export de la séance</h2>
+      <p>Un seul ZIP : synthèse, classement, détail par étudiant, livrables et signalements. À ranger dans « resultats ».</p>
+      <p><button class="action" id="btn-exporter">Exporter la séance (.zip)</button></p>
+      <h3>Remise à zéro</h3>
+      <p>À lancer avant chaque vraie séance, si vous avez fait un essai avec le même jour.</p>
+      <p><button class="action second" id="btn-reset">Nouvelle partie</button></p>
+      <p class="statut" id="statut-tdc" role="status"></p>
+    </section>
+  </div>
+ </div>
 </div>
-<div class="card" id="signal">
-  <h2>Signaler un problème</h2>
-  <p class="muted">Le signalement est non anonyme. Il reste « à approuver par l'enseignant ».</p>
-  <label>Type <select id="sig-type" class="champ"></select></label>
-  <label>Précisez <textarea id="sig-txt" maxlength="500" class="champ"></textarea></label>
-  <button id="sig-envoyer" class="btn alt sm" type="button">Signaler</button>
-  <p id="sig-etat" class="muted" role="status"></p>
-</div>
-<div class="foot">© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.</div>
-</div>
-<script>var AC = window.AC || {};</script>
-<script src="engine/transport/relais.js"></script>
-<script src="engine/moteur/classement.js"></script>
-<script src="engine/moteur/libelles.js"></script>
-<script src="engine/moteur/signalements.js"></script>
-<script src="engine/moteur/apercu.js"></script>
-<script src="engine/moteur/rappel.js"></script>
-<script src="engine/moteur/voyant.js"></script>
-<script src="engine/moteur/test-final.js"></script>
-<script src="engine/moteur/bilan-test.js"></script>
-<script src="engine/moteur/equipes.js"></script>
-<script src="engine/moteur/livrables.js"></script>
-<script src="engine/moteur/chiffrement.js"></script>
-<script src="engine/moteur/enveloppe.js"></script>
-<script src="cles-tour.js"></script>
-<script src="etat-seance.js"></script>
-<script>
-(function () {
-  const el = id => document.getElementById(id);
-  const h = (location.hash.replace(/^#/, '').match(/(?:^|&)s=([^&]*)/) || [])[1] || '';
-  const sid = AC.LIBELLES.codeSeanceValide(h) ? h : null;
-  el('code').textContent = sid || 'absent de l’adresse';
-  // A à E : palette daltonisme (règle 9), jamais rouge/vert, lettre + couleur sur chaque bouton
-  const LCOL = ['#3B82F6', '#F0E442', '#FF8A3D', '#D946EF', '#0E9594'];
-  const LET = ['A', 'B', 'C', 'D', 'E'];
-  let pid = null;
-  // Identifiant et inscription gardés le temps de l'onglet : un rechargement ne perd rien, l'étudiant suivant repart de zéro.
-  const mem = { lire(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, ecrire(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, oublier(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
-  pid = mem.lire('jeu28-pid'); if (!pid) { pid = AC.rid(10); mem.ecrire('jeu28-pid', pid); }
-  let gen = null, inscrit = null;      // génération de séance (dernière « Nouvelle partie ») ; inscription validée
-  let clos = new Set(), testOuvert = 0, nbEq = 0;
-  // Clé de l'étudiant (nom et prénom normalisés) : même ordre des réponses et mêmes sauvegardes s'il change d'appareil.
-  const cleEtu = j => [j.nom, j.prenom].map(t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()).join('|');
-  function empreinte(t) { let h1 = 5381, h2 = 52711; for (const c of t) { h1 = (h1 * 33) ^ c.codePointAt(0); h2 = (h2 * 31) ^ c.codePointAt(0); } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); }
-  const suffixe = () => (sid || 'x') + '-' + (inscrit ? empreinte(cleEtu(inscrit)) : pid);
+</main>
+<footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Source : production de l'auteur.</footer>
 
-  // Avatars : une case par avatar libre ; l'avatar choisi porte ✓ (pas seulement une couleur)
-  let avChoisi = null;
-  function choisirAvatar(a) {
-    avChoisi = a;
-    for (const b of document.querySelectorAll('#avatars button')) {
-      const on = b.dataset.av === a;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = b.dataset.av + (on ? ' ✓' : '');
-    }
-  }
-  const libres = AC.CLASSEMENT.avatarsLibres([]);
-  for (const a of libres) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn'; b.dataset.av = a; b.textContent = a;
-    b.setAttribute('aria-label', 'Avatar ' + a); b.style.fontSize = '1.5em'; b.style.padding = '.1em .35em';
-    b.addEventListener('click', () => choisirAvatar(a));
-    el('avatars').appendChild(b);
-  }
-  if (libres.length) choisirAvatar(libres[0]);
-  const relay = sid ? new AC.Relay(null, sid) : null;
-  const SCELLE = !!(AC.CLES && AC.ENVELOPPE);   // fichiers scellés avec la clé publique de la tour (règle 42)
-  const PUB = SCELLE ? AC.ENVELOPPE.clesPubliques(AC.CLES.pub) : null;
-  const LIV_ACK_MS = 20000; let livrableAttente = null;   // accusé de réception du livrable, émis par la tour sur le sujet « a »
-  if (relay) relay.sub(relay.tP, 'all', () => {}, () => {});   // ouvre la liaison
-  if (relay) relay.sub(relay.tA, 'all', async o => {
-    if (!o || !livrableAttente) return;
-    if (SCELLE) {   // fichiers scellés : seul un accusé signé par la tour est accepté
-      if (o.k !== 't') return;
-      const m = await AC.ENVELOPPE.verifier(await PUB, o);
-      if (m && m.k === 'lack' && livrableAttente && m.fid === livrableAttente.fid) livrableAttente.resolve(m);
-    } else if (o.k === 'lack' && o.fid === livrableAttente.fid) livrableAttente.resolve(o);
-  }, () => {});
-
-  // Ordres de la tour (état de séance) : signés avec la clé de la tour, gardés par le relais. Un ordre non signé est ignoré.
-  if (relay && SCELLE) relay.sub(relay.tH, 'all', AC.ETAT.recepteur(sid, PUB, surEtat), majVoyant);
-  function surEtat(e) {
-    if (gen !== null && gen !== e.gen) reinitialiser();
-    else if (gen === null && mem.lire('jeu28-gen') !== null && +mem.lire('jeu28-gen') !== e.gen) reinitialiser();
-    gen = e.gen; mem.ecrire('jeu28-gen', String(gen));
-    if ((e.eq || 0) !== nbEq) { nbEq = e.eq || 0; afficherEquipes(nbEq); }
-    const avant = clos; clos = new Set(e.clos || []);
-    if (coursQ != null && avant.has(coursQ) !== clos.has(coursQ)) montrerCoursQuestion(coursQ);
-    const t = testOuvert; testOuvert = e.test || 0;
-    if (testOuvert !== t) { if (testOuvert === 1) demarrerTest(); else if (testOuvert === 2) cloreTest(); }
-  }
-  function majVoyant(st) {
-    const l = st === 'ok' || (relay && relay.wsUp()) ? (relay.wsUp() ? 'WebSocket' : 'ntfy') : 'reconnexion';
-    el('voyant').textContent = 'Synchro ' + AC.VOYANT.libelleVoyant(AC.VOYANT.etatVoyant(l));
-  }
-  el('resync').addEventListener('click', () => { if (relay) { relay.resync(); majVoyant(); } });
-
-  // Équipes (règle 13) : masquées tant que la TDC n'a pas activé le mode équipes pour la séance.
-  let equipeChoisie = null;
-  function afficherEquipes(n) {
-    el('equipe-ligne').hidden = !n;
-    if (!n) { equipeChoisie = null; return; }
-    const actives = AC.EQUIPES.equipesActives(n);
-    const bloc = el('equipes'); bloc.innerHTML = '';
-    for (const e of actives) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn sm';
-      b.style.setProperty('--oc', e.coul);
-      b.style.borderColor = e.coul;
-      b.setAttribute('aria-pressed', 'false');
-      b.textContent = e.sym + ' ' + e.nom;
-      b.addEventListener('click', () => {
-        equipeChoisie = e.id;
-        for (const c of bloc.querySelectorAll('button')) c.setAttribute('aria-pressed', c === b ? 'true' : 'false'), c.classList.toggle('on', c === b);
-      });
-      bloc.appendChild(b);
-    }
-    if (!actives.some(e => e.id === equipeChoisie)) equipeChoisie = null;
-  }
-
-  // Inscription
-  el('entrer').addEventListener('click', async () => {
-    const prep = AC.BILAN.preparerInscription(pid, { pseudo: el('pseudo').value, nom: el('nom').value, prenom: el('prenom').value, av: avChoisi || '', equipe: equipeChoisie || '' });
-    if (prep.erreur) { el('erreur').textContent = prep.erreur; return; }
-    if (!el('equipe-ligne').hidden && !equipeChoisie) { el('erreur').textContent = 'Choisissez votre équipe.'; return; }
-    if (!relay) { el('erreur').textContent = 'Code de séance absent de l’adresse.'; return; }
-    el('erreur').textContent = '';
-    const autre = inscrit && cleEtu(inscrit) !== cleEtu(prep.message);
-    if (autre) { pid = AC.rid(10); mem.ecrire('jeu28-pid', pid); prep.message.pid = pid; testOublier(); }   // autre étudiant sur le même poste
-    const ok = await relay.post(relay.tP, Object.assign({ g: gen || 0 }, prep.message));
-    if (ok) { inscrit = { pseudo: prep.message.n, nom: prep.message.nom, prenom: prep.message.prenom, av: prep.message.av, equipe: equipeChoisie || '' }; mem.ecrire('jeu28-moi', JSON.stringify(inscrit)); if (testOuvert === 1) demarrerTest(); }
-    el('etat').textContent = ok ? 'Inscrit : ' + prep.message.n + ' (' + prep.message.av + ').' : 'Envoi impossible pour le moment, réessayez.';
-  });
-
-  // Règle 20 : identifiant affiché J1-n / J2-n ; numéro interne 1 à 52 conservé (clés chiffrées, relais).
-  function idQ(n) { n = +n; return n <= 24 ? 'J1-' + n : 'J2-' + (n - 24); }
-  function numQ(g) {
-    const s = String(g == null ? '' : g).trim().toUpperCase().replace(/^Q/, '').replace(/:C$/, '');
-    let m = /^J([12])-(\d+)$/.exec(s);
-    if (m) { const k = +m[2]; if (m[1] === '1') return k >= 1 && k <= 24 ? k : null; return k >= 1 && k <= 28 ? k + 24 : null; }
-    if (/^\d+$/.test(s)) { const k = +s; return k >= 1 && k <= 52 ? k : null; }
-    return null;
-  }
-  let coursQ = null, coursCorrigee = false, coursDonnees = null, diapoN = 0, selection = [];
-  if (relay) relay.sub(relay.tS, 'all', surDiapo, majVoyant);   // page projetée : PowerPoint ou plan B de la tour
-
-  // Aperçu joueur (règle 39) : lecture seule, rien n'est envoyé au relais, aucun point
-  const APERCU = AC.APERCU.estApercu(location.hash);
-  if (APERCU) {
-    document.title = AC.APERCU.TITRE_ONGLET;
-    el('apercu-bandeau').hidden = false;
-    ['entrer', 'sig-envoyer', 'test-valider', 'test-prec', 'test-suiv'].forEach(id => { const b = el(id); if (b) b.disabled = true; });
-  }
-
-  // Test final (règle 33) : tirage déterministe (session + étudiant), auto-noté côté TDC, chacun à son rythme.
-  // Rappel désactivé pendant le test (pas de bouton Rappel sur cette carte).
-  function testCleLocale() { return 'jeu28-test-' + suffixe() + '-' + (gen || 0); }
-  function testOublier() { testTirage = null; testChoix = null; testRep = {}; testValide = false; testNum = null; testConfirme = false; el('test-carte').hidden = true; }
-  let testBanquePub = null, testBanque = null, testTirage = null, testChoix = null;
-  let testRep = {}, testValide = false, testNum = null, testConfirme = false;
-  function testChargerLocal() {
-    try {
-      const s = JSON.parse(localStorage.getItem(testCleLocale()) || 'null');
-      if (s && s.rep) { testRep = s.rep; testValide = !!s.valide; }
-    } catch (e) {}
-  }
-  function testSauverLocal() {
-    try { localStorage.setItem(testCleLocale(), JSON.stringify({ rep: testRep, valide: testValide })); } catch (e) {}
-  }
-  async function demarrerTest() {
-    if (APERCU || !sid) return;
-    el('test-carte').hidden = false;
-    if (!inscrit) { el('test-etat').textContent = 'Test final ouvert : inscrivez-vous d’abord (pseudo, nom, prénom).'; return; }
-    ['test-prec', 'test-suiv', 'test-valider'].forEach(id => { el(id).disabled = false; });
-    if (!testBanquePub) {
-      try { testBanquePub = await (await fetch('banque-test-final.json')).json(); testBanque = AC.TEST.depaqueter(testBanquePub); }
-      catch (e) { el('test-etat').textContent = 'Le test final n’est pas encore disponible. Attendez les consignes de votre enseignant.'; return; }
-    }
-    if (!testTirage) {
-      testTirage = AC.TEST.tirer(testBanque, sid + '|' + (gen || 0), AC.TEST.TOTAL);
-      testChoix = AC.TEST.choixEtudiant(testTirage, sid + '|' + cleEtu(inscrit));
-      testChargerLocal();
-    }
-    if (testValide) { testTerminerAffichage(); return; }
-    if (testNum == null) { testNum = testChoix.findIndex(c => testRep[String(c.num)] == null); if (testNum < 0) testNum = 0; }
-    rendreQuestionTest();
-    rendreGrilleTest();
-    testEnvoyerEtat();
-  }
-  function cloreTest() {   // page TEST:c : le test est clos, les réponses déjà envoyées comptent
-    if (el('test-carte').hidden || testValide) return;
-    el('test-choix').innerHTML = ''; el('test-enonce').textContent = ''; el('test-q-theme').textContent = ''; el('test-grille').innerHTML = '';
-    ['test-prec', 'test-suiv', 'test-valider'].forEach(id => { el(id).disabled = true; });
-    el('test-etat').textContent = '■ Test clos par l’enseignant. Vos réponses enregistrées sont prises en compte.';
-  }
-  function rendreGrilleTest() {
-    const g = el('test-grille'); g.innerHTML = '';
-    testChoix.forEach((c, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'qn' + (testRep[String(c.num)] != null ? ' vue' : '') + (i === testNum ? ' active' : '');
-      b.textContent = String(i + 1);
-      b.disabled = testValide || APERCU;
-      b.setAttribute('aria-label', 'Question ' + (i + 1) + (testRep[String(c.num)] != null ? ', répondue' : ', sans réponse'));
-      b.addEventListener('click', () => { testNum = i; rendreQuestionTest(); rendreGrilleTest(); });
-      g.appendChild(b);
-    });
-    if (!testValide) {
-      const repondues = testChoix.filter(c => testRep[String(c.num)] != null).length;
-      el('test-etat').textContent = repondues + ' / ' + testChoix.length + ' question(s) répondue(s).';
-    }
-  }
-  function rendreQuestionTest() {
-    if (testValide || !testChoix || !testChoix.length) return;
-    const c = testChoix[testNum];
-    el('test-q-theme').textContent = 'Question ' + (testNum + 1) + ' / ' + testChoix.length + ' · ' + ((testTirage.find(x => x.num === c.num) || {}).theme || '');
-    el('test-enonce').textContent = c.enonce;
-    const rep = testRep[String(c.num)];
-    const box = el('test-choix'); box.innerHTML = '';
-    c.perm.map(k => c.propositions[k]).forEach((t, j) => {   // perm : ordre propre à l'étudiant, le même que celui de la correction
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'opt' + (rep === j ? ' sel' : '');
-      b.style.setProperty('--oc', LCOL[j]);
-      b.disabled = testValide;
-      b.setAttribute('aria-pressed', rep === j ? 'true' : 'false');
-      b.setAttribute('aria-label', 'Réponse ' + LET[j] + ' : ' + t);
-      const lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = LET[j];
-      const tx = document.createElement('span'); tx.textContent = t;
-      b.appendChild(lt); b.appendChild(tx);
-      b.addEventListener('click', () => testRepondre(c.num, j));
-      box.appendChild(b);
-    });
-    const nsp = document.createElement('button');
-    nsp.type = 'button'; nsp.className = 'opt' + (rep === 'nsp' ? ' sel' : ''); nsp.disabled = testValide;
-    nsp.style.setProperty('--oc', '#5d759b');
-    nsp.setAttribute('aria-pressed', rep === 'nsp' ? 'true' : 'false');
-    const ltE = document.createElement('span'); ltE.className = 'lt'; ltE.textContent = 'E';
-    const txE = document.createElement('span'); txE.textContent = 'Je ne sais pas';
-    nsp.appendChild(ltE); nsp.appendChild(txE);
-    nsp.addEventListener('click', () => testRepondre(c.num, 'nsp'));
-    box.appendChild(nsp);
-  }
-  function testRepondre(num, idx) {
-    if (testValide || APERCU || testOuvert !== 1) return;
-    testRep[String(num)] = idx;
-    testSauverLocal();
-    rendreQuestionTest(); rendreGrilleTest();
-    testEnvoyerEtat();
-  }
-  async function testEnvoyerEtat() {
-    if (!relay || testValide || APERCU) return;
-    await relay.post(relay.tP, { k: 'E', pid, g: gen || 0, rep: Object.assign({}, testRep) });
-  }
-  el('test-prec').addEventListener('click', () => { if (testChoix && testNum > 0) { testNum--; rendreQuestionTest(); rendreGrilleTest(); } });
-  el('test-suiv').addEventListener('click', () => { if (testChoix && testNum < testChoix.length - 1) { testNum++; rendreQuestionTest(); rendreGrilleTest(); } });
-  el('test-valider').addEventListener('click', async () => {
-    if (testValide || !testChoix || APERCU) return;
-    if (!testConfirme) {
-      testConfirme = true;
-      el('test-valider').textContent = 'Cliquez à nouveau pour valider définitivement';
-      el('test-retour').textContent = 'Validation définitive : vérifiez vos réponses avant de confirmer.';
-      return;
-    }
-    testValide = true;
-    testSauverLocal();
-    if (relay) await relay.post(relay.tP, { k: 'V', pid, g: gen || 0, rep: Object.assign({}, testRep) });
-    testTerminerAffichage();
-  });
-  function testTerminerAffichage() {
-    el('test-choix').innerHTML = ''; el('test-enonce').textContent = ''; el('test-q-theme').textContent = '';
-    el('test-prec').disabled = true; el('test-suiv').disabled = true; el('test-valider').disabled = true;
-    const repondues = testChoix ? testChoix.filter(c => testRep[String(c.num)] != null).length : 0;
-    el('test-etat').textContent = '✓ Test validé (' + repondues + ' / ' + (testChoix ? testChoix.length : 0) + ' question(s) répondue(s)). Le résultat vous sera communiqué par l’enseignant.';
-    rendreGrilleTest();
-  }
-
-  // Signalement (règle 11) : non anonyme, statut « à approuver par l'enseignant » à la création
-  el('sig-type').innerHTML = AC.SIG.TYPES_JOUEUR.map(t => '<option>' + t + '</option>').join('');
-  el('sig-envoyer').addEventListener('click', async () => {
-    if (APERCU) return;
-    const nom = el('pseudo').value.trim();
-    if (!nom || !relay) { el('sig-etat').textContent = 'Inscrivez-vous avant de signaler un problème.'; return; }
-    const rec = AC.SIG.signalementJoueur({ id: AC.rid(12), pid, n: nom, qid: coursQ != null ? idQ(coursQ) : '', page: diapoN, type: el('sig-type').value, txt: el('sig-txt').value.trim(), ts: Date.now() });
-    const file = sigAttente();
-    file.push(rec);
-    sigSauver(file);
-    el('sig-txt').value = '';
-    await envoyerSigAttente();
-  });
-  const SIG_CLE = 'jeu28-sig-attente';
-  function sigAttente() { return AC.SIG.lireFile(localStorage, SIG_CLE); }
-  function sigSauver(f) { AC.SIG.ecrireFile(localStorage, SIG_CLE, f); }
-  async function envoyerSigAttente() {
-    const file = sigAttente();
-    if (!file.length || !relay) { el('sig-etat').textContent = file.length ? file.length + ' signalement(s) gardé(s) sur cet appareil, en attente de liaison.' : ''; return; }
-    const reste = await AC.SIG.envoyerFile(localStorage, SIG_CLE, rec => relay.post(relay.tP, { k: 'G', pid, g: gen || 0, sig: rec }));
-    el('sig-etat').textContent = reste.length
-      ? reste.length + ' signalement(s) en attente de liaison (renvoi automatique).'
-      : 'Signalement envoyé. Il est à approuver par l’enseignant.';
-  }
-  setInterval(() => { if (!APERCU && sigAttente().length) envoyerSigAttente(); }, 20000);
-
-  function surDiapo(o) {
-    if (!o) return;
-    if (o.k !== 'S') return;   // « T » : message d'essai du complément PowerPoint, sans effet ici. Les ordres passent par l'état signé.
-    const g = o.g == null ? '' : String(o.g);
-    diapoN = +o.n || 0;
-    el('diapo-info').textContent = 'Diapo projetée : ' + diapoN;
-    // Page « Livrable » : identifiée par g = 'L:<id>' (évite la collision entre pages de même numéro des deux jours)
-    if (g.indexOf('L:') === 0) { masquerCoursQuestion(); majBandeau(); montrerLivrable(g.slice(2)); return; }
-    masquerLivrable();
-    const nq = numQ(g); coursCorrigee = /:c$/i.test(g);
-    if (nq != null) montrerCoursQuestion(nq); else masquerCoursQuestion();
-    majBandeau();
-  }
-  function majBandeau() {   // règle 19 : numéro de la Question et de la page
-    el('bandeau').textContent = (coursQ != null ? 'Question ' + idQ(coursQ) + (coursCorrigee ? ' (correction)' : '') + ' · ' : '') + (diapoN ? 'page ' + diapoN : 'En attente de la première page');
-  }
-
-  // ---- Livrables individuels (convention « livrables-modèles », moteur/livrables.js) ----
-  let livrablesTous = null, livrableId = null, livrableEnvoiConfirme = false;
-  const LIV_TAILLE_MAX = 3 * 1024 * 1024; // au-delà de 3 Mo : plan B (courriel), transport non garanti
-  function livrableCleLocale(id) { return 'jeu28-livrable-' + suffixe() + '-' + id; }
-  function livrableEtatLocal(id) {
-    try { return JSON.parse(localStorage.getItem(livrableCleLocale(id)) || 'null') || {}; }
-    catch (e) { return {}; }
-  }
-  function livrableSauverLocal(id, etat) {
-    try { localStorage.setItem(livrableCleLocale(id), JSON.stringify(etat)); } catch (e) {}
-  }
-  async function chargerLivrables() {
-    if (!livrablesTous) {
-      try { livrablesTous = AC.LIVRABLES.declarer(await (await fetch('livrables.json')).json()); }
-      catch (e) { livrablesTous = new Map(); }
-    }
-    return livrablesTous;
-  }
-  async function montrerLivrable(id) {
-    await chargerLivrables();
-    const d = livrablesTous.get(id);
-    if (!d) { masquerLivrable(); return; }
-    livrableId = id; livrableEnvoiConfirme = false;
-    el('livrable-carte').hidden = false;
-    el('livrable-titre').textContent = 'Livrable · ' + d.exercice;
-    el('livrable-sous').textContent = d.titre + ' — ' + d.chapitre + ' · ' + d.item;
-    el('livrable-telecharger').href = d.modeleUrl;
-    el('livrable-telecharger').setAttribute('download', d.nomFichier || d.modeleUrl);
-    el('livrable-fichier').value = '';
-    el('livrable-envoyer').textContent = 'Envoyer mon livrable';
-    const local = livrableEtatLocal(id);
-    if (local.envoye) {
-      el('livrable-etat').textContent = '✓ Déjà envoyé le ' + (local.date || '') + ' (' + (local.nomFichier || '') + '). L’envoi est définitif.';
-      el('livrable-envoi').hidden = true;
-    } else {
-      el('livrable-etat').textContent = local.telecharge ? 'Modèle téléchargé. N’oubliez pas de l’envoyer une fois complété.' : 'Téléchargez le modèle, complétez-le, puis envoyez-le.';
-      el('livrable-envoi').hidden = false;
-    }
-    el('livrable-retour').textContent = '';
-  }
-  function masquerLivrable() {
-    livrableId = null;
-    el('livrable-carte').hidden = true;
-  }
-  el('livrable-telecharger').addEventListener('click', async () => {
-    if (!livrableId || APERCU) return;
-    const local = livrableEtatLocal(livrableId);
-    local.telecharge = true;
-    livrableSauverLocal(livrableId, local);
-    if (relay) await relay.post(relay.tP, { k: 'L', pid, g: gen || 0, liv: livrableId, etat: 'telecharge' });
-    if (!local.envoye) el('livrable-etat').textContent = 'Modèle téléchargé. N’oubliez pas de l’envoyer une fois complété.';
-  });
-  el('livrable-envoyer').addEventListener('click', async () => {
-    if (!livrableId || APERCU) return;
-    const nom = el('nom').value.trim(), prenom = el('prenom').value.trim();
-    if (!nom || !prenom) { el('livrable-retour').textContent = 'Nom et prénom requis (saisis à l’inscription) : sans eux, l’envoi est refusé.'; return; }
-    const f = el('livrable-fichier').files[0];
-    if (!f) { el('livrable-retour').textContent = 'Choisissez le fichier à envoyer.'; return; }
-    if (f.size > LIV_TAILLE_MAX) { el('livrable-retour').textContent = 'Fichier trop volumineux (plus de 3 Mo) : utilisez le plan B (courriel).'; return; }
-    if (!livrableEnvoiConfirme) {
-      livrableEnvoiConfirme = true;
-      el('livrable-envoyer').textContent = 'Cliquez à nouveau pour envoyer définitivement';
-      el('livrable-retour').textContent = 'Envoi définitif : vérifiez le fichier (' + f.name + '). Il sera enregistré sous le nom « ' + AC.LIVRABLES.nomFichierEnvoi({ nom, prenom, jeu: '28', livrable: livrableId, date: new Date().toISOString(), nomOriginal: f.name }) + ' ».';
-      return;
-    }
-    el('livrable-retour').textContent = 'Envoi en cours…';
-    const contenu = await new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = () => reject(r.error);
-      r.readAsDataURL(f);
-    }).catch(() => null);
-    if (!contenu) { el('livrable-retour').textContent = 'Lecture du fichier impossible, réessayez.'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
-    const date = new Date().toISOString();
-    const nomNorm = AC.LIVRABLES.nomFichierEnvoi({ nom, prenom, jeu: '28', livrable: livrableId, date, nomOriginal: f.name });
-    const fid = AC.rid(12);
-    let entete, morceaux;
-    if (SCELLE) {
-      if (!(globalThis.crypto && globalThis.crypto.subtle)) { el('livrable-retour').textContent = '✗ Envoi sécurisé impossible sur cette page (ouvrez l’adresse en https). Gardez votre fichier et remettez-le à votre enseignant (clé USB).'; livrableEnvoiConfirme = false; el('livrable-envoyer').textContent = 'Envoyer mon livrable'; return; }
-      const sc = await AC.ENVELOPPE.chiffrer(new TextEncoder().encode(contenu));
-      morceaux = AC.LIVRABLES.decouper(sc.ct, AC.CH);
-      // l'en-tête (identité, nom du fichier, clé du fichier) est scellé : seule la tour le lit
-      entete = { sc: await AC.ENVELOPPE.sceller(await PUB, { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, date, fid, n: morceaux.length, cle: sc.cle, iv: sc.iv }), fid, n: morceaux.length };
-    } else {
-      morceaux = AC.LIVRABLES.decouper(contenu, AC.CH);
-      entete = { nom, prenom, nomFichier: nomNorm, nomOriginal: f.name, date, fid, n: morceaux.length };
-    }
-    el('livrable-retour').textContent = '● Envoi en cours (' + morceaux.length + ' morceaux)…';
-    const accuse = new Promise(resolve => { livrableAttente = { fid, resolve }; setTimeout(() => resolve(null), LIV_ACK_MS); });
-    // 1) en-tête (sans le contenu), 2) morceaux de 1 500 caractères sur un sujet propre au fichier, 3) accusé de la tour
-    let parti = relay ? await relay.post(relay.tP, { k: 'L', pid, g: gen || 0, liv: livrableId, envoi: entete }) : false;
-    for (let i = 0; i < morceaux.length && parti; i++) parti = await relay.post('ac' + sid + 'f' + fid, { fid, i, n: morceaux.length, d: morceaux[i] });
-    const ack = parti ? await accuse : null;
-    livrableAttente = null;
-    if (ack && ack.ok) {
-      livrableSauverLocal(livrableId, { telecharge: true, envoye: true, nomFichier: nomNorm, date });
-      el('livrable-retour').textContent = '✓ Livrable reçu par votre enseignant, enregistré sous le nom « ' + nomNorm + ' ». L’envoi est définitif.';
-      el('livrable-etat').textContent = '✓ Envoyé le ' + date + '.';
-      el('livrable-envoi').hidden = true;
-    } else {
-      el('livrable-retour').textContent = ack ? '✗ Refusé par la tour : ' + ack.raison + '.' : '✗ Envoi non confirmé par la tour. Réessayez une fois ; si cela échoue encore, gardez votre fichier et remettez-le à votre enseignant (clé USB).';
-      livrableEnvoiConfirme = false;
-      el('livrable-envoyer').textContent = 'Envoyer mon livrable';
-    }
-  });
-  function masquerCoursQuestion() { coursQ = null; selection = []; el('cours').hidden = true; el('cours-rappel-texte').hidden = true; }
-  // Rappel (règle 21) : contenu « rap » de la Question, choisi page par page ; sinon message explicite
-  el('cours-rappel').addEventListener('click', async () => {
-    const box = el('cours-rappel-texte');
-    if (!coursDonnees) coursDonnees = await (await fetch('cours-questions.json')).json();
-    const q = coursDonnees.find(x => x.q === coursQ);
-    const txt = AC.RAPPEL.texteRappel(q ? { rap: q.rap } : null);
-    box.textContent = txt || 'Aucun rappel n’est prévu pour cette Question.';
-    box.hidden = false;
-  });
-  async function montrerCoursQuestion(n) {
-    if (!coursDonnees) coursDonnees = await (await fetch('cours-questions.json')).json();
-    const q = coursDonnees.find(x => x.q === n);
-    if (!q) { masquerCoursQuestion(); return; }
-    coursQ = n; selection = [];
-    const ferme = coursCorrigee || clos.has(n);   // règle 42 : plus de réponse une fois la correction montrée
-    el('cours').hidden = false; majBandeau();
-    el('cours-titre').textContent = 'Question de cours ' + idQ(n) + (q.multi ? ' (plusieurs bonnes réponses, projetée)' : ' (projetée)');
-    el('cours-etat').textContent = ferme ? '■ Question close : les réponses ne sont plus acceptées.' : q.multi ? 'Cochez toutes les bonnes réponses puis validez, pendant que la question est projetée.' : 'Répondez pendant que la question est projetée.';
-    el('cours-enonce').textContent = q.enonce;
-    el('cours-retour').textContent = '';
-    el('cours-valider-ligne').hidden = !q.multi || ferme;
-    rendreChoix(q, n, ferme);
-  }
-  function rendreChoix(q, n, ferme) {
-    const c = el('cours-choix'); c.innerHTML = '';
-    q.options.forEach((t, j) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.disabled = !!ferme; b.className = 'opt' + (q.multi && selection.includes(j) ? ' sel' : '');
-      b.style.setProperty('--oc', LCOL[j]);
-      b.setAttribute('aria-pressed', q.multi && selection.includes(j) ? 'true' : 'false');
-      b.setAttribute('aria-label', 'Réponse ' + LET[j] + ' : ' + t);
-      const lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = LET[j];
-      const tx = document.createElement('span'); tx.textContent = t + (q.multi && selection.includes(j) ? '  ✓ cochée' : '');
-      b.appendChild(lt); b.appendChild(tx);
-      b.addEventListener('click', async () => {
-        if (APERCU || ferme || coursQ !== n) return;
-        if (!inscrit) { el('cours-retour').textContent = 'Inscrivez-vous d’abord (pseudo, nom, prénom) pour que votre réponse compte.'; return; }
-        if (q.multi) {
-          const k = selection.indexOf(j);
-          if (k >= 0) selection.splice(k, 1); else selection.push(j);
-          rendreChoix(q, n);
-          return;
-        }
-        const ok = await relay.post(relay.tP, { k: 'C', pid, g: gen || 0, ts: Date.now(), q: n, rep: j });
-        el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + LET[j] + ' (question ' + idQ(n) + ').' : 'Envoi impossible, réessayez.';
-      });
-      c.appendChild(b);
-    });
-  }
-  el('cours-valider').addEventListener('click', async () => {
-    if (APERCU || coursQ == null || coursCorrigee || clos.has(coursQ)) return;
-    if (!inscrit) { el('cours-retour').textContent = 'Inscrivez-vous d’abord (pseudo, nom, prénom) pour que votre réponse compte.'; return; }
-    if (!selection.length) { el('cours-retour').textContent = 'Cochez au moins une réponse avant de valider.'; return; }
-    const ok = await relay.post(relay.tP, { k: 'C', pid, g: gen || 0, ts: Date.now(), q: coursQ, rep: selection.slice().sort((a, b) => a - b) });
-    el('cours-retour').textContent = ok ? 'Réponse enregistrée : ' + selection.slice().sort().map(j => LET[j]).join(', ') + ' (question ' + idQ(coursQ) + ').' : 'Envoi impossible, réessayez.';
-  });
-
-  // Remise à zéro (« Nouvelle partie ») : retour à l'accueil, réponses locales effacées
-  function reinitialiser() {
-    try { Object.keys(localStorage).filter(k => /^jeu28-(test|livrable|pid)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    pid = AC.rid(10); mem.ecrire('jeu28-pid', pid); mem.oublier('jeu28-moi'); inscrit = null; clos = new Set(); testOuvert = 0;
-    masquerLivrable();
-    masquerCoursQuestion();
-    el('inscription').hidden = false;
-    el('pseudo').value = ''; el('nom').value = ''; el('prenom').value = ''; el('etat').textContent = 'Nouvelle partie : saisissez à nouveau votre pseudo.'; el('erreur').textContent = '';
-    equipeChoisie = null;
-    for (const c of el('equipes').querySelectorAll('button')) { c.setAttribute('aria-pressed', 'false'); c.classList.remove('on'); }
-    // Test final : remise à zéro complète (tirage, réponses, validation)
-    testTirage = null; testChoix = null; testRep = {}; testValide = false; testNum = null; testConfirme = false;
-    el('test-carte').hidden = true;
-    el('test-valider').disabled = false; el('test-valider').textContent = 'Valider le test';
-    el('test-prec').disabled = false; el('test-suiv').disabled = false;
-    el('test-etat').textContent = ''; el('test-retour').textContent = ''; el('test-grille').innerHTML = '';
-  }
-  // Rechargement de la page : l'inscription de cet onglet est reprise
-  try {
-    const m = JSON.parse(mem.lire('jeu28-moi') || 'null');
-    if (m && !APERCU) { inscrit = m; el('pseudo').value = m.pseudo; el('nom').value = m.nom; el('prenom').value = m.prenom; if (m.av) choisirAvatar(m.av); equipeChoisie = m.equipe || null; el('etat').textContent = 'Inscrit : ' + m.pseudo + '.'; }
-  } catch (e) {}
-})();
-</script>
+<script>var AC = {};   // requis par le moteur commun avant son chargement</script>
+<script src="moteur/transport/relais.js?v=2"></script>
+<script src="moteur/moteur/classement.js?v=2"></script>
+<script src="moteur/moteur/equipes.js?v=2"></script>
+<script src="moteur/moteur/points-cours.js?v=2"></script>
+<script src="moteur/moteur/seance-cours.js?v=2"></script>
+<script src="moteur/moteur/test-final.js?v=2"></script>
+<script src="moteur/moteur/bilan-test.js?v=2"></script>
+<script src="moteur/moteur/livrables.js?v=2"></script>
+<script src="moteur/moteur/export.js?v=2"></script>
+<script src="moteur/moteur/signalements.js?v=2"></script>
+<script src="moteur/moteur/apercu.js?v=2"></script>
+<script src="moteur/moteur/voyant.js?v=2"></script>
+<script src="moteur/moteur/chiffrement.js?v=2"></script>
+<script src="moteur/moteur/enveloppe.js?v=2"></script>
+<script src="cles-tour.js?v=2"></script>
+<script src="questions-28.js?v=2"></script>
+<script src="corriges-28.js?v=2"></script>
+<script src="config-seance.js" onerror="window.CONFIG_SEANCE = {}"></script>
+<script src="app-28.js?v=2"></script>
 </body>
 </html>
