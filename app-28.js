@@ -37,7 +37,7 @@
 
   const lv = (id, exercice, titre, chapitre, item, consigne, nomFichier) => ({ id, exercice, titre, chapitre, item, consigne, nomFichier, modeleUrl: 'modeles/' + nomFichier });
   const LIVRABLES_TOUS = [
-    lv('ex1', 1, 'Identification des cybermenaces', 'Les différentes cybermenaces', 'Les attaques par phishing', 'Trois menaces concrètes, la raison de chacune et ses conséquences.', '28-ex1-modele.docx'),
+    lv('ex1', 1, 'Identification des cybermenaces', 'Les différentes cybermenaces', 'Tout le chapitre 1', 'Trois menaces concrètes, la raison de chacune et ses conséquences.', '28-ex1-modele.docx'),
     lv('ex2', 2, 'Analyse des conséquences des cybermenaces', 'Les impacts potentiels des cybermenaces', 'Interruption des activités', 'Une conséquence détaillée et une stratégie pour l\'atténuer.', '28-ex2-modele.docx'),
     lv('ex3', 3, 'Élaboration d\'un plan de protection', 'Techniques de protection efficaces', 'Mise en place de pare-feu', 'Au moins cinq mesures, chacune justifiée.', '28-ex3-modele.docx'),
     lv('ex4', 4, 'Application des bonnes pratiques', 'Bonnes pratiques en matière de cybersécurité', 'Sauvegarde régulière des données', 'Une bonne pratique et ses étapes de mise en œuvre.', '28-ex4-modele.docx'),
@@ -448,7 +448,7 @@
     if (cleTest) return true;
     try {
       await chargerBanque();
-      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=2'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=3'; s.onload = ok; s.onerror = ko; document.head.append(s); });
       cleTest = await AC.CHIFFREMENT.dechiffrer(codeJeu, AC.ENC_TEST); return !!banque;
     } catch (e) { cleTest = null; return false; }
   }

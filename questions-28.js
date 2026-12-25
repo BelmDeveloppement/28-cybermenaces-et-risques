@@ -1,64 +1,65 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v10, Jour 2 v8), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v11, Jour 2 v8), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
   "pages": {
    "6": "QJ1-1",
    "7": "QJ1-1:c",
-   "13": "QJ1-2",
-   "14": "QJ1-2:c",
-   "18": "QJ1-3",
-   "19": "QJ1-3:c",
-   "22": "QJ1-4",
-   "23": "QJ1-4:c",
-   "24": "QJ1-5",
-   "25": "QJ1-5:c",
-   "29": "QJ1-6",
-   "30": "QJ1-6:c",
-   "34": "QJ1-7",
-   "35": "QJ1-7:c",
-   "39": "QJ1-8",
-   "40": "QJ1-8:c",
-   "43": "QJ1-9",
-   "44": "QJ1-9:c",
-   "45": "QJ1-10",
-   "46": "QJ1-10:c",
-   "54": "QJ1-11",
-   "55": "QJ1-11:c",
-   "59": "QJ1-12",
-   "60": "QJ1-12:c",
-   "65": "QJ1-13",
-   "66": "QJ1-13:c",
-   "74": "QJ1-14",
-   "75": "QJ1-14:c",
-   "76": "QJ1-15",
-   "77": "QJ1-15:c",
-   "83": "QJ1-16",
-   "84": "QJ1-16:c",
-   "85": "ex1",
-   "86": "Ex1:c",
-   "87": "ex1",
-   "95": "QJ1-17",
-   "96": "QJ1-17:c",
-   "99": "QJ1-18",
-   "100": "QJ1-18:c",
-   "101": "QJ1-19",
-   "102": "QJ1-19:c",
-   "104": "QJ1-20",
-   "105": "QJ1-20:c",
-   "107": "QJ1-21",
-   "108": "QJ1-21:c",
-   "111": "QJ1-22",
-   "112": "QJ1-22:c",
-   "117": "QJ1-23",
-   "118": "QJ1-23:c",
-   "119": "ex2",
-   "120": "Ex2:c",
-   "121": "ex2",
-   "125": "QJ1-24",
-   "126": "QJ1-24:c",
-   "127": "journal"
+   "16": "fiche",
+   "19": "QJ1-2",
+   "20": "QJ1-2:c",
+   "24": "QJ1-3",
+   "25": "QJ1-3:c",
+   "27": "QJ1-4",
+   "28": "QJ1-4:c",
+   "30": "QJ1-5",
+   "31": "QJ1-5:c",
+   "39": "QJ1-6",
+   "40": "QJ1-6:c",
+   "44": "QJ1-7",
+   "45": "QJ1-7:c",
+   "49": "QJ1-8",
+   "50": "QJ1-8:c",
+   "52": "QJ1-9",
+   "53": "QJ1-9:c",
+   "55": "QJ1-10",
+   "56": "QJ1-10:c",
+   "64": "QJ1-11",
+   "65": "QJ1-11:c",
+   "69": "QJ1-12",
+   "70": "QJ1-12:c",
+   "73": "QJ1-13",
+   "74": "QJ1-13:c",
+   "78": "QJ1-14",
+   "79": "QJ1-14:c",
+   "87": "QJ1-15",
+   "88": "QJ1-15:c",
+   "95": "QJ1-16",
+   "96": "QJ1-16:c",
+   "97": "ex1",
+   "98": "ex1",
+   "100": "Ex1:c",
+   "103": "QJ1-17",
+   "104": "QJ1-17:c",
+   "107": "QJ1-18",
+   "108": "QJ1-18:c",
+   "110": "QJ1-19",
+   "111": "QJ1-19:c",
+   "115": "QJ1-20",
+   "116": "QJ1-20:c",
+   "118": "QJ1-21",
+   "119": "QJ1-21:c",
+   "122": "QJ1-22",
+   "123": "QJ1-22:c",
+   "128": "QJ1-23",
+   "129": "QJ1-23:c",
+   "130": "ex2",
+   "131": "ex2",
+   "133": "Ex2:c",
+   "136": "QJ1-24",
+   "137": "QJ1-24:c",
+   "138": "journal"
   },
   "qs": [
    {
@@ -66,7 +67,7 @@ AC.QUESTIONS = {
     "p": 6,
     "q": "Lequel de ces événements est une cybermenace ?",
     "o": [
-     "Une coupure électrique de 10 minutes sur le site de Saint-Roch, pendant une maintenance prévue",
+     "Une coupure électrique de 10 minutes dans un hôpital, pendant une maintenance prévue",
      "Un courriel qui imite la direction financière pour obtenir un virement urgent",
      "Un agent qui oublie son badge à la maison le jour d'un audit interne",
      "Une mise à jour planifiée du dossier patient un dimanche, avec l'accord du service informatique"
@@ -75,7 +76,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-2",
-    "p": 13,
+    "p": 19,
     "q": "Selon l'observatoire 2025 du CERT Santé, quel est le vecteur de compromission le plus fréquent dans le secteur santé ?",
     "o": [
      "Le VPN, avec environ un tiers des compromissions",
@@ -87,7 +88,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-3",
-    "p": 18,
+    "p": 24,
     "q": "Un agent de Novaria reçoit un SMS : « Votre colis de matériel médical est bloqué, payez 1,99 € ici » avec un lien. Comment s'appelle cette variante ?",
     "o": [
      "Le smishing : hameçonnage par SMS",
@@ -99,7 +100,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-4",
-    "p": 22,
+    "p": 27,
     "q": "Dans ce scénario, Camille a bien saisi son mot de passe puis validé son code MFA sur le faux portail. Trois minutes plus tard, l'attaquant consulte sa messagerie sans qu'aucune alerte ne se déclenche côté service. Pourquoi le MFA n'a-t-il pas arrêté l'attaque ?",
     "o": [
      "Le service a autorisé la connexion car l'adresse IP de Camille était reconnue comme habituelle",
@@ -111,7 +112,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-5",
-    "p": 24,
+    "p": 30,
     "q": "Atelier : repérez les indices d'un message piégé. Quels éléments doivent vous alerter ? (3 bonnes réponses)",
     "o": [
      "Le nom de domaine imite celui de l'hôpital (novaria-hosp1tal.fr)",
@@ -127,7 +128,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-6",
-    "p": 29,
+    "p": 39,
     "q": "Un courriel du « directeur financier » demande à Camille de changer le RIB d'un fournisseur avant vendredi 18 h, avec un numéro de téléphone en signature. Quel est le meilleur premier réflexe ?",
     "o": [
      "Rappeler le fournisseur au numéro déjà présent dans son dossier, pas celui du courriel",
@@ -139,7 +140,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-7",
-    "p": 34,
+    "p": 44,
     "q": "En 2026, de faux manifestes de mise à jour ont été diffusés pour un éditeur de logiciel très utilisé. Qu'est-ce qui rend l'attaque efficace, sans qu'aucune faille du système ne soit exploitée ?",
     "o": [
      "Le ver se propage seul par SMB (partage de fichiers Windows), sans aucune action de l'utilisateur, sur tout le réseau local",
@@ -151,7 +152,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-8",
-    "p": 39,
+    "p": 49,
     "q": "Quelles entrées initiales un rançongiciel emprunte-t-il fréquemment ? (3 bonnes réponses)",
     "o": [
      "Un courriel piégé (phishing)",
@@ -166,7 +167,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-9",
-    "p": 43,
+    "p": 52,
     "q": "Un poste de Novaria a été « nettoyé » : le fichier malveillant visible a été supprimé. Après redémarrage, l'infection revient. Quelle est l'explication la plus probable ?",
     "o": [
      "L'antivirus a été mis à jour trop tard, après la phase d'infection initiale du poste",
@@ -178,7 +179,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-10",
-    "p": 45,
+    "p": 55,
     "q": "Les sauvegardes de Novaria sont stockées en SI-1, sur le même réseau que les serveurs, et n'ont jamais été restaurées. Un rançongiciel chiffre les serveurs. Que risque-t-on ?",
     "o": [
      "Rien : les sauvegardes sont toujours à l'abri d'un rançongiciel, même stockées sur le réseau de production",
@@ -190,7 +191,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-11",
-    "p": 54,
+    "p": 64,
     "q": "Selon la PSSIE, comment une entité doit-elle construire sa PSSI ?",
     "o": [
      "En achetant les produits que recommande son fournisseur, sans analyse préalable de ses risques",
@@ -202,7 +203,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-12",
-    "p": 59,
+    "p": 69,
     "q": "Quelle affirmation sur l'IDS et l'IPS est exacte ?",
     "o": [
      "L'IPS peut bloquer le trafic malveillant, l'IDS se limite à alerter",
@@ -214,7 +215,19 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-13",
-    "p": 65,
+    "p": 73,
+    "q": "Le SOC (centre de supervision de la sécurité) voit 5 000 échecs de connexion en 40 minutes sur le portail des agents : une seule tentative par compte, toujours « Printemps2026! ». Quelle technique est en cours ?",
+    "o": [
+     "Le credential stuffing : des couples identifiant et mot de passe volés ailleurs, rejoués un par un",
+     "Le password spraying : un mot de passe courant testé sur de nombreux comptes",
+     "La force brute distribuée : plusieurs essais par compte, depuis un botnet",
+     "Le phishing de masse : un lien envoyé à 5 000 agents pour voler leurs mots de passe"
+    ],
+    "rap": "Comptez le nombre d'essais par compte et regardez si le mot de passe change."
+   },
+   {
+    "num": "J1-14",
+    "p": 78,
     "q": "Quel mot de passe offre la plus grande entropie, s'il est tiré au hasard ?",
     "o": [
      "6 caractères parmi 94 symboles imprimables (environ 39,3 bits)",
@@ -225,8 +238,8 @@ AC.QUESTIONS = {
     "rap": "Entropie = nombre d'éléments tirés × log2(taille de l'alphabet). Comparez les résultats, pas l'apparence."
    },
    {
-    "num": "J1-14",
-    "p": 74,
+    "num": "J1-15",
+    "p": 87,
     "q": "Quelles mesures réduisent l'effet d'une attaque DDoS sur la porte d'entrée de TéléSuivi ? (3 bonnes réponses)",
     "o": [
      "Un service de filtrage anti-DDoS en amont de l'hébergement",
@@ -240,20 +253,8 @@ AC.QUESTIONS = {
     "k": 3
    },
    {
-    "num": "J1-15",
-    "p": 76,
-    "q": "Le SOC (centre de supervision de la sécurité) voit 5 000 échecs de connexion en 40 minutes sur le portail des agents : une seule tentative par compte, toujours « Printemps2026! ». Quelle technique est en cours ?",
-    "o": [
-     "Le credential stuffing : des couples identifiant et mot de passe volés ailleurs, rejoués un par un",
-     "Le password spraying : un mot de passe courant testé sur de nombreux comptes",
-     "La force brute distribuée : plusieurs essais par compte, depuis un botnet",
-     "Le phishing de masse : un lien envoyé à 5 000 agents pour voler leurs mots de passe"
-    ],
-    "rap": "Comptez le nombre d'essais par compte et regardez si le mot de passe change."
-   },
-   {
     "num": "J1-16",
-    "p": 83,
+    "p": 95,
     "q": "Les journaux du pare-feu montrent 40 Go envoyés la nuit vers une adresse hors réseau, depuis le serveur de dossiers, avant le chiffrement du lendemain. Quelle étape de la chaîne d'attaque se déroule ?",
     "o": [
      "La reconnaissance",
@@ -265,19 +266,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-17",
-    "p": 95,
-    "q": "Le RPO de PharmaStock est de 2 heures. La sauvegarde est faite chaque nuit à 1 h. Une panne survient à 10 h. Que peut-on dire ?",
-    "o": [
-     "L'objectif est tenu : seulement 2 heures de données sont perdues depuis la panne",
-     "L'objectif n'est pas tenu : jusqu'à 9 heures de données sont perdues",
-     "L'objectif est tenu : aucune donnée n'est perdue grâce à la sauvegarde nocturne",
-     "On ne peut pas conclure sans connaître le RTO de l'application"
-    ],
-    "rap": "Le RPO porte sur les données perdues. Mesurez le temps écoulé entre la dernière copie et la panne."
-   },
-   {
-    "num": "J1-18",
-    "p": 99,
+    "p": 103,
     "q": "Une attaque touche le dossier patient de Novaria. Quels événements correspondent à une perte d'intégrité ? (2 bonnes réponses)",
     "o": [
      "Un attaquant modifie la posologie d'une prescription dans le dossier",
@@ -290,8 +279,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J1-19",
-    "p": 101,
+    "num": "J1-18",
+    "p": 107,
     "q": "Pourquoi une fuite de données de santé est-elle plus grave qu'une fuite de mots de passe ?",
     "o": [
      "Les mots de passe ne sont jamais réutilisés d'un site à l'autre",
@@ -302,8 +291,20 @@ AC.QUESTIONS = {
     "rap": "Demandez-vous ce que la victime peut faire après la fuite : que peut-elle changer, et que ne peut-elle pas changer ?"
    },
    {
+    "num": "J1-19",
+    "p": 110,
+    "q": "Le RPO de PharmaStock est de 2 heures. La sauvegarde est faite chaque nuit à 1 h. Une panne survient à 10 h. Que peut-on dire ?",
+    "o": [
+     "L'objectif est tenu : seulement 2 heures de données sont perdues depuis la panne",
+     "L'objectif n'est pas tenu : jusqu'à 9 heures de données sont perdues",
+     "L'objectif est tenu : aucune donnée n'est perdue grâce à la sauvegarde nocturne",
+     "On ne peut pas conclure sans connaître le RTO de l'application"
+    ],
+    "rap": "Le RPO porte sur les données perdues. Mesurez le temps écoulé entre la dernière copie et la panne."
+   },
+   {
     "num": "J1-20",
-    "p": 104,
+    "p": 115,
     "q": "Le RTO d'une application de Novaria est de 4 heures. Elle est indisponible de 8 h à 15 h. Quel est le dépassement ?",
     "o": [
      "3 heures",
@@ -315,7 +316,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-21",
-    "p": 107,
+    "p": 118,
     "q": "Avec 120 000 € par jour de mode dégradé, une protection coûte 300 000 € et réduit une interruption de 12 jours à 5 jours. Quel gain sur cette interruption ?",
     "o": [
      "360 000 € évités, soit à peine plus que le coût de la protection elle-même",
@@ -327,7 +328,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-22",
-    "p": 111,
+    "p": 122,
     "q": "Quels éléments font partie d'une préparation à l'interruption ? (3 bonnes réponses)",
     "o": [
      "Une procédure papier pour les admissions et prescriptions",
@@ -342,7 +343,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-23",
-    "p": 117,
+    "p": 128,
     "q": "Novaria, hôpital supposé soumis à NIS 2, prend connaissance d'une fuite de dossiers patients le lundi à 9 h. Que doit-elle à la CNIL, au titre du seul RGPD ?",
     "o": [
      "Une notification dans les meilleurs délais et, si possible, 72 heures au plus tard, soit jeudi à 9 h",
@@ -354,7 +355,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-24",
-    "p": 125,
+    "p": 136,
     "q": "Parmi ces situations, laquelle est un impact subi par Novaria, et non une action de l'attaquant ?",
     "o": [
      "Un courriel piégé envoyé à la cardiologie, pas encore ouvert",
