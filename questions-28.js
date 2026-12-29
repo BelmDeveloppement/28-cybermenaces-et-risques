@@ -1,5 +1,5 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v12, Jour 2 v9), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v12, Jour 2 v10), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
@@ -424,28 +424,28 @@ AC.QUESTIONS = {
    "103": "QJ2-23:c",
    "106": "QJ2-24",
    "107": "QJ2-24:c",
-   "113": "QJ2-25",
-   "114": "QJ2-25:c",
-   "119": "QJ2-26",
-   "120": "QJ2-26:c",
-   "127": "QJ2-27",
-   "128": "QJ2-27:c",
-   "136": "QJ2-28",
-   "137": "QJ2-28:c",
-   "139": "ex3",
-   "140": "ex3",
-   "142": "ex3:c",
-   "144": "ex4",
-   "145": "ex4",
-   "147": "ex4:c",
-   "150": "ex5",
-   "151": "ex5",
-   "153": "Ex5:c",
-   "156": "QJ2-29",
-   "157": "QJ2-29:c",
-   "158": "journal",
-   "161": "TEST",
-   "162": "TEST:c"
+   "112": "QJ2-25",
+   "113": "QJ2-25:c",
+   "118": "QJ2-26",
+   "119": "QJ2-26:c",
+   "125": "QJ2-27",
+   "126": "QJ2-27:c",
+   "130": "QJ2-28",
+   "131": "QJ2-28:c",
+   "133": "ex3",
+   "134": "ex3",
+   "136": "ex3:c",
+   "138": "ex4",
+   "139": "ex4",
+   "141": "ex4:c",
+   "144": "ex5",
+   "145": "ex5",
+   "147": "Ex5:c",
+   "150": "QJ2-29",
+   "151": "QJ2-29:c",
+   "152": "journal",
+   "155": "TEST",
+   "156": "TEST:c"
   },
   "qs": [
    {
@@ -752,7 +752,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-25",
-    "p": 113,
+    "p": 112,
     "q": "Un développeur désactive la vérification du certificat pour un test, puis oublie de la réactiver. Quel risque principal introduit-il ?",
     "o": [
      "Le chiffrement devient plus lent, mais les données restent protégées.",
@@ -764,7 +764,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-26",
-    "p": 119,
+    "p": 118,
     "q": "Une même clé de chiffrement protège les archives du service et sert aussi à signer les bons de commande. Quel est le problème principal ?",
     "o": [
      "Sa fuite expose les archives et permet aussi de falsifier des bons de commande.",
@@ -776,7 +776,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-27",
-    "p": 127,
+    "p": 125,
     "q": "Une faille notée 9,8 sur 10 concerne un logiciel de gestion de stock installé sur un serveur isolé, sans accès Internet. Une autre, notée 6,1, touche le portail public. Que faut-il faire en premier ?",
     "o": [
      "Traiter la faille notée 9,8 en premier, parce que son score est le plus élevé.",
@@ -788,7 +788,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-28",
-    "p": 136,
+    "p": 130,
     "q": "Un service de consultation de dossiers n'est accessible que depuis le réseau local, sans identifiant demandé. Pourquoi cette protection ne suffit-elle pas ?",
     "o": [
      "Le service ne peut pas être consulté depuis un poste du réseau local sans identifiant.",
@@ -800,7 +800,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J2-29",
-    "p": 156,
+    "p": 150,
     "q": "Le cours FM02 reprend votre fiche « menaces × impacts ». Qu'en fait-il d'abord ?",
     "o": [
      "Il en tire les risques à traiter, puis les règles de la PSSI",

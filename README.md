@@ -1,6 +1,6 @@
 # Jeu 28 · Cybermenaces et risques
 
-Jeu en direct couplé aux deux PowerPoint « Cybermenaces et risques » (MEWO, FM01, RNCP39611 BC03) : Jour 1 v12 (séance CYB28J1) et Jour 2 v9 (séance CYB28J2).
+Jeu en direct couplé aux deux PowerPoint « Cybermenaces et risques » (MEWO, FM01, RNCP39611 BC03) : Jour 1 v12 (séance CYB28J1) et Jour 2 v10 (séance CYB28J2).
 
 Le moteur commun est relié par sous-module Git (dossier `moteur/`, règle 41). Ce dépôt ne contient que le contenu propre du jeu. La structure des écrans vient du jeu 31, avec en plus le mode équipes (règle 13) et le Rappel.
 
