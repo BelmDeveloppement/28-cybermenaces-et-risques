@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JOUEUR · Jeu 28 Cybermenaces</title>
-<link rel="stylesheet" href="style-28.css?v=5">
+<link rel="stylesheet" href="style-28.css?v=6">
 </head>
 <body>
 <div id="bandeau-apercu" hidden></div>
@@ -62,8 +62,9 @@
     <section class="carte" id="p-livrable" hidden>
       <h2 id="titre-livrable"></h2>
       <p id="consigne-livrable"></p>
-      <p><a id="lien-modele" class="action" download>1. Télécharger le modèle</a></p>
+      <p><a id="lien-modele" class="action" download>1. Télécharger le modèle de l'exercice</a></p>
       <p class="statut" id="statut-modele"></p>
+      <p class="avis" id="envois-clos" hidden>■ Envois clos : la correction est affichée. Un retard ? Demandez à votre enseignant de rouvrir les envois.</p>
       <label for="fichier">2. Choisir le fichier rempli (.docx, 450 Ko au plus)</label>
       <input id="fichier" type="file" accept=".docx">
       <p id="nom-final"></p>
@@ -85,21 +86,15 @@
       <p class="statut" id="test-message" role="status"></p>
     </section>
 
-    <details class="carte"><summary>Secours : l'écran ne suit plus, ou je veux signaler un problème</summary>
+    <details class="carte"><summary>Secours : l'écran ne suit plus</summary>
       <p class="ligne"><button class="action second" id="btn-resync-joueur">Resynchroniser</button></p>
       <label for="choix-livrable">Ouvrir un livrable moi-même</label>
       <select id="choix-livrable"><option value="">— choisir —</option></select>
-      <h3>Signaler un problème (non anonyme)</h3>
-      <label for="signal-type">Type de problème</label><select id="signal-type"></select>
-      <label for="signal-texte">Décrivez le problème</label>
-      <textarea id="signal-texte" maxlength="500"></textarea>
-      <p><button class="action" id="btn-signaler">Signaler</button></p>
-      <p class="statut" id="statut-signal" role="status"></p>
     </details>
   </div>
   <section class="carte" id="fiche"><h2>La fiche menaces × impacts, livrable du cours</h2>
     <p>Un document individuel, à compléter pendant les deux jours. À déposer au plus tard le dimanche 17 janvier 2027 à 23 h 59.</p>
-    <div class="ligne"><a class="action second" href="modeles/28-fiche-menaces-impacts.docx" download>Télécharger le modèle Word</a> <a class="action second" href="remise-28.html" target="_blank" rel="noopener">Déposer ma fiche</a></div>
+    <div class="ligne"><a class="action second" href="modeles/28-fiche-menaces-impacts.docx" download>Télécharger le modèle de la fiche menaces × impacts</a> <a class="action second" href="remise-28.html" target="_blank" rel="noopener">Déposer ma fiche</a></div>
   </section>
 </div>
 
@@ -118,6 +113,7 @@
       <div class="ligne">
         <button class="action" id="btn-clore" disabled>Clore et corriger</button>
         <button class="action second" id="btn-detail" disabled>Correction très détaillée</button>
+        <button class="action second" id="btn-envois" hidden></button>
         <a class="action second" id="lien-projection" target="_blank" rel="noopener">Ouvrir l'écran PROJECTION</a>
       </div>
       <div id="detail" class="avis" hidden></div>
@@ -154,6 +150,8 @@
         <button class="action" id="rec-xlsx">Exporter la liste (.xlsx)</button>
         <button class="action" id="rec-zip">Télécharger tous les fichiers reçus (.zip)</button></div>
       <p class="statut" id="rec-etat" role="status"></p>
+      <p>Les envois d'un exercice se ferment quand sa page de correction s'affiche. Pour un retardataire, rouvrez-les ici.</p>
+      <div class="ligne" id="envois"></div>
       <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Réception</th><th>Nom du fichier</th><th>Date</th><th>Note</th></tr></thead><tbody id="corps-suivi"></tbody></table></div>
     </section>
     <section class="carte"><h2>Notation (trois critères : 0, 2, 3 ou 5)</h2>
@@ -172,10 +170,9 @@
   <div data-vue="signal" hidden>
     <section class="carte"><h2>Signalements (non anonymes, à approuver)</h2>
       <div class="defile"><table><thead><tr><th>Date</th><th>Auteur</th><th>Page ou Question</th><th>Type</th><th>Problème</th><th>Statut</th><th></th></tr></thead><tbody id="corps-signalements"></tbody></table></div>
-      <h3>Signaler moi-même</h3>
-      <textarea id="signal-prof" maxlength="500" aria-label="Problème constaté par l'enseignant"></textarea>
-      <div class="ligne"><button class="action" id="btn-signal-prof">Signaler</button>
-        <button class="action second" id="btn-backlog">Revue de backlog (fin de séance)</button></div>
+      <p>Pour signaler vous-même un problème, utilisez le bouton « Signaler » du bandeau, en haut de l'écran.</p>
+      <div class="ligne">
+        <button class="action second" id="btn-backlog">Revue du backlog (fin de séance)</button></div>
       <div id="backlog" hidden><h3>Backlog des signalements de la séance</h3><ul id="liste-backlog"></ul>
         <p><a id="lien-backlog-csv" class="action" download>Télécharger le CSV</a></p></div>
     </section>
@@ -220,27 +217,29 @@
 <footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Source : production de l'auteur.</footer>
 
 <script>var AC = {};   // requis par le moteur commun avant son chargement</script>
-<script src="moteur/transport/relais.js?v=5"></script>
-<script src="moteur/moteur/classement.js?v=5"></script>
-<script src="moteur/moteur/equipes.js?v=5"></script>
-<script src="moteur/moteur/points-cours.js?v=5"></script>
-<script src="moteur/moteur/seance-cours.js?v=5"></script>
-<script src="moteur/moteur/test-final.js?v=5"></script>
-<script src="moteur/moteur/bilan-test.js?v=5"></script>
-<script src="moteur/moteur/livrables.js?v=5"></script>
-<script src="moteur/moteur/export.js?v=5"></script>
-<script src="moteur/moteur/signalements.js?v=5"></script>
-<script src="moteur/moteur/apercu.js?v=5"></script>
-<script src="moteur/moteur/voyant.js?v=5"></script>
-<script src="moteur/moteur/suivi.js?v=5"></script>
-<script src="moteur/moteur/contexte.js?v=5"></script>
-<script src="moteur/moteur/chiffrement.js?v=5"></script>
-<script src="moteur/moteur/enveloppe.js?v=5"></script>
-<script src="cles-tour.js?v=5"></script>
-<script src="questions-28.js?v=5"></script>
-<script src="contexte-28.js?v=5"></script>
-<script src="corriges-28.js?v=5"></script>
+<script src="moteur/transport/relais.js?v=6"></script>
+<script src="moteur/moteur/classement.js?v=6"></script>
+<script src="moteur/moteur/equipes.js?v=6"></script>
+<script src="moteur/moteur/points-cours.js?v=6"></script>
+<script src="moteur/moteur/seance-cours.js?v=6"></script>
+<script src="moteur/moteur/test-final.js?v=6"></script>
+<script src="moteur/moteur/bilan-test.js?v=6"></script>
+<script src="moteur/moteur/livrables.js?v=6"></script>
+<script src="moteur/moteur/export.js?v=6"></script>
+<script src="moteur/moteur/signalements.js?v=6"></script>
+<script src="moteur/moteur/signaler.js?v=6"></script>
+<script src="moteur/moteur/cloture-livrables.js?v=6"></script>
+<script src="moteur/moteur/apercu.js?v=6"></script>
+<script src="moteur/moteur/voyant.js?v=6"></script>
+<script src="moteur/moteur/suivi.js?v=6"></script>
+<script src="moteur/moteur/contexte.js?v=6"></script>
+<script src="moteur/moteur/chiffrement.js?v=6"></script>
+<script src="moteur/moteur/enveloppe.js?v=6"></script>
+<script src="cles-tour.js?v=6"></script>
+<script src="questions-28.js?v=6"></script>
+<script src="contexte-28.js?v=6"></script>
+<script src="corriges-28.js?v=6"></script>
 <script src="config-seance.js" onerror="window.CONFIG_SEANCE = {}"></script>
-<script src="app-28.js?v=5"></script>
+<script src="app-28.js?v=6"></script>
 </body>
 </html>

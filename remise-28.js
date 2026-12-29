@@ -8,7 +8,7 @@
   const ECHEANCE = Date.parse('2027-01-17T23:59:59+01:00'), ECHEANCE_TXT = 'dimanche 17 janvier 2027 à 23 h 59 (heure de Paris)';
   const NOTATION = false;                                                  // pas de grille validée par l'auteur : la fiche est reçue, sans note
   const DOCS = [
-    { id: 'Fiche', titre: 'Fiche menaces × impacts', consigne: 'Votre fiche de Novaria : huit lignes au moins, avec vos menaces M1, M2 et M3. Fichier Word (.docx).', modele: 'modeles/28-fiche-menaces-impacts.docx', grille: ['', '', ''] },
+    { id: 'Fiche', titre: 'Fiche menaces × impacts', consigne: 'Votre fiche de TéléSuivi (Novaria) : huit lignes au moins, avec vos menaces M1, M2 et M3. Fichier Word (.docx).', modele: 'modeles/28-fiche-menaces-impacts.docx', grille: ['', '', ''] },
   ];
   const DOC = new Map(DOCS.map(d => [d.id, d]));
 

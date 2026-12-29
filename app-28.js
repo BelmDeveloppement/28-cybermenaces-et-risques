@@ -1,7 +1,7 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Jeu 28 : écrans JOUEUR et TDC. Les règles communes sont dans le moteur (règle 41). */
 (function () {
   'use strict';
-  const L = AC.LIVRABLES, EX = window.JeuxLiveExport, SIG = AC.SIG, APER = AC.APERCU, ENV = AC.ENVELOPPE, SE = AC.SEANCE, TF = AC.TEST, BI = AC.BILAN, SU = AC.SUIVI;
+  const L = AC.LIVRABLES, EX = window.JeuxLiveExport, SIG = AC.SIG, APER = AC.APERCU, ENV = AC.ENVELOPPE, SE = AC.SEANCE, TF = AC.TEST, BI = AC.BILAN, SU = AC.SUIVI, CLO = AC.CLOTURE;
   const el = id => document.getElementById(id), dire = (id, t) => { el(id).textContent = t; };
   const CFG = window.CONFIG_SEANCE || {}, JEU = '28', TITRE = 'Cybermenaces et risques, PowerPoint MEWO';
   const h = AC.hash(), sid = (h.sid || h.s || '').replace(/[^a-zA-Z0-9]/g, '');
@@ -56,16 +56,18 @@
     if (g === 'TEST' || g === 'TEST:c') return { test: true, c: g !== 'TEST' };
     const m = /^Q(.+?)(:c)?$/.exec(g || '');
     if (m && QS.has(m[1])) return { q: m[1], c: !!m[2] };
+    const corrige = CLO.exerciceCorrige(g, LIVRABLES.keys()); if (corrige) return { ex: corrige, c: true };   // correction : les envois se ferment
     return LIVRABLES.has(g) ? { ex: g } : null;
   }
   function signalDiapo(o, meta) {
     if (!o || o.k !== 'S') return;
     const t = meta && meta.time ? meta.time * 1000 : Date.now();
     if (Date.now() - t > 3 * 3600e3 || t < gen - 300000 || (diapo && t < diapo.t - 2000)) return;   // page d'une séance passée, ou message en retard
+    const nouvelle = !diapo || diapo.g !== (o.g || '');
     diapo = { n: +o.n || 0, g: o.g || '', t };
     const v = lire(diapo.g);
     if (v && !v.test) vue = Object.assign({ n: diapo.n, t }, v);
-    if (TDC) tourDiapo(v); else afficher();
+    if (TDC) tourDiapo(v, nouvelle, t); else afficher();
   }
 
   // ================= Stockage de la tour (IndexedDB) : tout est écrit AVANT d'être confirmé =================
@@ -136,7 +138,7 @@
     const dedans = moi.inscrit || APERCU;
     el('accueil').hidden = dedans; el('direct').hidden = !dedans;
     const enTest = testVisible();
-    dire('bandeau-q', enTest ? 'Test final' : !vue ? (JOUR.titre || 'Bienvenue') : vue.q ? `Question ${vue.q} · page ${QS.get(vue.q).p}` : `${nomEx(LIVRABLES.get(vue.ex))} · page ${vue.n || '—'}`);
+    dire('bandeau-q', enTest ? 'Test final' : !vue ? (JOUR.titre || 'Bienvenue') : vue.q ? `Question ${vue.q} · page ${QS.get(vue.q).p}` : `${nomEx(LIVRABLES.get(vue.ex))}${vue.c ? ' · correction' : ''} · page ${vue.n || '—'}`);
     if (!dedans) { dessinerEquipes(); dire('statut-accueil', vue ? '● La séance a commencé : inscrivez-vous pour répondre.' : ''); return; }
     dire('statut-inscription', APERCU ? '' : moi.confirme ? `${moi.av} ${moi.pseudo}${etatTour && etatTour.eq && moi.eq ? ' · ' + nomEq(moi.eq) : ''} · ✓ inscription reçue` : '● Inscription envoyée, en attente de la tour de l\'enseignant.');
     el('p-test').hidden = !enTest; el('p-attente').hidden = enTest || !!vue; el('p-question').hidden = enTest || !(vue && vue.q); el('p-livrable').hidden = enTest || !(vue && vue.ex);
@@ -239,15 +241,22 @@
 
   // ---- livrable ----
   let livrableCourant = null; const attente = new Map();
+  // Envois clos : la correction de cet exercice est affichée (la tour peut rouvrir pour un retardataire).
+  const envoisClos = id => CLO.closChezJoueur(etatTour && etatTour.lv, id, vue && vue.ex === id && vue.c);
   function afficherLivrable(id) {
-    const l = LIVRABLES.get(id);
-    if (!l || (livrableCourant && livrableCourant.id === id)) return;       // même page rejouée : ne rien effacer
-    livrableCourant = l; el('choix-livrable').value = id; el('fichier').value = '';
+    const l = LIVRABLES.get(id); if (!l) return;
+    if (!livrableCourant || livrableCourant.id !== id) preparerLivrable(l); // même page rejouée : ne rien effacer
+    const recu = moi.envoyes.includes(id), clos = envoisClos(id) && !recu, enRoute = [...attente.values()].includes(l), f = el('fichier').files[0];
+    el('lien-modele').hidden = clos; el('envois-clos').hidden = !clos;
+    el('fichier').disabled = recu || clos || APERCU; el('btn-envoyer').disabled = !(f && f.size <= TROP && !recu && !clos && !enRoute && !APERCU);
+  }
+  function preparerLivrable(l) {
+    const id = l.id; livrableCourant = l; el('choix-livrable').value = id; el('fichier').value = '';
     dire('titre-livrable', `${nomEx(l)} : ${l.titre}`); dire('consigne-livrable', `${l.consigne} ${l.chapitre} · ${l.item}.`);
-    const a = el('lien-modele'); a.href = l.modeleUrl; a.setAttribute('download', l.nomFichier);
+    const a = el('lien-modele'); a.textContent = '1. Télécharger le modèle ' + (l.id === 'journal' ? 'du journal de bord' : 'de l\'exercice ' + l.exercice); a.href = l.modeleUrl; a.setAttribute('download', l.nomFichier);
     const recu = moi.envoyes.includes(id);
     dire('statut-modele', ''); dire('nom-final', ''); dire('statut-envoi', recu ? '✓ Livrable reçu par votre enseignant. Envoi définitif.' : '');
-    el('btn-envoyer').disabled = true; el('repli').hidden = true; el('fichier').disabled = recu || APERCU;
+    el('repli').hidden = true;
   }
   el('lien-modele').onclick = e => {
     if (APERCU) { e.preventDefault(); return; }
@@ -260,11 +269,11 @@
     const f = e.target.files[0], l = livrableCourant;
     const gros = f && f.size > TROP;
     dire('nom-final', gros ? `✗ Fichier trop lourd : ${Math.round(f.size / 1024)} Ko, 450 Ko au plus. Réduisez ou retirez les images, puis recommencez.` : f && l ? 'Nom envoyé : ' + nomFinal(f) : '');
-    el('btn-envoyer').disabled = !(f && !gros && l && !moi.envoyes.includes(l.id));
+    el('btn-envoyer').disabled = !(f && !gros && l && !moi.envoyes.includes(l.id) && !envoisClos(l.id));
   };
   el('btn-envoyer').onclick = async () => {
     const l = livrableCourant, f = el('fichier').files[0];
-    if (APERCU || !l || !f || moi.envoyes.includes(l.id)) return;
+    if (APERCU || !l || !f || moi.envoyes.includes(l.id) || envoisClos(l.id)) return;
     if (!L.enteteComplete(moi)) { dire('statut-envoi', '✗ Nom et prénom requis avant l\'envoi.'); return; }
     const nom = nomFinal(f);
     if (!window.confirm(`Envoyer : ${nomEx(l)} ?\n\n${nom}\n\nL'envoi est définitif.`)) return;
@@ -287,22 +296,22 @@
     if (o.ok) { moi.envoyes.push(l.id); garder(); el('repli').hidden = true; el('fichier').disabled = true; }
     if (livrableCourant !== l) return;
     dire('statut-envoi', o.ok ? '✓ Livrable reçu par votre enseignant. Envoi définitif.' : '✗ Refusé : ' + o.raison);
-    el('btn-envoyer').disabled = !!o.ok;
+    el('btn-envoyer').disabled = !!o.ok || envoisClos(l.id);
   }
 
   // ---- signaler (règle 11) : non anonyme, « à approuver » à la création, gardé hors ligne puis renvoyé ----
-  SIG.TYPES_JOUEUR.forEach(t => el('signal-type').add(new Option(t, t)));
   const CLE_SIG = 'signalements28-' + sid;
   const enCours = () => !TDC && testVisible() && choixTest && !moi.test.valide ? 'B' + choixTest[numTest].num : vue ? (vue.q || vue.ex) : '';
   const viderFile = () => SIG.envoyerFile(localStorage, CLE_SIG, rec => versTour({ k: 'sig', rec }));
-  el('btn-signaler').onclick = () => {
-    const txt = el('signal-texte').value.trim();
-    if (APERCU) return;
-    if (!txt) { dire('statut-signal', '✗ Décrivez le problème avant d\'envoyer.'); return; }
-    const rec = Object.assign(SIG.signalementJoueur({ id: AC.rid(16), pid: '', qid: enCours(), page: diapo ? diapo.n : 0, type: el('signal-type').value, txt, ts: Date.now() }), { n: `${moi.nom} ${moi.prenom} (${moi.pseudo})` });
-    SIG.ecrireFile(localStorage, CLE_SIG, SIG.lireFile(localStorage, CLE_SIG).concat([rec]));
-    viderFile(); el('signal-texte').value = ''; dire('statut-signal', '✓ Signalement transmis à l\'enseignant (à approuver).');
-  };
+  // Boutons du bandeau (moteur commun) : « Signaler » partout, « Revue du backlog » dans la tour.
+  function signaler(type, txt) {
+    if (TDC) { traiterSignalement(Object.assign(SIG.signalementJoueur({ id: AC.rid(16), n: 'Enseignant', qid: enCours(), page: diapo ? diapo.n : 0, type: 'Signalé par l’enseignant', txt, ts: Date.now() }), { from: 'enseignant' })); return '✓ Signalement ajouté au backlog.'; }
+    if (!moi.inscrit) return '✗ Entrez d\'abord dans la séance : un signalement n\'est pas anonyme.';
+    const rec = Object.assign(SIG.signalementJoueur({ id: AC.rid(16), pid: '', qid: enCours(), page: diapo ? diapo.n : 0, type, txt, ts: Date.now() }), { n: `${moi.nom} ${moi.prenom} (${moi.pseudo})` });
+    SIG.ecrireFile(localStorage, CLE_SIG, SIG.lireFile(localStorage, CLE_SIG).concat([rec])); viderFile();
+    return '✓ Signalement transmis à l\'enseignant (à approuver).';
+  }
+  const barreSignal = AC.SIGNALER.monter({ apres: el('btn-contexte'), types: TDC ? [] : SIG.TYPES_JOUEUR, envoyer: signaler, revue: TDC ? () => { document.querySelector('nav [data-onglet=signal]').click(); revueBacklog(); } : null });
   if (!APERCU && !TDC) setInterval(viderFile, 15000);
 
   // ---- ordres et état reçus de la tour : signés, sinon ignorés ----
@@ -311,7 +320,7 @@
     gen = g; moi.gen = g;
     if (change) {
       moi = { pid: AC.rid(14), gen: g, nom: '', prenom: '', pseudo: '', av: '', eq: '', inscrit: false, confirme: false, rep: {}, envoyes: [], test: null };
-      ['nom', 'prenom', 'pseudo', 'fichier', 'signal-texte'].forEach(i => { el(i).value = ''; });
+      ['nom', 'prenom', 'pseudo', 'fichier'].forEach(i => { el(i).value = ''; }); barreSignal.vider();
       attente.clear(); livrableCourant = null; scores = scoresTest = null; choixTest = null; numTest = 0; monPublic = ''; dessinerAvatars();
     } else moi.confirme = false;
     if (vue && vue.t < g) vue = null;
@@ -350,6 +359,7 @@
   const S = SE.creer(JOUR.qs.map(q => ({ num: q.num, n: q.o.length, multi: q.multi })));
   const equipeDe = new Map(); let nbEq = 0;                                  // pid -> équipe ; 0 = jeu individuel
   const suivi = new Map(), notes = new Map(), fichiers = new Map(), livraisons = new Map();
+  const cloture = CLO.creer();                                              // exercices dont les envois sont clos, ou rouverts
   let signalements = [], exporte = true, pret = false;
 
   // Ordres de la tour : signés, avec la séance, la partie et l'heure, pour ne pouvoir être ni imités ni rejoués.
@@ -359,7 +369,7 @@
   const qCourante = () => vue && vue.q || '';
   const publierEtat = groupe(() => {
     const clos = {}; for (const q of SE.closes(S)) clos[q] = CLE[q].bs || CLE[q].b;
-    const q = qCourante(), e = { k: 'etat', eq: nbEq, clos, q, n: q ? SE.nbReponses(S, q) : 0, t: S.joueurs.size };
+    const q = qCourante(), e = { k: 'etat', eq: nbEq, lv: CLO.publier(cloture), clos, q, n: q ? SE.nbReponses(S, q) : 0, t: S.joueurs.size };
     if (clos[q]) e.rp = SE.repartition(S, q);
     if (T) { e.test = { g: T.g, e: T.e, t: T.t }; e.tn = [...T.rep.values()].filter(x => x.v).length; }
     ordre(e);
@@ -382,9 +392,21 @@
   }
   const garderEquipes = () => enregistrer({ cle: 'equipes', type: 'equipes', n: nbEq, l: [...equipeDe] });
   el('nb-equipes').onchange = async e => { nbEq = +e.target.value; for (const p of S.joueurs.keys()) attribuer(p); await garderEquipes(); publierEtat(true); publierScores(true); majTour(); };
-  const garderEtat = () => enregistrer({ cle: 'etat', type: 'etat', gen, etats: [...S.etats].map(([q, x]) => [q, x.e]) });
+  const garderEtat = () => enregistrer({ cle: 'etat', type: 'etat', gen, lv: [...cloture], etats: [...S.etats].map(([q, x]) => [q, x.e]) });
 
-  function tourDiapo(v) {
+  // La correction d'un exercice clôt ses envois. La tour peut rouvrir, puis clore de nouveau.
+  async function basculerEnvois(id) {
+    const t = Date.now(); if (!CLO.rouvrir(cloture, id, t)) CLO.clore(cloture, id, t);
+    await garderEtat(); await publierEtat(true); majTour(); majFichiers();
+  }
+  const libelleEnvois = id => (CLO.clos(cloture, id) ? 'Rouvrir' : 'Clore') + ' les envois : ' + nomEx(LIVRABLES.get(id));
+  function majCloture() {
+    const ex = vue && vue.ex, b = el('btn-envois'); b.hidden = !ex || ex === 'journal'; if (!b.hidden) { b.textContent = libelleEnvois(ex); b.onclick = () => basculerEnvois(ex); }
+    if (ex) dire('q-compte', CLO.clos(cloture, ex) ? '■ Envois clos : la correction est affichée.' : ex === 'journal' ? '● Envois ouverts.' : '● Envois ouverts. Ils se ferment à la page de correction.');
+    el('envois').replaceChildren(...[...LIVRABLES.keys()].filter(i => i !== 'journal').map(i => bouton((CLO.clos(cloture, i) ? '■ clos · ' : '● ouverts · ') + libelleEnvois(i), () => basculerEnvois(i), true)));
+  }
+  function tourDiapo(v, nouvelle, t) {
+    if (pret && v && v.ex) { if (v.c && nouvelle && CLO.clore(cloture, v.ex, t)) garderEtat(); publierEtat(true); }
     if (ctxProjete && v) projeterContexte(false);
     if (pret && v && v.test) { if (!v.c) ouvrirTest(); else if (T && T.e === 'ouvert') { if (S.joueurs.size && [...S.joueurs.keys()].every(p => (T.rep.get(p) || {}).v)) cloreTest(); else el('onglet-test').click(); } }
     if (pret && v && v.q) {
@@ -439,7 +461,10 @@
       return;
     }
     if (o.k === 'dl' && LIVRABLES.has(o.id)) { L.telechargement(suivi, pid, o.id); return enregistrer({ cle: 'dl|' + pid + '|' + o.id, type: 'dl', pid, id: o.id }); }
-    if (o.k === 'lvh' && LIVRABLES.has(o.id)) return ouvrirLivraison(Object.assign(o, { pid, pp }));
+    if (o.k === 'lvh' && LIVRABLES.has(o.id)) {
+      if (!fichiers.has(pid + '|' + o.id) && !CLO.accepte(cloture, o.id, o.env)) return frais ? ordre({ k: 'ack', pp, fid: o.fid, ok: false, raison: 'envois clos, la correction est affichée. Demandez à votre enseignant de les rouvrir.' }) : undefined;
+      return ouvrirLivraison(Object.assign(o, { pid, pp }));
+    }
   }
 
   // ---- test final côté tour (règle 33) : tirage au hasard à l'ouverture, correction avec la clé déchiffrée ----
@@ -449,7 +474,7 @@
     if (cleTest) return true;
     try {
       await chargerBanque();
-      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=5'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=6'; s.onload = ok; s.onerror = ko; document.head.append(s); });
       cleTest = await AC.CHIFFREMENT.dechiffrer(codeJeu, AC.ENC_TEST); return !!banque;
     } catch (e) { cleTest = null; return false; }
   }
@@ -525,24 +550,20 @@
   const sur = t => /^[=+\-@\t\r]/.test(String(t || '')) ? "'" + t : t;                // jamais lu comme une formule par Excel
   const libelleQ = q => QS.has(q) ? 'Question ' + q : /^B\d+$/.test(q) ? 'Test, question ' + q.slice(1) + ' de la banque' : LIVRABLES.has(q) ? nomEx(LIVRABLES.get(q)) : q;
   function majSignalements() {
-    const n = SIG.aApprouver(signalements); dire('nb-signal', n ? `(${n} à approuver)` : '');
+    const n = SIG.aApprouver(signalements); dire('nb-signal', n ? `(${n} à approuver)` : ''); barreSignal.compter(n);
     el('corps-signalements').replaceChildren(...signalements.map(r => {
       const tr = document.createElement('tr'), a = document.createElement('span');
       if (r.st === 'à approuver') for (const [t, st] of [['✓ Approuver', 'approuvé'], ['✗ Rejeter', 'rejeté']]) a.append(bouton(t, () => { signalements = SIG.changerStatut(signalements, r.id, st); sauverSignalements(); majSignalements(); }, true));
       cellules(tr, [new Date(r.ts).toLocaleString('fr-FR'), r.n, [libelleQ(r.qid), r.page ? 'page ' + r.page : ''].filter(Boolean).join(' · '), r.type, r.txt, r.st, a]); return tr;
     }));
   }
-  el('btn-signal-prof').onclick = () => {
-    const txt = el('signal-prof').value.trim(); if (!txt) return;
-    traiterSignalement(Object.assign(SIG.signalementJoueur({ id: AC.rid(16), n: 'Enseignant', qid: enCours(), page: diapo ? diapo.n : 0, type: 'Signalé par l’enseignant', txt, ts: Date.now() }), { from: 'enseignant' }));
-    el('signal-prof').value = '';
-  };
-  el('btn-backlog').onclick = () => {
+  function revueBacklog() {
     const lis = (signalements.length ? signalements.map(r => `${new Date(r.ts).toLocaleString('fr-FR')} · ${r.n} · ${libelleQ(r.qid)} · ${r.type} · ${r.txt} · ${r.st}`) : ['Aucun signalement.']).map(t => { const li = document.createElement('li'); li.textContent = t; return li; });
     el('liste-backlog').replaceChildren(...lis);
     const a = el('lien-backlog-csv'); a.href = URL.createObjectURL(new Blob(['\ufeff' + SIG.lignesCsv(signalements.map(r => Object.assign({}, r, { txt: sur(r.txt), n: sur(r.n) })), libelleQ)], { type: 'text/csv' })); a.download = `28-signalements-${jourISO()}.csv`;
     el('backlog').hidden = false;
-  };
+  }
+  el('btn-backlog').onclick = revueBacklog;
 
   // ---- suivi élève par élève (règle 44) : noms à l'écran projeté par le canal interne du navigateur, jamais par le relais ----
   let canalSuivi = null;
@@ -572,6 +593,7 @@
     dire('bandeau-q', q ? `Question ${q} · page ${d.p}` : vue && vue.ex ? libelleQ(vue.ex) : JOUR.titre);
     dire('q-texte', q ? d.q : 'La Question s\'ouvre toute seule quand vous affichez sa page. La page de correction la clôt.');
     dire('q-compte', q ? `${close ? '■ Close' : '● Ouverte'} · ${n} réponse${n > 1 ? 's' : ''} sur ${t}` : '');
+    majCloture();
     el('btn-clore').disabled = !q || close || !n; el('btn-detail').disabled = !q;
     el('corps-questions').replaceChildren(...JOUR.qs.map(x => {
       const tr = document.createElement('tr'), e = SE.etat(S, x.num), nb = SE.nbReponses(S, x.num), a = document.createElement('span');
@@ -614,7 +636,7 @@
     dire('statut-plan-b', '● Envoi en cours…');
     const ok = await relay.post(relay.tS, { k: 'S', n, g }); signalDiapo({ k: 'S', n, g });
     const v = lire(g);
-    dire('statut-plan-b', v && v.test ? (v.c ? `✓ Page ${n} : fin du test, voir l'onglet « Test final ».` : `✓ Page ${n} : test final ouvert chez les étudiants.`) : !ok ? '✗ Envoi impossible : relais injoignable.' : v ? `✓ Page ${n} : ${v.q ? (v.c ? 'correction de la Question ' : 'Question ') + v.q : libelleQ(v.ex)} affichée chez les étudiants.` : `▲ Page ${n} : ni Question ni livrable sur cette page.`);
+    dire('statut-plan-b', v && v.test ? (v.c ? `✓ Page ${n} : fin du test, voir l'onglet « Test final ».` : `✓ Page ${n} : test final ouvert chez les étudiants.`) : !ok ? '✗ Envoi impossible : relais injoignable.' : v ? `✓ Page ${n} : ${v.q ? (v.c ? 'correction de la Question ' : 'Question ') + v.q : libelleQ(v.ex)} ${v.ex && v.c ? ': correction affichée, envois clos.' : 'affichée chez les étudiants.'}` : `▲ Page ${n} : ni Question ni livrable sur cette page.`);
   }
   el('btn-plan-b').onclick = () => { const n = +el('plan-b').value; if (n) piloter(n, JOUR.pages[n] || ''); };
   for (const l of LIVRABLES.values()) el('boutons-livrables').append(bouton(`Ouvrir : ${nomEx(l)}`, () => piloter(+(Object.keys(JOUR.pages).find(k => JOUR.pages[k] === l.id) || 0), l.id)));
@@ -680,7 +702,7 @@
     if (!window.confirm('Nouvelle partie : tout est remis à zéro sur tous les écrans. Confirmer ?')) return;
     await ecrire(s => s.clear());
     for (const m of [S.joueurs, S.alias, S.rep, S.etats, suivi, notes, fichiers, livraisons]) m.clear();
-    equipeDe.clear(); await garderEquipes(); signalements = []; T = null; tirage = []; vue = diapo = null; gen = Date.now(); exporte = true; el('detail').hidden = true;
+    equipeDe.clear(); cloture.clear(); await garderEquipes(); signalements = []; T = null; tirage = []; vue = diapo = null; gen = Date.now(); exporte = true; el('detail').hidden = true;
     await garderEtat(); await publierEtat(true); await publierScores(true); majTour(); majFichiers(); majSignalements();
     dire('statut-tdc', '✓ Nouvelle partie : les étudiants reviennent à l\'accueil.');
   };
@@ -701,7 +723,7 @@
   // ---- relecture au chargement ----
   async function charger() {
     const recs = await tout(), de = t => recs.filter(r => r.type === t); let trouve = false;
-    for (const r of de('etat')) { trouve = true; gen = r.gen; r.etats.forEach(([q, e]) => S.etats.set(q, { e })); }
+    for (const r of de('etat')) { trouve = true; gen = r.gen; (r.lv || []).forEach(([i, x]) => cloture.set(i, x)); r.etats.forEach(([q, e]) => S.etats.set(q, { e })); }
     for (const r of de('j')) S.joueurs.set(r.pid, { pid: r.pid, nom: r.nom, prenom: r.prenom, pseudo: r.pseudo, av: r.av });
     for (const r of de('alias')) S.alias.set(r.pid, r.de);
     for (const r of de('rep')) S.rep.set(r.pid, r.r);
@@ -740,7 +762,7 @@
     if (!TDC) {
       if (APERCU) {
         document.body.classList.add('apercu'); el('bandeau-apercu').hidden = false; dire('bandeau-apercu', '■ ' + APER.BANDEAU); document.title = APER.TITRE_ONGLET;
-        ['fichier', 'btn-signaler', 'signal-texte', 'choix-livrable'].forEach(i => { el(i).disabled = true; });
+        ['fichier', 'choix-livrable'].forEach(i => { el(i).disabled = true; }); barreSignal.bloquer();
       }
       ['nom', 'prenom', 'pseudo'].forEach(k => { el(k).value = moi[k]; }); dessinerAvatars(); moi.confirme = false;
       relay.sub(relay.tA, 0, ordreRecu, voyant); relay.sub(relay.tS, 0, signalDiapo, voyant); afficher(); relancer(true); return;

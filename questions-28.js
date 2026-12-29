@@ -1,5 +1,5 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v12, Jour 2 v10), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v14, Jour 2 v11), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
@@ -57,9 +57,9 @@ AC.QUESTIONS = {
    "130": "ex2",
    "131": "ex2",
    "133": "Ex2:c",
-   "136": "QJ1-24",
-   "137": "QJ1-24:c",
-   "138": "journal"
+   "135": "QJ1-24",
+   "136": "QJ1-24:c",
+   "137": "journal"
   },
   "qs": [
    {
@@ -192,7 +192,7 @@ AC.QUESTIONS = {
    {
     "num": "J1-11",
     "p": 64,
-    "q": "Selon la PSSIE, comment une entité doit-elle construire sa PSSI ?",
+    "q": "Selon la PSSIE de 2014, comment une entité doit-elle construire sa PSSI ?",
     "o": [
      "En achetant les produits que recommande son fournisseur, sans analyse préalable de ses risques",
      "En reprenant la circulaire de 2014 sans rien adapter",
@@ -355,7 +355,7 @@ AC.QUESTIONS = {
    },
    {
     "num": "J1-24",
-    "p": 136,
+    "p": 135,
     "q": "Parmi ces situations, laquelle est un impact subi par Novaria, et non une action de l'attaquant ?",
     "o": [
      "Un courriel piégé envoyé à la cardiologie, pas encore ouvert",

@@ -133,3 +133,6 @@ dialog::backdrop { background: #000A; }
 .ctx-grille section { background: var(--pn2); border: 1px solid var(--ln); border-radius: 12px; padding: 10px 14px; }
 .ctx-grille h3 { color: var(--ja); margin: 0 0 6px; font-size: 18px; } .ctx-grille dl { margin: 0; } .ctx-grille dt { font-weight: bold; } .ctx-grille dd { margin: 0 0 8px; color: #C9D8EE; }
 .ctx-source { font-size: 13px; color: var(--mu); }
+
+#fen-signal h2 { margin-top: 0; }
+#fen-signal select, #fen-signal textarea { width: 100%; }
