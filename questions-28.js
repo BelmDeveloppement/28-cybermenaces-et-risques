@@ -1,5 +1,5 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v16, Jour 2 v13), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v17, Jour 2 v14), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
@@ -271,10 +271,10 @@ AC.QUESTIONS = {
     "p": 103,
     "q": "Une attaque touche le dossier patient de Novaria. Quels événements correspondent à une perte d'intégrité ? (2 bonnes réponses)",
     "o": [
-     "Un attaquant modifie la posologie d'une prescription dans le dossier",
+     "Un fichier de patients est publié sur Internet",
      "Un rançongiciel rend le dossier patient inaccessible pendant 2 jours",
      "Une restauration réintègre des enregistrements corrompus sans que personne ne le voie",
-     "Un fichier de patients est publié sur Internet"
+     "Un attaquant modifie la posologie d'une prescription dans le dossier"
     ],
     "rap": "Confidentialité : qui peut lire ? Intégrité : la donnée est-elle exacte ? Disponibilité : est-elle accessible ?",
     "multi": true,
@@ -333,9 +333,9 @@ AC.QUESTIONS = {
     "p": 122,
     "q": "Quels éléments font partie d'une préparation à l'interruption ? (3 bonnes réponses)",
     "o": [
-     "Une procédure papier pour les admissions et prescriptions",
-     "Un test de restauration de MédiNova chaque trimestre",
      "Une nouvelle version de l'interface du dossier patient",
+     "Un test de restauration de MédiNova chaque trimestre",
+     "Une procédure papier pour les admissions et prescriptions",
      "Une liste de contacts d'urgence : DSI, RSSI, prestataire, autorités",
      "Un chiffrement des disques sur les ordinateurs portables"
     ],
@@ -392,62 +392,60 @@ AC.QUESTIONS = {
    "33": "QJ2-8:c",
    "35": "QJ2-9",
    "36": "QJ2-9:c",
-   "38": "QJ2-10",
-   "39": "QJ2-10:c",
-   "43": "QJ2-11",
-   "44": "QJ2-11:c",
-   "48": "QJ2-12",
-   "49": "QJ2-12:c",
+   "40": "QJ2-10",
+   "41": "QJ2-10:c",
+   "45": "QJ2-11",
+   "46": "QJ2-11:c",
+   "50": "QJ2-12",
+   "51": "QJ2-12:c",
    "53": "QJ2-13",
    "54": "QJ2-13:c",
-   "56": "QJ2-14",
-   "57": "QJ2-14:c",
-   "59": "Ex-S10",
-   "60": "Ex-S10:c",
-   "64": "QJ2-15",
-   "65": "QJ2-15:c",
-   "69": "QJ2-16",
-   "70": "QJ2-16:c",
-   "74": "Ex-S12",
-   "75": "Ex-S12:c",
+   "56": "Ex-S10",
+   "57": "Ex-S10:c",
+   "61": "QJ2-14",
+   "62": "QJ2-14:c",
+   "66": "QJ2-15",
+   "67": "QJ2-15:c",
+   "71": "Ex-S12",
+   "72": "Ex-S12:c",
+   "74": "QJ2-16",
+   "75": "QJ2-16:c",
    "77": "QJ2-17",
    "78": "QJ2-17:c",
    "80": "QJ2-18",
    "81": "QJ2-18:c",
-   "83": "QJ2-19",
-   "84": "QJ2-19:c",
-   "90": "QJ2-20",
-   "91": "QJ2-20:c",
-   "94": "QJ2-21",
-   "95": "QJ2-21:c",
-   "98": "QJ2-22",
-   "99": "QJ2-22:c",
-   "102": "QJ2-23",
-   "103": "QJ2-23:c",
-   "106": "QJ2-24",
-   "107": "QJ2-24:c",
-   "112": "QJ2-25",
-   "113": "QJ2-25:c",
-   "118": "QJ2-26",
-   "119": "QJ2-26:c",
-   "125": "QJ2-27",
-   "126": "QJ2-27:c",
-   "130": "QJ2-28",
-   "131": "QJ2-28:c",
-   "133": "ex3",
-   "134": "ex3",
-   "136": "ex3:c",
-   "138": "ex4",
-   "139": "ex4",
-   "141": "ex4:c",
-   "144": "ex5",
-   "145": "ex5",
-   "147": "Ex5:c",
-   "150": "QJ2-29",
-   "151": "QJ2-29:c",
-   "152": "journal",
-   "155": "TEST",
-   "156": "TEST:c"
+   "87": "QJ2-19",
+   "88": "QJ2-19:c",
+   "91": "QJ2-20",
+   "92": "QJ2-20:c",
+   "95": "QJ2-21",
+   "96": "QJ2-21:c",
+   "99": "QJ2-22",
+   "100": "QJ2-22:c",
+   "103": "QJ2-23",
+   "104": "QJ2-23:c",
+   "109": "QJ2-24",
+   "110": "QJ2-24:c",
+   "115": "QJ2-25",
+   "116": "QJ2-25:c",
+   "122": "QJ2-26",
+   "123": "QJ2-26:c",
+   "127": "QJ2-27",
+   "128": "QJ2-27:c",
+   "130": "ex3",
+   "131": "ex3",
+   "133": "ex3:c",
+   "135": "ex4",
+   "136": "ex4",
+   "138": "ex4:c",
+   "141": "ex5",
+   "142": "ex5",
+   "144": "Ex5:c",
+   "147": "QJ2-28",
+   "148": "QJ2-28:c",
+   "149": "journal",
+   "152": "TEST",
+   "153": "TEST:c"
   },
   "qs": [
    {
@@ -555,18 +553,6 @@ AC.QUESTIONS = {
    {
     "num": "J2-9",
     "p": 35,
-    "q": "Novaria rédige sa PSSI. Laquelle de ces phrases est une règle que l'on peut contrôler ?",
-    "o": [
-     "Les agents font preuve de vigilance avec leurs identifiants, au bureau comme à domicile",
-     "Le niveau de sécurité doit rester conforme à l'état de l'art du secteur hospitalier",
-     "Les droits d'accès sont revus chaque année, et le RSSI signe le compte rendu",
-     "Les services veillent à protéger au mieux les données sensibles des patients"
-    ],
-    "rap": "Une règle contrôlable répond à quatre questions : quelle action, à quelle fréquence, par qui, avec quelle preuve ?"
-   },
-   {
-    "num": "J2-10",
-    "p": 38,
     "q": "Quel est le rôle de la NVD (NIST) dans le cycle d'une CVE ?",
     "o": [
      "Publier les correctifs des éditeurs, puis suivre leur déploiement",
@@ -577,8 +563,8 @@ AC.QUESTIONS = {
     "rap": "Trois acteurs se partagent le travail : celui qui gère le programme, ceux qui attribuent les identifiants, celui qui ajoute l'analyse."
    },
    {
-    "num": "J2-11",
-    "p": 43,
+    "num": "J2-10",
+    "p": 40,
     "q": "Dans le vecteur CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H, quelle métrique indique qu'aucun privilège n'est demandé ?",
     "o": [
      "AC:H",
@@ -589,8 +575,8 @@ AC.QUESTIONS = {
     "rap": "Dans un vecteur CVSS, la lettre avant les deux points est le nom de la métrique. Traduisez-la de l'anglais."
    },
    {
-    "num": "J2-12",
-    "p": 48,
+    "num": "J2-11",
+    "p": 45,
     "q": "Dans une architecture à deux pare-feux, où se situe la DMZ ?",
     "o": [
      "Entre le pare-feu externe et le pare-feu interne",
@@ -601,8 +587,8 @@ AC.QUESTIONS = {
     "rap": "Une DMZ accueille ce qui doit être joignable de l'extérieur sans donner accès à l'intérieur."
    },
    {
-    "num": "J2-13",
-    "p": 53,
+    "num": "J2-12",
+    "p": 50,
     "q": "Le service informatique de Novaria veut chiffrer les flux entre les capteurs TéléSuivi et le portail de réception, sans ralentir le traitement de milliers de mesures par minute. Quelle approche choisir ?",
     "o": [
      "Un chiffrement entièrement asymétrique, plus sûr car il n'utilise qu'une seule paire de clés pour tous les flux, sans jamais avoir à gérer de clé symétrique",
@@ -613,8 +599,8 @@ AC.QUESTIONS = {
     "rap": "Le chiffrement symétrique est rapide, l'asymétrique résout l'échange de clé. Demandez-vous s'il faut vraiment choisir."
    },
    {
-    "num": "J2-14",
-    "p": 56,
+    "num": "J2-13",
+    "p": 53,
     "q": "Parmi ces situations chez Novaria, lesquelles relèvent d'une mauvaise gestion des clés de chiffrement plutôt que d'un problème de chiffrement lui-même ? (2 bonnes réponses)",
     "o": [
      "La clé de chiffrement de la base MédiNova est stockée dans un fichier texte sur le même serveur que la base",
@@ -627,8 +613,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-15",
-    "p": 64,
+    "num": "J2-14",
+    "p": 61,
     "q": "Une faille est publiée avec un score CVSS de 9,9 sur 10. Elle ne figure pas dans le catalogue KEV et son score EPSS est de 0,01 (1 % de probabilité d'exploitation dans les 30 jours). Quelle est la meilleure décision ?",
     "o": [
      "La corriger dans le cycle normal de mise à jour, sans traitement d'urgence, car le risque réel d'exploitation reste très faible",
@@ -639,8 +625,8 @@ AC.QUESTIONS = {
     "rap": "Croisez trois informations : la gravité théorique, la probabilité d'exploitation et l'exploitation déjà constatée."
    },
    {
-    "num": "J2-16",
-    "p": 69,
+    "num": "J2-15",
+    "p": 66,
     "q": "Parmi ces mesures, lesquelles relèvent d'un « correctif virtuel » pour un équipement biomédical impossible à corriger ? (2 bonnes réponses)",
     "o": [
      "Installer directement le correctif du fabricant sur l'équipement, sans attendre sa validation",
@@ -653,8 +639,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-17",
-    "p": 77,
+    "num": "J2-16",
+    "p": 74,
     "q": "Un agent de Novaria clique sur un lien dans un message de phishing, s'en rend compte quelques secondes après, et hésite à le signaler par peur d'une sanction. Quelle est la meilleure politique à mettre en place pour éviter cette hésitation ?",
     "o": [
      "Sanctionner systématiquement tout clic sur un lien de phishing, sans distinction, pour dissuader les employés de recommencer et montrer l'exemple à toute l'équipe",
@@ -665,8 +651,8 @@ AC.QUESTIONS = {
     "rap": "Demandez-vous quel comportement la politique encourage : parler vite, ou se taire ?"
    },
    {
-    "num": "J2-18",
-    "p": 80,
+    "num": "J2-17",
+    "p": 77,
     "q": "Un agent vient de saisir son mot de passe sur un faux site, après un message piégé. Quel document du kit lui donner en premier ?",
     "o": [
      "La fiche bonnes pratiques « Les mots de passe »",
@@ -677,8 +663,8 @@ AC.QUESTIONS = {
     "rap": "Le kit distingue les fiches selon leur but : prévenir par une habitude, ou réagir à un risque."
    },
    {
-    "num": "J2-19",
-    "p": 83,
+    "num": "J2-18",
+    "p": 80,
     "q": "Parmi ces affirmations sur la sensibilisation des employés, lesquelles sont exactes ? (2 bonnes réponses)",
     "o": [
      "Une politique de sécurité sans procédure associée laisse l'employé sans geste concret à poser",
@@ -691,8 +677,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-20",
-    "p": 90,
+    "num": "J2-19",
+    "p": 87,
     "q": "Novaria veut protéger un compte administrateur contre un site de phishing qui relaie le code saisi par l'utilisateur. Quel second facteur offre la meilleure résistance ?",
     "o": [
      "Un code envoyé par courriel à l'adresse professionnelle de l'administrateur",
@@ -703,8 +689,8 @@ AC.QUESTIONS = {
     "rap": "Le faux site relaie tout ce que l'utilisateur peut recopier. Cherchez le facteur que l'on ne peut pas recopier."
    },
    {
-    "num": "J2-21",
-    "p": 94,
+    "num": "J2-20",
+    "p": 91,
     "q": "Le jour 1 a présenté le RPO et le RTO. Lequel de ces énoncés est exact ?",
     "o": [
      "Le RPO mesure la donnée qu'on accepte de perdre, le RTO mesure la durée d'indisponibilité qu'on accepte",
@@ -715,8 +701,8 @@ AC.QUESTIONS = {
     "rap": "P comme point : jusqu'où remonte-t-on dans le temps ? T comme temps : combien dure l'arrêt ?"
    },
    {
-    "num": "J2-22",
-    "p": 98,
+    "num": "J2-21",
+    "p": 95,
     "q": "Le service informatique de Novaria présente fièrement une réplication en temps réel de MédiNova vers un second site, comme garantie contre toute perte de données. Pourquoi cette garantie est-elle incomplète ?",
     "o": [
      "Parce qu'une réplication est toujours plus lente qu'une sauvegarde classique, ce qui la rend inutilisable pour les données de santé du patient en urgence",
@@ -727,8 +713,8 @@ AC.QUESTIONS = {
     "rap": "Une réplication recopie l'état présent. Demandez-vous ce qui se passe quand cet état est mauvais."
    },
    {
-    "num": "J2-23",
-    "p": 102,
+    "num": "J2-22",
+    "p": 99,
     "q": "D'après le score d'audit fictif de Novaria, quelles mesures faut-il prioriser en premier au vu du rapport effort/urgence ? (2 bonnes réponses)",
     "o": [
      "Réécrire entièrement MédiNova avec une nouvelle architecture",
@@ -741,8 +727,8 @@ AC.QUESTIONS = {
     "k": 2
    },
    {
-    "num": "J2-24",
-    "p": 106,
+    "num": "J2-23",
+    "p": 103,
     "q": "Quelle formulation de la politique de Novaria rend l'interdiction de partager un mot de passe réellement applicable ?",
     "o": [
      "Il est recommandé de faire preuve de prudence et de bon sens dans la gestion de ses identifiants au quotidien.",
@@ -753,8 +739,8 @@ AC.QUESTIONS = {
     "rap": "Une obligation applicable dit quoi faire dans un cas précis, et ce qu'il faut signaler."
    },
    {
-    "num": "J2-25",
-    "p": 112,
+    "num": "J2-24",
+    "p": 109,
     "q": "Un développeur désactive la vérification du certificat pour un test, puis oublie de la réactiver. Quel risque principal introduit-il ?",
     "o": [
      "Le chiffrement devient plus lent, mais les données restent protégées.",
@@ -765,8 +751,8 @@ AC.QUESTIONS = {
     "rap": "Un certificat sert à prouver l'identité du serveur. Demandez-vous ce qui se passe si plus personne ne la contrôle."
    },
    {
-    "num": "J2-26",
-    "p": 118,
+    "num": "J2-25",
+    "p": 115,
     "q": "Une même clé de chiffrement protège les archives du service et sert aussi à signer les bons de commande. Quel est le problème principal ?",
     "o": [
      "Sa fuite expose les archives et permet aussi de falsifier des bons de commande.",
@@ -777,8 +763,8 @@ AC.QUESTIONS = {
     "rap": "Une clé, un usage. Demandez-vous ce que l'on perd si cette clé est volée."
    },
    {
-    "num": "J2-27",
-    "p": 125,
+    "num": "J2-26",
+    "p": 122,
     "q": "Une faille notée 9,8 sur 10 concerne un logiciel de gestion de stock installé sur un serveur isolé, sans accès Internet. Une autre, notée 6,1, touche le portail public. Que faut-il faire en premier ?",
     "o": [
      "Traiter la faille notée 9,8 en premier, parce que son score est le plus élevé.",
@@ -789,8 +775,8 @@ AC.QUESTIONS = {
     "rap": "Un score mesure la gravité, pas l'exposition. Demandez-vous laquelle des deux failles un attaquant peut atteindre."
    },
    {
-    "num": "J2-28",
-    "p": 130,
+    "num": "J2-27",
+    "p": 127,
     "q": "Un service de consultation de dossiers n'est accessible que depuis le réseau local, sans identifiant demandé. Pourquoi cette protection ne suffit-elle pas ?",
     "o": [
      "Le réseau local est plus lent, donc le service répond trop tard aux soignants.",
@@ -801,8 +787,8 @@ AC.QUESTIONS = {
     "rap": "Être sur le réseau n'est pas prouver qui l'on est. Pensez au principe du Zero Trust."
    },
    {
-    "num": "J2-29",
-    "p": 150,
+    "num": "J2-28",
+    "p": 147,
     "q": "Le cours FM02 reprend votre fiche « menaces × impacts ». Qu'en fait-il d'abord ?",
     "o": [
      "Il en tire les risques à traiter, puis les règles de la PSSI",
