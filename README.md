@@ -14,6 +14,6 @@ Le moteur commun est relié par sous-module Git (dossier `moteur/`, règle 41). 
 
 Un seul code ouvre la tour. Il figure uniquement dans le document enseignant confidentiel, jamais dans ce dépôt.
 
-La banque du test final (`banque-28.json`, `banque-28-cles.js`) n'est pas publiée tant que l'auteur n'a pas donné son accord sur son contenu. Le test final est donc inactif en ligne.
+- `banque-28.json` : banque publiable du test final (600 énoncés, propositions, thèmes et niveaux, sans clé ni corrigé), publiée avec l'accord de l'auteur le 31/12/2026. `banque-28-cles.js` : clés et corrigés, chiffrés avec le code de la tour.
 
 © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.

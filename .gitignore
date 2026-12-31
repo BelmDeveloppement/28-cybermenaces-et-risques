@@ -10,8 +10,5 @@ sources/
 work/
 presentation/
 
-# Banque du test final : publiée seulement après le GO de l'auteur sur son contenu (règles 16 et 33).
-banque-28.json
-banque-28-cles.js
 config-seance.js
 resultats/
