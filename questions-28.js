@@ -1,5 +1,5 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v15, Jour 2 v12), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v16, Jour 2 v13), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
@@ -59,7 +59,9 @@ AC.QUESTIONS = {
    "133": "Ex2:c",
    "135": "QJ1-24",
    "136": "QJ1-24:c",
-   "137": "journal"
+   "137": "journal",
+   "139": "TEST",
+   "140": "TEST:c"
   },
   "qs": [
    {
