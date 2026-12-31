@@ -474,7 +474,7 @@
     if (cleTest) return true;
     try {
       await chargerBanque();
-      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=6'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'banque-28-cles.js?v=7'; s.onload = ok; s.onerror = ko; document.head.append(s); });
       cleTest = await AC.CHIFFREMENT.dechiffrer(codeJeu, AC.ENC_TEST); return !!banque;
     } catch (e) { cleTest = null; return false; }
   }

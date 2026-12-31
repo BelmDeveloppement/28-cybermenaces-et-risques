@@ -1,5 +1,5 @@
 /* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés.
-   Questions des deux supports (Jour 1 v14, Jour 2 v11), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
+   Questions des deux supports (Jour 1 v15, Jour 2 v12), rappels de cours et étiquettes de page. Aucune clé de réponse (règles 33 et 42). */
 AC.QUESTIONS = {
  "CYB28J1": {
   "titre": "Jour 1 · Menaces et impacts",
@@ -156,10 +156,10 @@ AC.QUESTIONS = {
     "q": "Quelles entrées initiales un rançongiciel emprunte-t-il fréquemment ? (3 bonnes réponses)",
     "o": [
      "Un courriel piégé (phishing)",
-     "Un écran de veille trop long",
+     "Une coupure de courant dans la salle des serveurs",
      "Un accès à distance exposé sans MFA (RDP, VPN)",
      "Une faille non corrigée sur un équipement exposé à Internet",
-     "Un fond d'écran modifié par l'utilisateur"
+     "Un certificat HTTPS expiré sur le portail public"
     ],
     "rap": "L'accès initial est le premier pas dans le réseau. Écartez ce qui n'ouvre aucune porte à distance.",
     "multi": true,
@@ -246,7 +246,7 @@ AC.QUESTIONS = {
      "Une limitation du nombre de requêtes par source (rate limiting)",
      "Augmenter la longueur des mots de passe des agents",
      "Un mode de repli : une procédure d'alerte téléphonique si la remontée est coupée",
-     "Désactiver le journal d'événements pour économiser de la place"
+     "Chiffrer les mesures envoyées par les capteurs des patients"
     ],
     "rap": "Une attaque DDoS vise la disponibilité. Cherchez ce qui absorbe, ce qui limite et ce qui remplace.",
     "multi": true,
@@ -333,9 +333,9 @@ AC.QUESTIONS = {
     "o": [
      "Une procédure papier pour les admissions et prescriptions",
      "Un test de restauration de MédiNova chaque trimestre",
-     "Une mise à jour cosmétique de l'interface du dossier patient",
+     "Une nouvelle version de l'interface du dossier patient",
      "Une liste de contacts d'urgence : DSI, RSSI, prestataire, autorités",
-     "Supprimer les anciennes sauvegardes pour gagner de la place"
+     "Un chiffrement des disques sur les ordinateurs portables"
     ],
     "rap": "Se préparer, c'est savoir travailler sans l'outil, savoir le remettre en marche et savoir qui appeler.",
     "multi": true,
@@ -467,7 +467,7 @@ AC.QUESTIONS = {
     "o": [
      "Parce que toutes les sauvegardes sont automatiquement chiffrées par leur propre logiciel",
      "Parce qu'elles sont accessibles depuis le réseau attaqué, donc visibles et chiffrables comme le reste",
-     "Parce que le rançongiciel cible uniquement les fichiers de sauvegarde en priorité, avant tout le reste du système",
+     "Parce que le rançongiciel commence par ces fichiers, même quand la copie est gardée hors du réseau de l'hôpital",
      "Parce que les sauvegardes sont plus anciennes et donc plus vulnérables"
     ],
     "rap": "Un rançongiciel agit avec les droits et les accès du compte compromis. Demandez-vous ce que ce compte peut atteindre."
@@ -478,9 +478,9 @@ AC.QUESTIONS = {
     "q": "Pourquoi le livrable de ce cours — la fiche menaces × impacts de TéléSuivi — est-il repris par les cours suivants (FM02, FM03, FM04) plutôt que refait à chaque fois ?",
     "o": [
      "Parce que c'est le même système d'information qui est étudié sous des angles différents, pas un nouveau travail à chaque cours",
-     "Parce que chaque cours doit remplir le même formulaire sans lien entre eux",
-     "Parce que la fiche est un exercice noté qui ne sert à rien après ce cours",
-     "Parce que les cours suivants n'ont pas le temps de produire leur propre analyse du système d'information de l'hôpital, faute d'heures prévues au programme"
+     "Parce que les quatre cours utilisent le même modèle de document Word",
+     "Parce que la fiche n'est notée qu'à la fin du quatrième cours",
+     "Parce que les cours suivants n'ont pas d'heures prévues au programme pour refaire une analyse complète des risques de l'hôpital"
     ],
     "rap": "Cherchez ce qui reste identique d'un cours à l'autre : l'outil, l'enseignant ou l'objet étudié ?"
    },
@@ -517,10 +517,10 @@ AC.QUESTIONS = {
     "p": 25,
     "q": "Le SOC de Novaria reçoit une alerte d'un équipement de sécurité réseau, mais le trafic suspect continue d'atteindre le serveur visé : l'équipement n'a rien bloqué. De quel équipement s'agit-il le plus probablement ?",
     "o": [
-     "Un IPS : il devrait bloquer automatiquement, donc ce n'est pas lui",
-     "Un pare-feu : il bloque toujours tout trafic non autorisé par ses règles",
-     "Un IDS : il détecte et alerte, mais ne bloque pas le trafic lui-même",
-     "Un VPN : il chiffre les échanges mais ne surveille jamais le contenu"
+     "Un IPS, placé en coupure sur le trajet du trafic",
+     "Un pare-feu, placé à la frontière du réseau de l'hôpital",
+     "Un IDS, placé en écoute sur une copie du trafic",
+     "Un VPN, placé entre l'hôpital et un site distant"
     ],
     "rap": "Séparez trois verbes : filtrer, détecter, bloquer. Lequel manque dans cette situation ?"
    },
@@ -529,8 +529,8 @@ AC.QUESTIONS = {
     "p": 29,
     "q": "Quels équipements ou principes relèvent de la défense en profondeur plutôt que de la seule défense de périmètre ? (2 bonnes réponses)",
     "o": [
-     "Un pare-feu de bordure unique, sans autre protection derrière",
-     "Un antivirus sur les postes, seul et sans mise à jour",
+     "Un pare-feu de bordure plus puissant, face à Internet",
+     "Une seconde liaison Internet, filtrée par le même pare-feu",
      "Le cloisonnement réseau par VLAN, vu au jour 1",
      "Le principe Zero Trust de vérification à chaque accès"
     ],
@@ -579,10 +579,10 @@ AC.QUESTIONS = {
     "p": 43,
     "q": "Dans le vecteur CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H, quelle métrique indique qu'aucun privilège n'est demandé ?",
     "o": [
-     "AC:H, complexité élevée",
-     "PR:N, aucun privilège requis",
-     "UI:N, aucune interaction utilisateur",
-     "S:U, portée inchangée"
+     "AC:H",
+     "PR:N",
+     "UI:N",
+     "S:U"
     ],
     "rap": "Dans un vecteur CVSS, la lettre avant les deux points est le nom de la métrique. Traduisez-la de l'anglais."
    },
@@ -639,7 +639,7 @@ AC.QUESTIONS = {
    {
     "num": "J2-16",
     "p": 69,
-    "q": "Parmi ces mesures, lesquelles relèvent d'un « correctif virtuel » pour un équipement biomédical non patchable ? (2 bonnes réponses)",
+    "q": "Parmi ces mesures, lesquelles relèvent d'un « correctif virtuel » pour un équipement biomédical impossible à corriger ? (2 bonnes réponses)",
     "o": [
      "Installer directement le correctif du fabricant sur l'équipement, sans attendre sa validation",
      "Isoler l'équipement dans une zone réseau cloisonnée et surveillée",
@@ -665,7 +665,7 @@ AC.QUESTIONS = {
    {
     "num": "J2-18",
     "p": 80,
-    "q": "Quelle fiche du kit de Cybermalveillance traite de l'hameçonnage ?",
+    "q": "Un agent vient de saisir son mot de passe sur un faux site, après un message piégé. Quel document du kit lui donner en premier ?",
     "o": [
      "La fiche bonnes pratiques « Les mots de passe »",
      "La fiche réflexe « L'hameçonnage »",
@@ -684,7 +684,7 @@ AC.QUESTIONS = {
      "Une culture qui sanctionne systématiquement l'erreur retarde la détection des incidents réels",
      "Le typosquatting d'un nom de domaine n'a aucun rapport avec la reconnaissance d'un message suspect"
     ],
-    "rap": "Méfiez-vous des affirmations trop générales, et repensez au lien entre règle, geste et culture.",
+    "rap": "Repensez au lien entre règle, geste et culture.",
     "multi": true,
     "k": 2
    },
@@ -731,7 +731,7 @@ AC.QUESTIONS = {
     "o": [
      "Réécrire entièrement MédiNova avec une nouvelle architecture",
      "Généraliser le MFA sur les comptes à privilèges restants",
-     "Remplacer tous les équipements biomédicaux non patchables",
+     "Remplacer tous les équipements biomédicaux impossibles à corriger",
      "Retirer les droits administrateur complets aux comptes de service qui n'en ont pas besoin"
     ],
     "rap": "Croisez deux critères : l'écart à combler et l'effort nécessaire. Cherchez les gains rapides.",
@@ -741,10 +741,10 @@ AC.QUESTIONS = {
    {
     "num": "J2-24",
     "p": 106,
-    "q": "Dans la politique de Novaria, quelle formulation rend l'obligation « ne jamais partager son mot de passe » réellement applicable ?",
+    "q": "Quelle formulation de la politique de Novaria rend l'interdiction de partager un mot de passe réellement applicable ?",
     "o": [
      "Il est recommandé de faire preuve de prudence et de bon sens dans la gestion de ses identifiants au quotidien.",
-     "Ne jamais communiquer son mot de passe, même au service informatique : une demande de ce type est un signalement.",
+     "Un mot de passe ne se donne à personne, support compris ; toute demande de ce type est signalée.",
      "Les mots de passe doivent être sécurisés conformément aux bonnes pratiques générales en vigueur dans l'organisation.",
      "Chacun est responsable de la sécurité de son poste de travail et de ses comptes personnels, sans exception ni délai."
     ],
@@ -791,9 +791,9 @@ AC.QUESTIONS = {
     "p": 130,
     "q": "Un service de consultation de dossiers n'est accessible que depuis le réseau local, sans identifiant demandé. Pourquoi cette protection ne suffit-elle pas ?",
     "o": [
-     "Le service ne peut pas être consulté depuis un poste du réseau local sans identifiant.",
-     "Le réseau local est toujours chiffré, donc le service n'a pas besoin d'authentification.",
-     "Un service interne est protégé par la loi, ce qui dispense de toute vérification technique.",
+     "Le réseau local est plus lent, donc le service répond trop tard aux soignants.",
+     "Le réseau local échappe au pare-feu externe, donc le service est visible depuis Internet.",
+     "Un service interne échappe au RGPD, donc personne ne contrôle ses accès.",
      "Un poste compromis du réseau local accède au service sans prouver son identité."
     ],
     "rap": "Être sur le réseau n'est pas prouver qui l'on est. Pensez au principe du Zero Trust."
